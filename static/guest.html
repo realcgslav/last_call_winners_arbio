@@ -28,6 +28,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
 .logo { font-weight: 500; font-size: 22px; letter-spacing: -.02em; }
 .demo { font: 12px var(--mono); color: var(--subtle); display: flex; gap: 6px; align-items: center; }
+.demo[hidden] { display: none; }
 .demo select { font: 12px var(--mono); background: var(--bg-2); color: var(--text); border: 1px solid var(--divider); border-radius: var(--r-lg); padding: 4px 6px; max-width: 220px; }
 .eyebrow { font: 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--subtle); }
 h1 { font-weight: 500; font-size: clamp(28px, 6vw, 40px); line-height: 1.05; letter-spacing: -.02em; margin: 6px 0 4px; text-wrap: balance; }
@@ -105,7 +106,8 @@ h1 { font-weight: 500; font-size: clamp(28px, 6vw, 40px); line-height: 1.05; let
 <div class="wrap">
   <div class="top">
     <span class="logo">arbio</span>
-    <label class="demo">Demo · viewing as <select id="who" aria-label="Reservation to view"></select></label>
+    <div class="demo" id="demo" hidden>Demo · viewing as <select id="who" aria-label="Reservation to view"></select>
+      <button type="button" id="copylink" style="font:12px var(--mono)">Copy guest link</button></div>
   </div>
 
   <div class="eyebrow">Your stay</div>
@@ -176,13 +178,33 @@ let booking = null;
 
 // ---------- reservation page ----------
 const params = new URLSearchParams(location.search);
-fetch('/api/bookings').then(r => r.json()).then(bs => {
-  bs = bs.filter(b => b.booking_code !== 'UNVERIFIED-CALLER');
-  $('who').innerHTML = bs.map(b => `<option value="${b.booking_code}">${esc(b.guest_name)} · ${esc(b.flat_name)}</option>`).join('');
-  const start = params.get('booking') || (bs.find(b => b.guest_name.startsWith('Henrik')) || bs[0]).booking_code;
-  $('who').value = start; loadGuest(start);
-});
+// A guest opens their personal link (/guest#t=...) and sees only their own booking. Staff can switch between guests.
+(async function boot() {
+  const t = new URLSearchParams(location.hash.slice(1)).get('t');
+  if (t) {
+    await fetch('/api/guest-session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) });
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  const me = await fetch('/api/me').then(r => r.json());
+  if (me.staff) {
+    const bs = (await fetch('/api/bookings').then(r => r.json())).filter(b => b.booking_code !== 'UNVERIFIED-CALLER');
+    $('who').innerHTML = bs.map(b => `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)}</option>`).join('');
+    const start = params.get('booking') || me.guest || (bs.find(b => b.guest_name.startsWith('Henrik')) || bs[0]).booking_code;
+    $('demo').hidden = false; $('who').value = start; loadGuest(start);
+  } else if (me.guest) loadGuest(me.guest);
+  else {
+    $('flat').textContent = 'Please open your personal link';
+    $('addr').innerHTML = 'You find it in your booking confirmation. Arbio staff: <a href="/login?next=/guest">log in</a>.';
+    document.querySelectorAll('.dates, .help, .section').forEach(x => { x.hidden = true; x.style.display = 'none'; });
+  }
+})();
 $('who').onchange = () => loadGuest($('who').value);
+$('copylink').onclick = async () => {
+  const { path } = await fetch('/api/guest-link/' + encodeURIComponent($('who').value)).then(r => r.json());
+  try { await navigator.clipboard.writeText(location.origin + path); $('copylink').textContent = 'Copied'; }
+  catch (e) { prompt('Guest link', location.origin + path); }
+  setTimeout(() => $('copylink').textContent = 'Copy guest link', 2000);
+};
 function fmt(d) { if (!d) return '–'; const [day, time] = d.split(' '); const dt = new Date(day + 'T12:00');
   return dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + (time ? ' · ' + time : ''); }
 async function loadGuest(code) {
@@ -190,7 +212,7 @@ async function loadGuest(code) {
   $('flat').textContent = booking.flat_name; $('addr').textContent = booking.address;
   $('ci').textContent = fmt(booking.check_in); $('co').textContent = fmt(booking.check_out);
   prewarm();
-  loadThread();
+  loadThread(); guestFeed();
   $('wifi').innerHTML = `Name: ${esc(booking.wifi_ssid)}<br>Password: ${esc(booking.wifi_password)}`;
   $('cases-sec').hidden = !booking.cases.length;
   $('cases').innerHTML = booking.cases.map(c => `<div class="card"><span class="eyebrow">${esc(c.id)} · ${esc(c.status.replace('_', ' '))}</span><div>${esc(c.title)}</div>${c.tasks.length ? `<div class="muted mono" style="margin-top:6px">${c.tasks.map(t => esc(t.task) + ' · by ' + esc(t.due)).join('<br>')}</div>` : ''}</div>`).join('');
@@ -211,11 +233,17 @@ $('msgform').onsubmit = async e => {
   e.preventDefault(); const t = $('msgtext').value.trim(); if (!t) return; $('msgtext').value = '';
   await fetch('/api/messages/' + booking.booking_code, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t }) });
 };
-(function opsFeed() {
-  const w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/ops`);
-  w.onmessage = e => { const ev = JSON.parse(e.data); if (ev.type === 'message.new' && booking && ev.payload.booking_code === booking.booking_code) addMsg(ev.payload); };
-  w.onclose = () => setTimeout(opsFeed, 2000);
-})();
+let feed = null;
+function guestFeed() {   // only this booking's messages
+  const code = booking.booking_code;
+  if (feed?.code === code && feed.readyState <= 1) return;
+  try { feed?.close(); } catch (e) {}
+  const w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/guest?booking=${encodeURIComponent(code)}`);
+  w.code = code;
+  w.onmessage = e => { if (w === feed) addMsg(JSON.parse(e.data).payload); };
+  w.onclose = () => setTimeout(() => { if (w === feed) guestFeed(); }, 2000);
+  feed = w;
+}
 $('talk').onclick = () => open('voice');
 $('compose').onsubmit = e => { e.preventDefault(); const t = $('first').value.trim(); if (t) { open('text', t); $('first').value = ''; } };
 $('first').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('compose').requestSubmit(); } });

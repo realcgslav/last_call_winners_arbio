@@ -120,6 +120,7 @@ svg.spark { width: 100%; height: 36px; display: block; margin-top: 6px; }
   <span class="badge">decisions <b id="m-dec">gemini-decision-1</b></span>
   <span class="badge" id="health"></span>
   <a class="badge" href="/guest" target="_blank" rel="noopener" style="margin-left:auto;color:var(--accent)">Open the guest page →</a>
+  <button type="button" onclick="fetch('/api/logout', { method: 'POST' }).then(() => location.href = '/login')" style="padding:3px 10px;font-size:12px">Log out</button>
 </header>
 <main>
   <section>

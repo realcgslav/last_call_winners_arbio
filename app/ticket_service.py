@@ -3,14 +3,33 @@
 from __future__ import annotations
 
 import asyncio
+import difflib
 import json
 import random
+import re
 import sqlite3
+import unicodedata
 from pathlib import Path
 from typing import Any
 
 from app.database import get_connection, init_db, utc_now_iso
 from app.playbooks import get_playbook
+
+
+def _norm_name(name: str) -> str:
+    """'Zieliński, Anna' and 'anna zielinski' compare equal."""
+    plain = unicodedata.normalize("NFKD", (name or "").casefold().translate(str.maketrans("łøđ", "lod")))
+    plain = "".join(c for c in plain if not unicodedata.combining(c))
+    return " ".join(sorted(re.findall(r"\w+", plain)))
+
+
+def _digits(phone: str) -> str:
+    return re.sub(r"\D", "", phone or "")
+
+
+def _norm_id(code: str) -> str:
+    """Reservation ids as people say them: without 'rsv', dashes or spaces."""
+    return re.sub(r"[^a-z0-9]", "", (code or "").casefold()).removeprefix("rsv")
 
 
 class OpsEventHub:
@@ -62,25 +81,40 @@ class TicketSystem:
             rows = conn.execute("SELECT * FROM bookings ORDER BY booking_code").fetchall()
             return [dict(r) for r in rows]
 
-    def lookup_booking(self, query: str) -> dict[str, Any] | None:
-        q = (query or "").strip()
+    def verify_caller(self, *, full_name: str, phone: str = "", email: str = "",
+                      reservation_id: str = "") -> dict[str, Any] | None:
+        """The booking of a caller who gave the full name AND a matching phone number, email or reservation id.
+        Names and flats can be guessed, so a name alone never identifies anyone."""
+        name, digits, mail, rid = _norm_name(full_name), _digits(phone), email.strip().casefold(), _norm_id(reservation_id)
+        if len(name.split()) < 2:
+            return None
+        matches = []
+        for b in self.list_bookings():
+            if b["booking_code"] == "UNVERIFIED-CALLER":
+                continue
+            own_digits, own_mail = _digits(b["guest_phone"]), b["guest_email"].strip().casefold()
+            second = (
+                (len(digits) >= 9 and len(own_digits) >= 9 and digits[-9:] == own_digits[-9:])
+                or (len(mail) >= 5 and mail == own_mail)
+                or (len(rid) >= 8 and rid == _norm_id(b["booking_code"])))
+            # Speech recognition may misspell a name a little; the second detail must match exactly.
+            if second and difflib.SequenceMatcher(None, name, _norm_name(b["guest_name"])).ratio() >= 0.85:
+                matches.append(b)
+        if not matches:
+            return None
+        today = "2026-11-28"   # the data pack's day
+        current = [b for b in matches if b["check_in"][:10] <= today <= b["check_out"][:10]]
+        upcoming = sorted((b for b in matches if b["check_in"][:10] > today), key=lambda b: b["check_in"])
+        past = sorted(matches, key=lambda b: b["check_out"], reverse=True)
+        return self.lookup_booking((current or upcoming or past)[0]["booking_code"])
+
+    def lookup_booking(self, booking_code: str) -> dict[str, Any] | None:
+        """Exact booking code only. Callers are identified with verify_caller."""
+        q = (booking_code or "").strip()
         if not q:
             return None
-        like = f"%{q.lower()}%"
         with self._conn() as conn:
-            row = conn.execute(
-                """
-                SELECT * FROM bookings
-                WHERE lower(booking_code) = lower(?)
-                   OR lower(guest_name) LIKE ?
-                   OR lower(flat_name) LIKE ?
-                   OR lower(flat_address) LIKE ?
-                   OR lower(guest_email) LIKE ?
-                   OR replace(guest_phone, ' ', '') LIKE ?
-                LIMIT 1
-                """,
-                (q, like, like, like, like, f"%{q.replace(' ', '')}%"),
-            ).fetchone()
+            row = conn.execute("SELECT * FROM bookings WHERE lower(booking_code) = lower(?)", (q,)).fetchone()
             if not row:
                 return None
             booking = dict(row)
@@ -161,10 +195,11 @@ class TicketSystem:
         playbook = get_playbook(resolution_path)
         booking = self.lookup_booking(booking_code)
         if not booking:
-            # Fallback to first booking if caller didn't give exact code yet
-            all_bookings = self.list_bookings()
-            booking = all_bookings[0]
-            booking_code = booking["booking_code"]
+            # Never another guest's booking: unknown callers get the placeholder.
+            booking_code = "UNVERIFIED-CALLER"
+            booking = self.lookup_booking(booking_code)
+            if not booking:
+                raise ValueError("Unknown booking")
 
         eff_priority = priority or playbook.default_priority
         now = utc_now_iso()

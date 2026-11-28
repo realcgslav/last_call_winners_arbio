@@ -6,3 +6,7 @@ python-dotenv>=1.0.0
 pytest>=8.3.0
 httpx>=0.28.0
 clickhouse-connect>=0.8.0
+# MCP client. v2 has a different client API, so stay on the v1 line.
+mcp>=1.30,<2
+# Runs the ClickHouse MCP server in its own environment
+uv>=0.8
