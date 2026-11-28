@@ -8,6 +8,9 @@ SQLite (app/ticket_service.py) stays the store for live operations. ClickHouse i
   row keeps its original JSON in _doc.
 - mia_events: append-only log of every OpsEventHub event (tickets, Decision 1, actions, messages). Never dropped.
 
+Reads go through the ClickHouse MCP server (app/mcp_client.py), which is read-only. Creating tables, loading the
+data pack and inserting events need writes and bulk inserts, so they use clickhouse-connect.
+
 Turned off when CLICKHOUSE_HOST is empty, so tests and offline demos run without it.
   python -m app.analytics          loads the data pack once from the command line
 """
@@ -294,13 +297,23 @@ class ClickHouseStore:
             res = self.connect().query(sql)
         return [dict(zip(res.column_names, row)) for row in res.result_rows]
 
-    def analytics(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"enabled": True, "database": self.settings.database, "sections": {}}
+    async def read(self, sql: str) -> tuple[list[dict[str, Any]], str]:
+        """Rows through the read-only ClickHouse MCP server, or directly when that server is not available."""
+        from app import mcp_client
+        try:
+            return await mcp_client.clickhouse_query(sql), "mcp"
+        except mcp_client.McpUnavailable:
+            return await asyncio.to_thread(self.query, sql), "direct"
+
+    async def analytics(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"enabled": True, "database": self.settings.database, "via": "mcp", "sections": {}}
         for section, queries in ANALYTICS_QUERIES.items():
             block: dict[str, Any] = {}
             for name, sql in queries.items():
                 try:
-                    block[name] = self.query(sql.replace("{db}", _ident(self.settings.database)))
+                    block[name], via = await self.read(sql.replace("{db}", _ident(self.settings.database)))
+                    if via != "mcp":
+                        out["via"] = via
                 except Exception as exc:  # a missing column or empty table must not break the page
                     block[name] = {"error": str(exc).splitlines()[0][:300]}
             out["sections"][section] = block
@@ -427,6 +440,14 @@ async def start_clickhouse(hub) -> ClickHouseStore | None:
         try:
             await asyncio.to_thread(store.connect)
             print(f"[clickhouse] connected to {settings.host}:{settings.port}, database '{settings.database}'", flush=True)
+            # Only now: the MCP server's default database must exist before it connects.
+            from app import agent_insights, mcp_client
+
+            async def start_mcp() -> None:
+                await mcp_client.warm_up(mcp_client.clickhouse)
+                await agent_insights.setup(store)
+
+            mcp_start = asyncio.create_task(start_mcp())  # noqa: F841  (keeps the reference; boot() never returns)
             if settings.load_data_on_start:
                 counts = await asyncio.to_thread(store.load_data_pack)
                 print(f"[clickhouse] data pack loaded: {sum(counts.values())} rows in {len(counts)} tables", flush=True)

@@ -69,7 +69,7 @@ def build_tree(booking_code: str, tickets: TicketSystem) -> list[dict[str, Any]]
             branches.append({"title": "Building and neighbourhood: building notes, ops emails, repairs nearby", "items":
                 [{"source": "Building > notes", "text": n} for n in w["building_notes"]]
                 + [{"source": f"Ops mailbox > {e['received']} {e['from']}", "text": f"{e['subject']}: {e['body']}"} for e in w["ops_mailbox_mentions"]]
-                + [{"source": f"Repairs > {j['flat']} {j['scheduled']}", "text": f"{j['job']} ({j['status']}): {j.get('notes') or ''}"}
+                + [{"source": f"Repairs > {j['where']} {j['scheduled']}", "text": f"{j['job']} ({j['status']}): {j.get('notes') or ''}"}
                    for j in w["recent_or_open_repairs_nearby"]]})
             branches.append({"title": "Who can help today (teams, technicians, cleaning partners, availability)", "items":
                 [{"source": f"People > {p['name']}", "text": f"{p['name']} ({p['kind']}): {p.get('what') or ''} {p.get('availability') or ''}"}

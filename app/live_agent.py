@@ -64,14 +64,25 @@ def is_echo(guest: str, agent_recent: list[str]) -> bool:
 
 
 SENSITIVE = {"smart_lock_pin", "open_tickets"}  # never in the model's context: codes go to the guest by SMS/email/reservation page
+MAX_LOOKUPS = 3  # failed verification attempts per conversation
+
+
+def without_secrets(booking: dict[str, Any] | None) -> dict[str, Any] | None:
+    return booking and {k: v for k, v in booking.items() if k not in SENSITIVE}
+
 
 TEAMS = ["guest_communication", "property_management", "cleaning_partner", "guest_experience", "central_ops", "finops"]
 
 TOOLS = [
     {
         "name": "lookup_booking",
-        "description": "Find the caller's booking by guest name, reservation id, phone number, email or flat name.",
-        "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+        "description": (
+            "Verify an unknown caller: the full name on the booking AND one of the phone number, email or reservation id on "
+            "it, exactly as the caller said them. A flat name or a name alone is not enough. Never guess a value."
+        ),
+        "parameters": {"type": "object", "properties": {
+            "full_name": {"type": "string"}, "phone": {"type": "string"}, "email": {"type": "string"},
+            "reservation_id": {"type": "string"}}, "required": ["full_name"]},
     },
     {
         "name": "get_flat_details",
@@ -103,7 +114,7 @@ TOOLS = [
         "name": "check_wider_problem",
         "description": (
             "Is it only this flat, or the whole building / something outside? Returns building notes (who runs central "
-            "systems), recent messages from other guests nearby, ops emails about the address (works, code changes, "
+            "systems), how many other flats nearby report the same thing, ops emails about the address (works, code changes, "
             "complaints) and repairs nearby. Use for heating, hot water, water, power, internet, doors, noise."
         ),
         "parameters": {"type": "object", "properties": {"issue": {"type": "string"}}, "required": ["issue"]},
@@ -116,6 +127,16 @@ TOOLS = [
             "names, booking ids or phone numbers."
         ),
         "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+    },
+    {
+        "name": "check_case_patterns",
+        "description": (
+            "Anonymous totals over all guests for one problem type: how many cases lately, how many were solved, urgent or "
+            "handed to a person. For your own judgement (e.g. whether to involve a team early). Contains no information "
+            "about any guest, flat or booking. Never quote the numbers."
+        ),
+        "parameters": {"type": "object", "properties": {"problem_type": {"type": "string", "enum": list(PLAYBOOKS)}},
+                       "required": ["problem_type"]},
     },
     {
         "name": "check_calendar",
@@ -244,7 +265,9 @@ def system_prompt(booking: dict[str, Any] | None, credit_cap: int, memory: str =
         "CALLER ID MATCHED THIS BOOKING (confirm the first name; do not read out personal data unasked):\n"
         + json.dumps({k: booking[k] for k in booking if k not in SENSITIVE}, ensure_ascii=False)
         if booking else
-        "CALLER ID: unknown number. Ask for the name on the booking or the flat, then call lookup_booking."
+        "CALLER ID: unknown number. Ask for the full name on the booking and the phone number, email or reservation id on it, "
+        "then call lookup_booking. Until it succeeds you know nothing about any booking: do not confirm that a person, flat or "
+        "stay exists. Danger comes first: for an emergency help at once, without verification."
     )
     return f"""VOICE: You are Mia, a woman in her thirties. Keep exactly the same calm, warm female voice and the same pitch in
 every language you speak; do not lower your voice when you switch language.
@@ -375,6 +398,7 @@ class CallSession:
         self.strikes: dict[str, int] = {}        # flagged conduct per kind (manipulation, abuse, trolling)
         self.locked_down = False                 # after a manipulation attempt: no identity switch, no web search
         self.flags: list[str] = []
+        self.failed_lookups = 0
         self.guest_language: str | None = None
         self.last_frustration = 0.0
         self.last_applied_turn = 0
@@ -499,9 +523,13 @@ class CallSession:
         """The guest's open case (shared with the back office), created once."""
         if self.ticket_id and any(t["id"] == self.ticket_id for t in self.tickets.open_cases(self.booking_code)):
             return self.ticket_id
-        self.ticket_id = await self.tickets.ensure_case(
-            self.booking_code, title=title, description=f"Opened on call {self.call_id}.\n{self.transcript_text(6)}",
-            resolution_path=path, priority=priority, status="in_progress")
+        fields = dict(title=title, description=f"Opened on call {self.call_id}.\n{self.transcript_text(6)}",
+                      resolution_path=path, priority=priority, status="in_progress")
+        if not self.booking:   # unknown callers never share a case with each other
+            t = await self.tickets.create_or_update_ticket(booking_code=self.booking_code, **fields)
+            self.ticket_id = t["id"]
+            return self.ticket_id
+        self.ticket_id = await self.tickets.ensure_case(self.booking_code, **fields)
         return self.ticket_id
 
     async def backoffice_update(self, text: str) -> None:
@@ -551,7 +579,7 @@ class CallSession:
             "output_audio_transcription": {},
             "tools": [{"function_declarations": TOOLS}],
         }
-        await self.send("status", state="connecting", call_id=self.call_id, booking=self.booking,
+        await self.send("status", state="connecting", call_id=self.call_id, booking=without_secrets(self.booking),
                         live_model=self.settings.live_model, decision_model=self.settings.decision_model)
         side_tasks: list[asyncio.Task] = []
         reconnects = 0
@@ -573,7 +601,7 @@ class CallSession:
                                 break  # page left or idle for 10 min: the page pre-connects again when needed
                         if self.booking:
                             LIVE_CALLS[self.booking["booking_code"]] = self
-                        await self.tickets.event_hub.publish("call.started", {"call_id": self.call_id, "booking": self.booking})
+                        await self.tickets.event_hub.publish("call.started", {"call_id": self.call_id, "booking": without_secrets(self.booking)})
                         await self.send("status", state="live", call_id=self.call_id)
                         await session.send_client_content(turns={"role": "user", "parts": [{"text": self.opening_turn()}]}, turn_complete=True)
                         if self.opening:
@@ -1078,18 +1106,24 @@ class CallSession:
         }
 
     async def run_tool(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
-        if self.locked_down and name in ("lookup_booking", "web_search", "get_guest_history"):
+        if self.locked_down and name in ("lookup_booking", "web_search", "get_guest_history", "check_case_patterns"):
             return {"ok": False, "error": "Not available in this conversation. Help the guest with their own stay only."}
         if name == "lookup_booking":
-            found = self.tickets.lookup_booking(args.get("query", ""))
-            if self.booking and found and found["booking_code"] != self.booking["booking_code"]:
-                return {"ok": False, "error": "This conversation belongs to one booking. Information about other guests or bookings "
-                                              "is never shared; the other guest must contact Arbio themselves."}
-            if not found or found["booking_code"] == "UNVERIFIED-CALLER":
-                return {"ok": False, "error": "No booking found. Ask for the full name on the booking or the flat name."}
+            if self.booking:   # no lookup at all, so nothing can be learned about other bookings
+                return {"ok": False, "error": "This conversation already belongs to one booking. Information about other guests or "
+                                              "bookings is never shared; the other guest must contact Arbio themselves."}
+            if self.failed_lookups >= MAX_LOOKUPS:
+                return {"ok": False, "error": "Too many attempts. Do not try again: ask the caller to use their personal link or the "
+                                              "contact details on their booking."}
+            found = self.tickets.verify_caller(**{k: str(args.get(k) or "") for k in ("full_name", "phone", "email", "reservation_id")})
+            if not found:
+                self.failed_lookups += 1
+                # The same answer whatever was wrong, so a caller cannot find out which detail was right.
+                return {"ok": False, "error": "These details do not match a booking. Ask for the full name on the booking and the "
+                                              "phone number, email or reservation id on it."}
             self.booking = found
             self.adopt_open_case()
-            await self.send("status", state="identified", booking=found)
+            await self.send("status", state="identified", booking=without_secrets(found))
             return {"ok": True, "booking": {k: v for k, v in found.items() if k not in SENSITIVE},
                     "memory": self.memory_brief() or "No earlier history.",
                     "open_cases": [{"id": t["id"], "title": t["title"], "status": t["status"]} for t in found.get("open_tickets", [])]}
@@ -1154,6 +1188,9 @@ class CallSession:
             if not chk.get("possible"):
                 return {"ok": False, "error": "Not possible as requested.", **chk}
             return await self.book_stay_change(chk)
+        if name == "check_case_patterns":
+            from app.agent_insights import case_patterns
+            return await case_patterns(args.get("problem_type"))
         if name == "web_search":
             return await web_search(args.get("query", ""))
         if name == "assign_team_task":

@@ -104,7 +104,7 @@ WORKER_TOOLS = [
     _decl("recall", "Search Arbio's memory for this guest and flat (all messages, promises, cases, notes, knowledge, "
           "ops emails, who can help, how Arbio handles this). Returns relevant entries with sources.", {"question": S}, ["question"]),
     _decl("get_flat_details", "Flat, stay, equipment, open jobs, notes, who can help today.", {"issue": S}, ["issue"]),
-    _decl("check_wider_problem", "Only this flat, the building, or outside? Building notes, other guests, ops emails.", {"issue": S}, ["issue"]),
+    _decl("check_wider_problem", "Only this flat, the building, or outside? Building notes, how many flats nearby report it, ops emails.", {"issue": S}, ["issue"]),
     _decl("check_stay_change", "kind=extend (value YYYY-MM-DD) | late_checkout | early_checkin (value HH:MM): what is possible, price.",
           {"kind": {"type": "string", "enum": ["extend", "late_checkout", "early_checkin"]}, "value": S}, ["kind", "value"]),
     _decl("find_alternative_flats", "Free flats for a move.", {"check_in": S, "check_out": S, "guests": {"type": "integer"}}, ["check_in", "check_out"]),
@@ -153,6 +153,7 @@ class CaseWorker:
         self.watched: set[str] = set()
         self.strikes: dict[str, dict[str, int]] = {}
         self.closed_threads: set[str] = set()
+        self._events: dict[str, dict[str, Any]] = {}   # per booking: guests are handled in parallel
         self._chaser: asyncio.Task | None = None
 
     # ---------- public ----------
@@ -219,7 +220,7 @@ class CaseWorker:
         booking = self.tickets.lookup_booking(booking_code)
         if not booking:
             return
-        self._event = event
+        self._events[booking_code] = event
         await self.log(booking_code, "event", f"{event.get('kind')}: {event.get('text', '')[:200]}")
 
         policy_note = ""
@@ -320,7 +321,7 @@ class CaseWorker:
             self.closed_threads.add(booking_code)
 
     async def _case_id(self, booking_code: str, booking: dict[str, Any], title_hint: str = "") -> str:
-        ev = getattr(self, "_event", {}) or {}
+        ev = self._events.get(booking_code, {})
         return await self.tickets.ensure_case(
             booking_code, title=f"{ev.get('title') or title_hint or 'Guest case'} · {booking['flat_name']}",
             description="Opened by the case worker.", resolution_path="general_inquiry", status="in_progress",
@@ -329,7 +330,7 @@ class CaseWorker:
     async def run_tool(self, booking_code: str, booking: dict[str, Any], name: str, a: dict[str, Any]) -> dict[str, Any]:
         sim = clock.now().isoformat()
         if name == "reply_to_guest":
-            ev_kind = (getattr(self, "_event", {}) or {}).get("kind")
+            ev_kind = self._events.get(booking_code, {}).get("kind")
             outs = [m for m in self.tickets.messages(booking_code, 30) if m["direction"] == "out"]
             if ev_kind != "guest_message" and outs:
                 last = datetime.fromisoformat(outs[-1]["sim_at"])
@@ -355,7 +356,7 @@ class CaseWorker:
         if name == "assign_team_task":
             cid = await self._case_id(booking_code, booking, a.get("task", "")[:50])
             t = await self.tickets.add_task(cid, team=a["team"], task=a["task"], due=a["due"], actor="Arbio case worker")
-            if (getattr(self, "_event", {}) or {}).get("kind") == "task_overdue" and t:
+            if self._events.get(booking_code, {}).get("kind") == "task_overdue" and t:
                 last = max((e for e in t.get("events", []) if e["event_type"] == "task"), key=lambda e: e["id"])
                 await self.tickets.set_task_meta(last["id"], is_chase=True)
             await self.log(booking_code, "task", f"{a['team']} · due {a['due']} · {a['task']}")
