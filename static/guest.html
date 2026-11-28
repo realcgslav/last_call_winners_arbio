@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbio · Get help with your stay</title>
+<style>
+@font-face { font-family: "Neue Haas Grotesk Display Pro"; src: url("/static/fonts/Neue-Haas-Grotesk-Display-Pro-400.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Neue Haas Grotesk Display Pro"; src: url("/static/fonts/Neue-Haas-Grotesk-Display-Pro-500.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "ABC Monument Grotesk Mono"; src: url("/static/fonts/ABC-Monument-Grotesk-Mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+/* Arbio design tokens, from the guest reservation page mockup */
+:root {
+  --ark-brand: #ddf299; --bg: #ffffff; --bg-2: #f3f3f3; --bg-3: #e2e2e2; --text: #121212; --muted: #939393;
+  --subtle: color-mix(in srgb, #121212 60%, #ffffff); --divider: rgba(18, 18, 18, .1); --inverse-bg: #121212; --inverse-text: #ffffff;
+  --warn: #c2410c; --ok: #2f6b2f;
+  --display: "Neue Haas Grotesk Display Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "ABC Monument Grotesk Mono", ui-monospace, "SFMono-Regular", monospace;
+  --r-card: 1.25rem; --r-lg: .5rem; --ease: cubic-bezier(.4, 0, .2, 1);
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #121212; --bg-2: #212121; --bg-3: #2c2c2c; --text: #ffffff; --muted: #e2e2e2; --subtle: #939393;
+  --divider: rgba(255, 255, 255, .1); --inverse-bg: #ffffff; --inverse-text: #121212; --warn: #fb8a4c; --ok: #9fd39f; color-scheme: dark } }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.45 var(--display); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
+.logo { font-weight: 500; font-size: 22px; letter-spacing: -.02em; }
+.demo { font: 12px var(--mono); color: var(--subtle); display: flex; gap: 6px; align-items: center; }
+.demo select { font: 12px var(--mono); background: var(--bg-2); color: var(--text); border: 1px solid var(--divider); border-radius: var(--r-lg); padding: 4px 6px; max-width: 220px; }
+.eyebrow { font: 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--subtle); }
+h1 { font-weight: 500; font-size: clamp(28px, 6vw, 40px); line-height: 1.05; letter-spacing: -.02em; margin: 6px 0 4px; text-wrap: balance; }
+.addr { color: var(--subtle); }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 28px; }
+.date { background: var(--bg-2); border-radius: var(--r-card); padding: 14px 16px; }
+.date b { display: block; font-weight: 500; font-size: 18px; }
+.card { background: var(--bg-2); border-radius: var(--r-card); padding: 22px; }
+.help { background: var(--inverse-bg); color: var(--inverse-text); border-radius: var(--r-card); padding: 26px 22px; display: grid; gap: 16px; }
+.help h2 { margin: 0; font-weight: 500; font-size: 26px; letter-spacing: -.01em; }
+.help p { margin: 0; opacity: .75; max-width: 46ch; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.lbtn { border: 0; border-radius: 999px; padding: 14px 22px; font-weight: 500; font-size: 17px; display: inline-flex; gap: 10px; align-items: center; transition: transform .15s var(--ease); }
+.lbtn:active { transform: scale(.98); }
+.lbtn-primary { background: var(--ark-brand); color: #121212; }
+.lbtn-ghost { background: transparent; color: inherit; border: 1px solid currentColor; opacity: .85; }
+.lbtn-dark { background: var(--text); color: var(--bg); }
+.mic-ico { width: 18px; height: 18px; }
+.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 12px; }
+.chip { text-align: left; background: var(--bg); border: 1px solid var(--divider); border-radius: var(--r-lg); padding: 12px 14px; }
+.chip:hover, .chip[aria-pressed=true] { border-color: var(--text); }
+.chip[aria-pressed=true] { background: var(--ark-brand); color: #121212; }
+.issues { display: grid; gap: 6px; margin-top: 12px; }
+.thread { display: grid; gap: 8px; margin-top: 10px; }
+.tm { max-width: 85%; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tm.in { justify-self: end; background: var(--ark-brand); color: #121212; }
+.tm.out { justify-self: start; background: var(--bg-2); }
+.tm small { display: block; font: 11px var(--mono); opacity: .6; margin-bottom: 2px; }
+.compose.light textarea { border-color: var(--divider); }
+.compose.light { margin-top: 10px; }
+.talk-big { justify-self: start; padding: 18px 28px; font-size: 19px; }
+.compose { display: flex; gap: 8px; align-items: stretch; }
+.compose textarea { flex: 1; min-width: 0; resize: none; border-radius: 1rem; border: 1px solid rgba(255,255,255,.25); background: transparent; color: inherit; padding: 12px 14px; font: inherit; }
+.compose textarea::placeholder { color: inherit; opacity: .5; }
+.examples { display: flex; flex-wrap: wrap; gap: 6px; }
+.ex { font: 12px var(--mono); background: rgba(255,255,255,.08); color: inherit; border: 0; border-radius: 999px; padding: 6px 10px; }
+.section { margin-top: 28px; display: grid; gap: 4px; }
+.section h3 { margin: 0; font-weight: 500; font-size: 20px; }
+.muted { color: var(--subtle); }
+.mono { font-family: var(--mono); font-size: 13px; }
+
+/* call sheet */
+.sheet { position: fixed; inset: 0; background: var(--inverse-bg); color: var(--inverse-text); display: grid; grid-template-rows: auto 1fr auto;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); z-index: 20; }
+.sheet[hidden] { display: none; }
+.sheet-top { display: flex; justify-content: space-between; align-items: center; max-width: 760px; width: 100%; margin: 0 auto; }
+.sheet-body { max-width: 760px; width: 100%; margin: 0 auto; overflow-y: auto; display: grid; align-content: start; gap: 18px; padding-top: 12px; min-height: 0; }
+.orb-wrap { display: grid; place-items: center; padding: 18px 0 4px; }
+.orb { width: 132px; height: 132px; border-radius: 50%; background: var(--ark-brand); transition: transform .12s linear, opacity .3s; box-shadow: 0 0 0 0 rgba(221, 242, 153, .35); }
+.orb.listening { opacity: .55; }
+.orb.thinking { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(.92); } }
+.status { text-align: center; font: 13px var(--mono); opacity: .7; min-height: 18px; }
+.captions { display: grid; gap: 10px; }
+.cap { max-width: 92%; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cap.agent { background: rgba(255, 255, 255, .08); justify-self: start; }
+.cap.guest { background: var(--ark-brand); color: #121212; justify-self: end; }
+.cap.sys { justify-self: center; font: 12px var(--mono); opacity: .65; }
+.next { background: rgba(255, 255, 255, .06); border-radius: var(--r-card); padding: 16px; display: grid; gap: 8px; }
+.next[hidden] { display: none; }
+.next li { margin-left: 18px; }
+.next ul { margin: 0; padding: 0; display: grid; gap: 6px; }
+.sheet-foot { max-width: 760px; width: 100%; margin: 0 auto; display: grid; gap: 10px; padding-top: 10px; }
+.typebar { display: flex; gap: 8px; }
+.typebar input { flex: 1; min-width: 0; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: inherit; padding: 12px 16px; font: inherit; }
+.typebar[hidden] { display: none; }
+.foot-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.lbtn-end { background: #e5484d; color: #fff; }
+.handoff { background: var(--ark-brand); color: #121212; border-radius: var(--r-card); padding: 14px 16px; }
+@media (prefers-color-scheme: dark) { .sheet { background: #000; } }
+@media (prefers-reduced-motion: reduce) { .orb, .orb.thinking { animation: none; transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="logo">arbio</span>
+    <label class="demo">Demo · viewing as <select id="who" aria-label="Reservation to view"></select></label>
+  </div>
+
+  <div class="eyebrow">Your stay</div>
+  <h1 id="flat">…</h1>
+  <div class="addr" id="addr"></div>
+  <div class="dates">
+    <div class="date"><span class="eyebrow">Check-in</span><b id="ci">–</b></div>
+    <div class="date"><span class="eyebrow">Check-out</span><b id="co">–</b></div>
+  </div>
+
+  <section class="help" aria-labelledby="help-h">
+    <span class="eyebrow" style="color:inherit;opacity:.6">Mia · Arbio assistant · 24/7</span>
+    <h2 id="help-h">Tell us what you need.</h2>
+    <p>Stay longer, the heating, a code that won't work, more towels. Just say it. Mia knows your apartment, sorts it out with you and brings in the team when needed.</p>
+    <button class="lbtn lbtn-primary talk-big" id="talk" type="button">
+      <svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      Talk to Mia</button>
+    <form class="compose" id="compose">
+      <textarea id="first" rows="2" placeholder="…or write it here, e.g. “Can I stay until Sunday?”" aria-label="Message to Mia"></textarea>
+      <button class="lbtn lbtn-ghost" type="submit">Send</button>
+    </form>
+    <div class="examples" id="examples"></div>
+  </section>
+
+  <div class="section">
+    <h3>Messages</h3>
+    <span class="muted">Mia and the team write to you here, also after a call.</span>
+    <div class="thread" id="thread"><span class="muted" id="thread-empty">No messages yet.</span></div>
+    <form class="compose light" id="msgform">
+      <textarea id="msgtext" rows="2" placeholder="Write a message, we answer here" aria-label="Message to Arbio"></textarea>
+      <button class="lbtn lbtn-dark" type="submit">Send message</button>
+    </form>
+  </div>
+
+  <div class="section" id="cases-sec" hidden>
+    <h3>Your open requests</h3>
+    <div id="cases" class="issues"></div>
+  </div>
+
+  <div class="section">
+    <h3>Things to know</h3>
+    <div class="card"><span class="eyebrow">WiFi</span><div id="wifi" class="mono" style="margin-top:6px"></div></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Conversation with Mia">
+  <div class="sheet-top"><span class="logo">arbio</span><span class="mono" id="sheet-topic" style="opacity:.6"></span></div>
+  <div class="sheet-body" id="sheet-body">
+    <div class="orb-wrap" id="orb-wrap"><div class="orb thinking" id="orb"></div></div>
+    <div class="status" id="st">Connecting to Mia…</div>
+    <div class="captions" id="caps" aria-live="polite"></div>
+    <div class="next" id="next" hidden><span class="eyebrow" style="color:inherit;opacity:.6">What happens next</span><ul id="next-list"></ul></div>
+  </div>
+  <div class="sheet-foot">
+    <form class="typebar" id="typebar"><input id="msg" type="text" placeholder="Type a message…" autocomplete="off" aria-label="Message to Mia"><button class="lbtn lbtn-primary" type="submit">Send</button></form>
+    <div class="foot-btns">
+      <button class="lbtn lbtn-ghost" id="switch" type="button">Type instead</button>
+      <button class="lbtn lbtn-end" id="end" type="button">End</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/aec.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let booking = null;
+
+// ---------- reservation page ----------
+const params = new URLSearchParams(location.search);
+fetch('/api/bookings').then(r => r.json()).then(bs => {
+  bs = bs.filter(b => b.booking_code !== 'UNVERIFIED-CALLER');
+  $('who').innerHTML = bs.map(b => `<option value="${b.booking_code}">${esc(b.guest_name)} · ${esc(b.flat_name)}</option>`).join('');
+  const start = params.get('booking') || (bs.find(b => b.guest_name.startsWith('Henrik')) || bs[0]).booking_code;
+  $('who').value = start; loadGuest(start);
+});
+$('who').onchange = () => loadGuest($('who').value);
+function fmt(d) { if (!d) return '–'; const [day, time] = d.split(' '); const dt = new Date(day + 'T12:00');
+  return dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + (time ? ' · ' + time : ''); }
+async function loadGuest(code) {
+  booking = await fetch('/api/guest/' + code).then(r => r.json());
+  $('flat').textContent = booking.flat_name; $('addr').textContent = booking.address;
+  $('ci').textContent = fmt(booking.check_in); $('co').textContent = fmt(booking.check_out);
+  prewarm();
+  loadThread();
+  $('wifi').innerHTML = `Name: ${esc(booking.wifi_ssid)}<br>Password: ${esc(booking.wifi_password)}`;
+  $('cases-sec').hidden = !booking.cases.length;
+  $('cases').innerHTML = booking.cases.map(c => `<div class="card"><span class="eyebrow">${esc(c.id)} · ${esc(c.status.replace('_', ' '))}</span><div>${esc(c.title)}</div>${c.tasks.length ? `<div class="muted mono" style="margin-top:6px">${c.tasks.map(t => esc(t.task) + ' · by ' + esc(t.due)).join('<br>')}</div>` : ''}</div>`).join('');
+}
+// ---------- message thread (third channel: answered by the case worker) ----------
+async function loadThread() {
+  const ms = await fetch('/api/messages/' + booking.booking_code).then(r => r.json());
+  $('thread').innerHTML = ''; ms.forEach(addMsg);
+  if (!ms.length) $('thread').innerHTML = '<span class="muted" id="thread-empty">No messages yet.</span>';
+}
+function addMsg(m) {
+  document.getElementById('thread-empty')?.remove();
+  const d = document.createElement('div'); d.className = 'tm ' + m.direction;
+  d.innerHTML = `<small>${m.direction === 'in' ? 'You' : esc(m.sender)} · ${esc((m.sim_at || '').slice(11, 16))}</small>`;
+  d.appendChild(document.createTextNode(m.text)); $('thread').appendChild(d);
+}
+$('msgform').onsubmit = async e => {
+  e.preventDefault(); const t = $('msgtext').value.trim(); if (!t) return; $('msgtext').value = '';
+  await fetch('/api/messages/' + booking.booking_code, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t }) });
+};
+(function opsFeed() {
+  const w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/ops`);
+  w.onmessage = e => { const ev = JSON.parse(e.data); if (ev.type === 'message.new' && booking && ev.payload.booking_code === booking.booking_code) addMsg(ev.payload); };
+  w.onclose = () => setTimeout(opsFeed, 2000);
+})();
+$('talk').onclick = () => open('voice');
+$('compose').onsubmit = e => { e.preventDefault(); const t = $('first').value.trim(); if (t) { open('text', t); $('first').value = ''; } };
+$('first').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('compose').requestSubmit(); } });
+const EXAMPLES = ['Can I stay two more nights?', 'The heating is not working', 'Could we check out at 1pm?', 'The wifi is down'];
+$('examples').innerHTML = EXAMPLES.map(x => `<button type="button" class="ex">${esc(x)}</button>`).join('');
+$('examples').onclick = e => { const b = e.target.closest('.ex'); if (b) { $('first').value = b.textContent; $('first').focus(); } };
+
+// ---------- conversation (voice first, text second, same agent) ----------
+let ws = null, mode = 'voice', micCtx = null, micStream = null, playCtx = null, playAt = 0, sources = [], bubble = {}, analyser = null;
+
+
+// Pre-connect: Mia's Live session (with this guest's memory) is opened in the background when the page loads,
+// so pressing Talk or Send starts her instantly instead of waiting 7-10 s for the connection.
+let warm = null, warmReady = false, active = false, warmTimer = null;
+const wsUrl = q => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/call?${q}`;
+function prewarm() {
+  clearTimeout(warmTimer);
+  if (active || !booking) return;
+  try { warm?.close(); } catch (e) {}
+  warmReady = false;
+  const w = new WebSocket(wsUrl(new URLSearchParams({ booking: booking.booking_code, standby: 1 })));
+  w.binaryType = 'arraybuffer';
+  w.onmessage = e => {
+    if (w !== ws) { if (typeof e.data === 'string') { const ev = JSON.parse(e.data); if (ev.type === 'status' && ev.state === 'ready') warmReady = true; } return; }
+    typeof e.data === 'string' ? onEvent(JSON.parse(e.data)) : play(e.data);
+  };
+  w.onclose = () => { if (w === ws) finish(); else if (w === warm) { warm = null; warmReady = false; if (!active) warmTimer = setTimeout(prewarm, 3000); } };
+  warm = w;
+}
+function open(m, opening) {
+  mode = m; active = true; $('caps').innerHTML = ''; $('next').hidden = true; bubble = {};
+  $('sheet').hidden = false; document.body.style.overflow = 'hidden';
+  $('sheet-topic').textContent = booking.flat_name;
+  setMode(m);
+  if (warm && warmReady && warm.readyState === 1) {
+    ws = warm; warm = null;
+    ws.send(JSON.stringify({ type: 'start', mode: m, opening: opening || '' }));
+    $('st').textContent = m === 'voice' ? 'Mia is listening' : 'Mia is here';
+  } else {
+    try { warm?.close(); } catch (e) {} warm = null;
+    $('st').textContent = 'Connecting to Mia…';
+    ws = new WebSocket(wsUrl(new URLSearchParams({ booking: booking.booking_code, mode: m, opening: opening || '' })));
+    ws.binaryType = 'arraybuffer';
+    ws.onmessage = e => typeof e.data === 'string' ? onEvent(JSON.parse(e.data)) : play(e.data);
+    ws.onclose = () => finish();
+  }
+  if (m === 'voice') { ensurePlayback(); startMic().catch(err => { cap('sys', 'Microphone unavailable, switching to typing.'); setMode('text'); }); }
+}
+function setMode(m) {
+  mode = m;
+  $('typebar').hidden = m === 'voice';
+  $('switch').textContent = m === 'voice' ? 'Type instead' : 'Talk instead';
+  $('orb-wrap').style.display = m === 'voice' ? '' : 'none';
+  if (m === 'text') { stopMic(); stopPlayback(); setTimeout(() => $('msg').focus(), 50); }
+}
+$('switch').onclick = () => { if (mode === 'voice') setMode('text'); else { setMode('voice'); ensurePlayback(); startMic().catch(() => setMode('text')); } };
+$('end').onclick = () => { try { ws?.send(JSON.stringify({ type: 'hangup' })); } catch (e) {} ws?.close(); };
+$('typebar').onsubmit = e => {
+  e.preventDefault(); const t = $('msg').value.trim(); if (!t || ws?.readyState !== 1) return;
+  ws.send(JSON.stringify({ type: 'text', text: t })); $('msg').value = '';
+};
+
+let aec = null;
+function ensurePlayback() {
+  if (!playCtx || playCtx.state === 'closed') {
+    playCtx = new AudioContext({ sampleRate: 24000 }); analyser = playCtx.createAnalyser(); analyser.fftSize = 256;
+    playAt = 0; pulse();
+    const ctx = playCtx;
+    analyser.connect(ctx.destination);  // until the echo-cancelled route is up
+    ArbioAEC.create(ctx).then(out => {
+      if (!out || ctx !== playCtx) { out?.close(); return; }
+      aec = out; analyser.disconnect(); analyser.connect(aec.node);   // full duplex on speakers
+    });
+  }
+}
+function pulse() {
+  if (!analyser) return; const buf = new Uint8Array(analyser.frequencyBinCount);
+  (function f() { if (!analyser) return; analyser.getByteFrequencyData(buf); const v = buf.reduce((a, b) => a + b, 0) / buf.length / 255;
+    $('orb').style.transform = `scale(${1 + v * 0.9})`; requestAnimationFrame(f); })();
+}
+async function startMic() {
+  micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+  micCtx = new AudioContext();
+  const worklet = `class Cap extends AudioWorkletProcessor { process(i) { if (i[0][0]) this.port.postMessage(i[0][0].slice(0)); return true; } } registerProcessor('cap', Cap);`;
+  await micCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([worklet], { type: 'application/javascript' })));
+  const node = new AudioWorkletNode(micCtx, 'cap'); micCtx.createMediaStreamSource(micStream).connect(node);
+  const ratio = micCtx.sampleRate / 16000; let pending = [], pos = 0;
+  node.port.onmessage = ({ data }) => {
+    for (; pos < data.length; pos += ratio) pending.push(data[Math.floor(pos)]);
+    pos -= data.length;
+    if (pending.length >= 1600 && ws?.readyState === 1 && mode === 'voice') {
+      const speaking = !aec && playCtx && playCtx.currentTime < playAt + 0.4;   // echo guard only without echo cancellation
+      const pcm = new Int16Array(pending.length);
+      if (!speaking) pending.forEach((v, i) => pcm[i] = Math.max(-1, Math.min(1, v)) * 0x7fff);
+      ws.send(pcm.buffer); pending = [];
+      $('orb').classList.toggle('listening', !speaking);
+    } else if (pending.length >= 1600) pending = [];
+  };
+}
+function stopMic() { micStream?.getTracks().forEach(t => t.stop()); micCtx?.close(); micCtx = null; micStream = null; }
+function play(buf) {
+  if (mode !== 'voice' || !playCtx) return;
+  const pcm = new Int16Array(buf), f = new Float32Array(pcm.length);
+  for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 0x8000;
+  const b = playCtx.createBuffer(1, f.length, 24000); b.copyToChannel(f, 0);
+  const s = playCtx.createBufferSource(); s.buffer = b; s.connect(analyser);
+  playAt = Math.max(playAt, playCtx.currentTime + 0.03); s.start(playAt); playAt += b.duration;
+  sources.push(s); s.onended = () => sources = sources.filter(x => x !== s);
+  $('orb').classList.remove('thinking');
+}
+function stopPlayback() { sources.forEach(s => { try { s.stop(); } catch (e) {} }); sources = []; playAt = 0; }
+
+function cap(kind, text) {
+  const d = document.createElement('div'); d.className = 'cap ' + kind; d.textContent = text;
+  $('caps').appendChild(d); d.scrollIntoView({ block: 'end', behavior: 'smooth' }); return d;
+}
+function stream(role, text, final) {
+  if (final) { if (text && !bubble[role]) cap(role, text); bubble[role] = null; return; }
+  text = text.replace(/<[^>]*>|\{[^}]*\}/g, ''); if (!text.trim() && !bubble[role]) return;
+  if (!bubble[role]) bubble[role] = cap(role, '');
+  bubble[role].textContent += text; bubble[role].scrollIntoView({ block: 'end' });
+}
+const TOOL_STATUS = { get_flat_details: 'Checking your apartment…', check_wider_problem: 'Checking your building…', web_search: 'Looking this up online…',
+  check_calendar: 'Checking the calendar…', find_alternative_flats: 'Looking for another apartment…', create_or_update_ticket: 'Opening your request…',
+  assign_team_task: 'Bringing in the team…', run_flat_action: 'On it…', send_access_instructions: 'Sending your instructions…' };
+function onEvent(ev) {
+  switch (ev.type) {
+    case 'status': if (ev.state === 'reconnecting') $('st').textContent = 'Connection dropped, reconnecting…'; if (ev.state === 'reconnected') $('st').textContent = mode === 'voice' ? 'Back. Mia is listening' : 'Back. Mia is here'; if (ev.state === 'retrying') $('st').textContent = 'Still connecting…'; if (ev.state === 'live') $('st').textContent = mode === 'voice' ? 'Mia is listening' : 'Mia is here'; break;
+    case 'transcript': if (ev.role === 'guest' && mode === 'text' && !ev.final) break; stream(ev.role, ev.text, ev.final); break;
+    case 'interrupted': stopPlayback(); bubble.agent = null; break;
+    case 'ignored': { const g = [...document.querySelectorAll('.cap.guest')].pop(); if (g) g.remove(); bubble.guest = null; break; }
+    case 'tool': $('st').textContent = TOOL_STATUS[ev.name] || 'Working on it…'; break;
+    case 'ticket': if (ev.ticket) showNext(ev.ticket); break;
+    case 'handoff': {
+      const d = document.createElement('div'); d.className = 'handoff';
+      d.innerHTML = `<b>Connecting you to ${esc(ev.agent.split(' (')[0])}</b><br><span class="mono">Request ${esc(ev.ticket.id)} · they already have everything</span>`;
+      $('sheet-body').appendChild(d); d.scrollIntoView({ block: 'end' }); $('st').textContent = 'Connecting you to a colleague…'; break;
+    }
+    case 'ended':
+    case 'transferred': {
+      const done = () => { if (playCtx && playCtx.state !== 'closed' && playCtx.currentTime < playAt + 0.3) return setTimeout(done, 200); ws?.close(); };
+      done(); break;
+    }
+    case 'error': cap('sys', 'Something went wrong on our side. Please try again.'); break;
+  }
+}
+function showNext(t) {
+  const tasks = (t.events || []).filter(e => e.event_type === 'task').sort((a, b) => a.id - b.id);
+  if (!tasks.length) return;
+  const who = { property_management: 'Our local team', guest_experience: 'Our guest experience team', central_ops: 'Our operations team',
+    cleaning_partner: 'Our cleaning partner', guest_communication: 'Mia’s team', finops: 'Our payments team' };
+  $('next-list').innerHTML = tasks.map(e => `<li>${esc(who[e.metadata.team] || e.metadata.team)}: ${esc(e.metadata.task)} <span class="mono" style="opacity:.6">· ${esc(e.metadata.due)}</span></li>`).join('');
+  $('next').hidden = false;
+}
+function finish() {
+  stopMic();
+  const pc = playCtx; playCtx = null; analyser = null; const oldAec = aec; aec = null;
+  setTimeout(() => oldAec?.close(), Math.max(300, (playAt - (pc?.currentTime || 0)) * 1000 + 300));
+  setTimeout(() => pc?.close(), Math.max(300, (playAt - (pc?.currentTime || 0)) * 1000 + 300));
+  $('st').textContent = 'Conversation ended';
+  ws = null; active = false;
+  setTimeout(() => { $('sheet').hidden = true; document.body.style.overflow = ''; loadGuest(booking.booking_code); }, 2500);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) $('end').click(); });
+</script>
+</body>
+</html>

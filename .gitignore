@@ -51,3 +51,6 @@ htmlcov/
 *.bak
 
 .claude/settings.json
+# Arbio voice agent: local database and caches
+*.db
+*.db-*

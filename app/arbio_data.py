@@ -1,0 +1,577 @@
+"""Adapter over the Arbio BBH 2026 data pack (data/*.json).
+
+Turns the pack's reservations, units, locks and knowledge into the flat
+`bookings` rows the ticket system uses, and serves the extra flat context
+(equipment, open jobs, knowledge notes) the voice agent looks up mid-call.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+SNAPSHOT_DATE = "2026-11-28"
+CLEANING_PARTNER = {"Berlin": "CleanCrew Berlin", "Wien": "Sauber & Co Wien"}
+
+
+def available() -> bool:
+    return (DATA_DIR / "reservations.json").exists()
+
+
+@lru_cache(maxsize=1)
+def _pack() -> dict[str, Any]:
+    load = lambda name: json.loads((DATA_DIR / f"{name}.json").read_text(encoding="utf-8"))
+    pack = {
+        name: load(name)
+        for name in ["properties", "units", "reservations", "knowledge", "smart_locks", "cleaning_and_repairs", "people"]
+    }
+    pack["by_pms"] = {p["pmsId"]: p for p in pack["properties"] + pack["units"]}
+    pack["units_by_id"] = {u["resourceId"]: u for u in pack["units"]}
+    pack["locks_by_id"] = {d["resourceId"]: d for d in pack["smart_locks"]["devices"]}
+    return pack
+
+
+def _ancestors(unit: dict[str, Any]) -> list[dict[str, Any]]:
+    """unit, building, property, city — nearest first."""
+    pack = _pack()
+    chain, node = [unit], unit
+    while node.get("parent"):
+        node = pack["by_pms"][node["parent"]]
+        chain.append(node)
+    return chain
+
+
+def _apartment_lock(unit: dict[str, Any], reservation_id: str) -> dict[str, str]:
+    pack = _pack()
+    for step in unit.get("accessInfo", {}).get("checkInSteps", []):
+        lock = step.get("lock") or {}
+        lock_id = lock.get("smartLockResourceId")
+        if lock_id and lock_id in pack["locks_by_id"]:
+            dev = pack["locks_by_id"][lock_id]
+            code = next(
+                (c["code"] for c in pack["smart_locks"]["accessCodes"]
+                 if c["smartLockResourceId"] == lock_id and c["reservationResourceId"] == reservation_id
+                 and c["status"] in ("active", "scheduled", "pending")),
+                "not issued",
+            )
+            battery = f", battery {dev['batteryLevel']}%" if dev.get("batteryLevel") is not None else ""
+            status = dev["status"] + battery
+            if dev.get("batteryLevel") is not None and dev["batteryLevel"] < 15:
+                status = f"low_battery_warning ({dev['status']}{battery})"
+            return {"model": f"{dev['provider']} {dev['deviceKind']}", "id": lock_id, "pin": code, "status": status}
+        if lock.get("type") == "physical_key":
+            return {
+                "model": f"physical key in {lock.get('storageType') or 'key box'} ({lock.get('storageBrand') or 'n/a'})",
+                "id": "none",
+                "pin": lock.get("defaultCode") or "see check-in guide",
+                "status": "no smart lock (physical key)",
+            }
+    return {"model": "unknown", "id": "none", "pin": "n/a", "status": "no smart lock on record"}
+
+
+def seed_bookings() -> list[dict[str, Any]]:
+    """Reservations in house or arriving on the snapshot date, as bookings rows."""
+    pack = _pack()
+    rows = []
+    for r in pack["reservations"]:
+        # Recent past guests (they call about compensation, lost items, invoices) up to the next two weeks of arrivals.
+        if not ("2026-11-07" <= r["departureDate"] and r["arrivalDate"] <= "2026-12-12"):
+            continue
+        if r["lifecycleState"] in ("cancelled", "expired", "no_show"):
+            continue
+        unit = pack["units_by_id"][r["unitResourceId"]]
+        chain = _ancestors(unit)
+        prop = next(n for n in chain if n["layer"] == "property")
+        city = next(n for n in chain if n["layer"] == "city")["city"]
+        prof = unit["profile"]
+        tech = prof.get("technical") or {}
+        wifi = prof.get("wifiDetails") or {}
+        lock = _apartment_lock(unit, r["resourceId"])
+        g, comp = r["guest"], r["guest"]["composition"]
+        broken = [
+            f"{a['name']} is {a['status']}" + (f" ({a['statusNote']})" if a.get("statusNote") else "")
+            for a in unit.get("equipmentAndAmenities", []) if a["status"] != "operational"
+        ]
+        notes = " | ".join(x for x in [
+            (r.get("operationalData") or {}).get("guestNotes"),
+            "; ".join(broken) if broken else None,
+            (unit.get("operationalInfo") or {}).get("notes"),
+        ] if x)
+        rows.append({
+            "booking_code": r["resourceId"],
+            "guest_name": g["fullName"],
+            "guest_phone": g.get("phone") or "",
+            "guest_email": g.get("email") or "",
+            "guest_tier": f"{r['channelName']} · {comp['adults']}A {comp['children']}C {comp['infants']}I · lang {g.get('preferredLanguage') or '?'}",
+            "flat_name": prof["name"],
+            "flat_address": (prop["profile"].get("address") or {}).get("fullAddress", ""),
+            "city": city,
+            "floor": prof.get("locationInBuilding") or f"floor {prof.get('floor')}",
+            "check_in": f"{r['arrivalDate']} {r.get('checkInTime') or ''}".strip(),
+            "check_out": f"{r['departureDate']} {r.get('checkOutTime') or ''}".strip(),
+            "total_eur": int(round(r["totalPrice"] or 0)),
+            "smart_lock_model": lock["model"],
+            "smart_lock_id": lock["id"],
+            "smart_lock_pin": lock["pin"],
+            "smart_lock_status": lock["status"],
+            "wifi_ssid": wifi.get("ssid") or "n/a",
+            "wifi_password": wifi.get("password") or "n/a",
+            "heating_system": " / ".join(x for x in [tech.get("heating"), tech.get("boiler")] if x) or "n/a",
+            "cleaning_partner": CLEANING_PARTNER.get(city, "local cleaning partner"),
+            "notes": notes[:900],
+        })
+    rows.append(UNVERIFIED_CALLER)
+    return rows
+
+
+UNVERIFIED_CALLER: dict[str, Any] = {
+    "booking_code": "UNVERIFIED-CALLER",
+    "guest_name": "Unverified caller",
+    "guest_phone": "", "guest_email": "", "guest_tier": "not identified yet",
+    "flat_name": "unknown flat", "flat_address": "", "city": "", "floor": "",
+    "check_in": "", "check_out": "", "total_eur": 0,
+    "smart_lock_model": "unknown", "smart_lock_id": "none", "smart_lock_pin": "n/a",
+    "smart_lock_status": "unknown", "wifi_ssid": "n/a", "wifi_password": "n/a",
+    "heating_system": "n/a", "cleaning_partner": "n/a",
+    "notes": "Placeholder for callers whose booking could not be matched yet.",
+}
+
+
+def _words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-zäöüß0-9]{3,}", (text or "").lower())}
+
+
+def flat_context(booking_code: str, issue: str = "") -> dict[str, Any]:
+    """Extra facts for a booking's flat: equipment, technical setup, open jobs, matching knowledge notes."""
+    pack = _pack()
+    r = next((x for x in pack["reservations"] if x["resourceId"] == booking_code), None)
+    if not r:
+        return {"ok": False, "error": f"No reservation {booking_code} in the data pack."}
+    unit = pack["units_by_id"][r["unitResourceId"]]
+    chain = _ancestors(unit)
+    chain_ids = {n["resourceId"] for n in chain}
+    prof = unit["profile"]
+
+    equipment = [
+        {"name": a["name"], "status": a["status"], "location": a.get("location"),
+         "note": a.get("statusNote"), "instructions": a.get("instructions")[:3] if a.get("instructions") else None}
+        for a in unit.get("equipmentAndAmenities", [])
+        if a["status"] != "operational" or not issue or _words(a["name"]) & _words(issue)
+    ][:12]
+    open_jobs = [
+        {"job": j["name"], "department": j["department"], "scheduled": f"{j['scheduledDate']} {j.get('scheduledTime') or ''}".strip(),
+         "assignees": j["assignees"], "notes": j.get("notes")}
+        for j in pack["cleaning_and_repairs"]
+        if j["unitResourceId"] == unit["resourceId"] and j["status"] == "not_started"
+    ]
+    q = _words(issue)
+    scored = []
+    for k in pack["knowledge"]:
+        if k["status"] != "published":
+            continue
+        if not any(l["resourceId"] in chain_ids for l in k["links"]):
+            continue
+        rev = k["latestRevision"]
+        overlap = len(q & _words(rev["title"] + " " + rev["bodyMarkdown"] + " " + " ".join(rev.get("tags") or [])))
+        scored.append((overlap, rev["createdAt"], rev))
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    knowledge = [
+        {"title": rev["title"], "written": rev["createdAt"][:10], "body": rev["bodyMarkdown"][:700]}
+        for overlap, _, rev in scored[:3] if overlap or not issue
+    ]
+    faqs = [f for n in chain for f in ((n.get("operationalInfo") or {}).get("faqs") or [])]
+    faqs = [f for f in faqs if not q or q & _words(f.get("title", "") + " " + f.get("description", ""))][:4]
+    return {
+        "ok": True,
+        "flat": prof["name"],
+        "technical": prof.get("technical"),
+        "facilities": prof.get("facilities"),
+        "equipment": equipment,
+        "open_jobs": open_jobs,
+        "faqs": faqs,
+        "knowledge_notes": knowledge,
+        "caution": "Knowledge notes are written by colleagues and may be outdated. Prefer unit data when they disagree.",
+    }
+
+
+# ---------------------------------------------------------------------------
+# Generic investigation tools (derived from patterns across all 14 situations):
+# who is staying, is the problem bigger than this flat, who can help today,
+# what does the calendar allow, which flat could the guest move to.
+# ---------------------------------------------------------------------------
+
+from datetime import datetime, timedelta
+
+SNAPSHOT = datetime.fromisoformat("2026-11-28T10:00:00+01:00")
+ACTIVE_STATES = {"booked", "confirmed", "pre_checkin", "during_stay"}
+
+
+@lru_cache(maxsize=1)
+def _extra() -> dict[str, Any]:
+    load = lambda name: json.loads((DATA_DIR / f"{name}.json").read_text(encoding="utf-8"))
+    return {"emails": load("emails"), "conversations": load("conversations")}
+
+
+def _reservation(booking_code: str) -> dict[str, Any] | None:
+    return next((r for r in _pack()["reservations"] if r["resourceId"] == booking_code), None)
+
+
+def _layer(chain: list[dict[str, Any]], layer: str) -> dict[str, Any] | None:
+    return next((n for n in chain if n["layer"] == layer), None)
+
+
+def stay_info(booking_code: str) -> dict[str, Any]:
+    r = _reservation(booking_code)
+    if not r:
+        return {}
+    g, c = r["guest"], r["guest"]["composition"]
+    dep = datetime.fromisoformat(r["departureDate"] + "T12:00:00+01:00")
+    return {
+        "guests": f"{c['adults']} adults, {c['children']} children, {c['infants']} infants, {c['pets']} pets",
+        "arrival": f"{r['arrivalDate']} {r.get('checkInTime') or ''}".strip(),
+        "departure": f"{r['departureDate']} {r.get('checkOutTime') or ''}".strip(),
+        "nights_left": max(0, (dep.date() - SNAPSHOT.date()).days),
+        "purpose": (g.get("trip") or {}).get("purposeOfTravel"),
+        "language": g.get("preferredLanguage"),
+        "channel": r["channelName"],
+        "payment": r["paymentState"],
+        "guest_notes": (r.get("operationalData") or {}).get("guestNotes"),
+        "invoice_to": (r.get("operationalData") or {}).get("invoiceTo"),
+    }
+
+
+def who_can_help(city: str) -> list[dict[str, Any]]:
+    """Teams and partners for this city with their real availability (weekends and nights matter)."""
+    out = []
+    for p in _pack()["people"]:
+        a = p.get("attributes") or {}
+        if p["type"] in ("Tool", "System", "Owner"):
+            continue
+        if p["type"] == "Employee" or p["type"] == "Cleaner":
+            continue  # hand over to teams, not to individual people
+        if a.get("city") and a["city"] != city:
+            continue
+        out.append({"name": p["name"], "kind": p["type"], "what": (p.get("description") or "")[:140] or None,
+                    "availability": a.get("availability")})
+    return out
+
+
+def flat_context_plus(booking_code: str, issue: str = "") -> dict[str, Any]:
+    ctx = flat_context(booking_code, issue)
+    if not ctx.get("ok"):
+        return ctx
+    r = _reservation(booking_code)
+    unit = _pack()["units_by_id"][r["unitResourceId"]]
+    chain = _ancestors(unit)
+    city = _layer(chain, "city")["city"]
+    ctx["stay"] = stay_info(booking_code)
+    ctx["unit_data_updated"] = unit.get("updatedAt", "")[:10]
+    ctx["who_can_help_today"] = who_can_help(city)
+    ctx["access_steps"] = [
+        {"step": s.get("name"), "how": [m.get("instructions") for m in s.get("accessMethods") or []],
+         "lock": (s.get("lock") or {}).get("type"), "info": s.get("additionalInfo")}
+        for n in reversed(chain) for s in (n.get("accessInfo") or {}).get("checkInSteps", [])
+    ]
+    return ctx
+
+
+def wider_problem(booking_code: str, issue: str = "") -> dict[str, Any]:
+    """Is it only this flat, the whole building, or something outside (provider, building management)?"""
+    pack, extra = _pack(), _extra()
+    r = _reservation(booking_code)
+    if not r:
+        return {"ok": False, "error": "unknown booking"}
+    unit = pack["units_by_id"][r["unitResourceId"]]
+    chain = _ancestors(unit)
+    building, prop = _layer(chain, "building"), _layer(chain, "property")
+    addr = (prop["profile"].get("address") or {})
+    same_building = [u for u in pack["units"] if u["parent"] == unit["parent"] and u["resourceId"] != unit["resourceId"]]
+    same_property = [u for u in pack["units"] if u["pmsId"].startswith(prop["pmsId"] + ".") and u["resourceId"] != unit["resourceId"]]
+    unit_ids = {u["resourceId"] for u in same_property}
+    res_unit = {x["resourceId"]: x["unitResourceId"] for x in pack["reservations"]}
+    since = SNAPSHOT - timedelta(hours=36)
+    q = _words(issue)
+
+    neighbour_reports = []
+    for c in extra["conversations"]:
+        u_id = res_unit.get(c["reservationResourceId"])
+        if u_id not in unit_ids:
+            continue
+        for m in c["messages"]:
+            if not m["isIncoming"]:
+                continue
+            t = datetime.fromisoformat(m["date"])
+            if since <= t <= SNAPSHOT:
+                same_b = any(u["resourceId"] == u_id for u in same_building)
+                neighbour_reports.append({
+                    "flat": pack["units_by_id"][u_id]["profile"]["name"],
+                    "same_building": same_b, "at": m["date"][5:16],
+                    "says": m["body"][:220], "matches_issue": bool(q & _words(m["body"])),
+                })
+    street = (addr.get("street") or "").lower()
+    names = {prop["profile"].get("name", "").lower(), street}
+    emails = [
+        {"from": e["from"]["name"], "received": e["receivedAt"][:16], "subject": e["subject"], "body": e["body"][:500]}
+        for e in extra["emails"]
+        if any(n and n in (e["subject"] + " " + e["body"]).lower() for n in names)
+    ]
+    jobs = [
+        {"flat": pack["units_by_id"][j["unitResourceId"]]["profile"]["name"], "job": j["name"], "department": j["department"],
+         "scheduled": j["scheduledDate"], "status": j["status"], "notes": j.get("notes")}
+        for j in pack["cleaning_and_repairs"]
+        if j["unitResourceId"] in unit_ids and j["department"] == "maintenance"
+        and (j["status"] == "not_started" or j["scheduledDate"] >= (SNAPSHOT - timedelta(days=10)).date().isoformat())
+    ]
+    notes = [n["operationalInfo"]["notes"] for n in (building, prop) if n and (n.get("operationalInfo") or {}).get("notes")]
+    return {
+        "ok": True,
+        "address_area": f"{addr.get('zipCode', '')} {addr.get('city', '')}".strip(),
+        "building_notes": notes,
+        "other_flats_same_building": [u["profile"]["name"] for u in same_building],
+        "recent_messages_from_other_guests_nearby": neighbour_reports[:8],
+        "ops_mailbox_mentions": emails,
+        "recent_or_open_repairs_nearby": jobs[:8],
+        "hint": (
+            "If other guests or emails report the same thing, it is probably the building or the provider, not this flat: "
+            "then the building management or provider must fix it and Arbio staff must not touch central systems. "
+            "For outages outside the building use web_search (area, provider, 'Störung'). Never reveal other guests' details."
+        ),
+    }
+
+
+def calendar(booking_code: str, days: int = 14) -> dict[str, Any]:
+    """Arrivals, departures and planned cleanings for the caller's flat, for late check-out, early check-in or extensions."""
+    pack = _pack()
+    r = _reservation(booking_code)
+    if not r:
+        return {"ok": False, "error": "unknown booking"}
+    uid = r["unitResourceId"]
+    start, end = (SNAPSHOT - timedelta(days=1)).date().isoformat(), (SNAPSHOT + timedelta(days=days)).date().isoformat()
+    stays = sorted(
+        ({"arrival": f"{x['arrivalDate']} {x.get('checkInTime') or ''}".strip(),
+          "departure": f"{x['departureDate']} {x.get('checkOutTime') or ''}".strip(),
+          "guests": x["guest"]["composition"]["numberOfGuests"], "state": x["lifecycleState"],
+          "is_caller": x["resourceId"] == booking_code}
+         for x in pack["reservations"]
+         if x["unitResourceId"] == uid and x["lifecycleState"] in ACTIVE_STATES
+         and x["departureDate"] >= start and x["arrivalDate"] <= end),
+        key=lambda s: s["arrival"],
+    )
+    cleanings = [
+        {"job": j["name"], "date": j["scheduledDate"], "time": j.get("scheduledTime"), "status": j["status"],
+         "assignees": j["assignees"], "notes": j.get("notes")}
+        for j in pack["cleaning_and_repairs"]
+        if j["unitResourceId"] == uid and start <= j["scheduledDate"] <= end
+    ]
+    return {"ok": True, "flat": pack["units_by_id"][uid]["profile"]["name"], "stays": stays, "jobs": cleanings,
+            "rule": "Never promise late check-out, early check-in or an extension before the next stay and the cleaning allow it; "
+                    "the cleaning partner and Guest Communication confirm."}
+
+
+def alternatives(booking_code: str, check_in: str, check_out: str, guests: int | None = None) -> dict[str, Any]:
+    """Free flats for a move, in Arbio's order: same building, same property, same city. Capacity must fit."""
+    pack = _pack()
+    r = _reservation(booking_code)
+    if not r:
+        return {"ok": False, "error": "unknown booking"}
+    unit = pack["units_by_id"][r["unitResourceId"]]
+    chain = _ancestors(unit)
+    city_pms = _layer(chain, "city")["pmsId"]
+    need = guests or r["guest"]["composition"]["numberOfGuests"]
+
+    def free(u: dict[str, Any]) -> bool:
+        return not any(
+            x["unitResourceId"] == u["resourceId"] and x["lifecycleState"] in ACTIVE_STATES
+            and x["arrivalDate"] < check_out and x["departureDate"] > check_in
+            for x in pack["reservations"]
+        )
+
+    options = []
+    for u in pack["units"]:
+        if u["resourceId"] == unit["resourceId"] or not u["pmsId"].startswith(city_pms + "."):
+            continue
+        rank = 0 if u["parent"] == unit["parent"] else 1 if u["pmsId"].split(".")[1] == unit["pmsId"].split(".")[1] else 2
+        if (u.get("maxOccupancy") or 0) < need or not free(u):
+            continue
+        broken = [a["name"] for a in u.get("equipmentAndAmenities", []) if a["status"] != "operational"]
+        options.append({"flat": u["profile"]["name"], "where": ["same building", "same property", "same city"][rank],
+                        "max_guests": u.get("maxOccupancy"), "bedrooms": u.get("bedrooms"),
+                        "broken_equipment": broken, "rank": rank})
+    options.sort(key=lambda o: o["rank"])
+    return {"ok": True, "guests": need, "period": f"{check_in} to {check_out}", "options": options[:4],
+            "rule": "Central Ops must hold a flat before it is offered; Guest Experience approves the move. "
+                    "Offer the guest one honest option and say a colleague confirms it, with a time."}
+
+
+# ---------------------------------------------------------------------------
+# Stay changes: extension, late check-out, early check-in. One generic engine:
+# the next/previous stay, the cleaning plan and the cleaning duration decide.
+# Prices for late check-out / early check-in come from Arbio's guest page mockup (extras: 30 EUR each).
+# ---------------------------------------------------------------------------
+
+EXTRA_PRICES = {"late_checkout": 30, "early_checkin": 30}
+DEFAULT_CLEANING_HOURS = 2.0
+
+
+def _hm(t: str) -> int:
+    h, m = (t or "00:00").split(":")[:2]
+    return int(h) * 60 + int(m)
+
+
+def _fmt(minutes: int) -> str:
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+def cleaning_hours(unit: dict[str, Any]) -> float:
+    notes = " ".join(str((n.get("operationalInfo") or {}).get("notes") or "") for n in _ancestors(unit))
+    m = re.search(r"[Cc]leaning takes (\d+(?:[.,]\d+)?)\s*h", notes)
+    return float(m.group(1).replace(",", ".")) if m else DEFAULT_CLEANING_HOURS
+
+
+def _stays(unit_id: str) -> list[dict[str, Any]]:
+    return sorted((x for x in _pack()["reservations"] if x["unitResourceId"] == unit_id and x["lifecycleState"] in ACTIVE_STATES),
+                  key=lambda x: x["arrivalDate"])
+
+
+def check_stay_change(booking_code: str, kind: str, value: str) -> dict[str, Any]:
+    """kind: extend (value = new departure YYYY-MM-DD) | late_checkout (value = HH:MM) | early_checkin (value = HH:MM)."""
+    pack = _pack()
+    r = _reservation(booking_code)
+    if not r:
+        return {"ok": False, "error": "unknown booking"}
+    unit = pack["units_by_id"][r["unitResourceId"]]
+    stays = _stays(unit["resourceId"])
+    clean_h = cleaning_hours(unit)
+    clean_min = int(clean_h * 60)
+    jobs = [j for j in pack["cleaning_and_repairs"] if j["unitResourceId"] == unit["resourceId"] and j["department"] == "housekeeping"]
+    out: dict[str, Any] = {"ok": True, "kind": kind, "flat": unit["profile"]["name"], "channel": r["channelName"],
+                           "cleaning_duration_h": clean_h}
+
+    if kind == "extend":
+        new_dep = value
+        blocker = next((x for x in stays if x["resourceId"] != booking_code and x["arrivalDate"] < new_dep
+                        and x["departureDate"] > r["departureDate"]), None)
+        nights = (datetime.fromisoformat(new_dep) - datetime.fromisoformat(r["departureDate"])).days
+        rate = (r.get("pricing") or {}).get("nightlyRate")
+        if nights <= 0:
+            return {"ok": False, "error": f"New departure must be after {r['departureDate']}."}
+        if blocker:
+            free_until = blocker["arrivalDate"]
+            out.update(possible=False, reason=f"Another guest arrives on {free_until}.",
+                       possible_until=free_until if free_until > r["departureDate"] else None,
+                       alternatives_for_the_rest=alternatives(booking_code, max(free_until, r["departureDate"]), new_dep)["options"])
+            return out
+        dep_clean = next((j for j in jobs if j.get("reservationResourceId") == booking_code and j["status"] == "not_started"), None)
+        out.update(
+            possible=True, extra_nights=nights, nightly_rate_eur=rate, price_eur=round(nights * (rate or 0), 2),
+            new_departure=f"{new_dep} {r.get('checkOutTime') or ''}".strip(),
+            invoice_to=(r.get("operationalData") or {}).get("invoiceTo"),
+            cleaning_to_move=dep_clean and f"{dep_clean['name']} on {dep_clean['scheduledDate']} -> {new_dep}",
+            how=("Direct booking: Arbio extends it and sends a payment link." if r["channelName"] == "direct" else
+                 f"Booked on {r['channelName']}: the guest confirms the extension request on the platform; Central Ops accepts it."),
+        )
+        return out
+
+    day = r["departureDate"] if kind == "late_checkout" else r["arrivalDate"]
+    if kind == "late_checkout":
+        std = _hm(r.get("checkOutTime") or "10:00")
+        nxt = next((x for x in stays if x["resourceId"] != booking_code and x["arrivalDate"] == day), None)
+        latest = std + 120 if nxt else _hm("16:00")
+        if nxt:
+            latest = min(latest, _hm(nxt.get("checkInTime") or "15:00") - clean_min)
+        want = _hm(value)
+        out.update(standard=_fmt(std), requested=value, latest_possible=_fmt(max(latest, std)),
+                   possible=want <= latest, next_guest_arrives=nxt and f"{day} {nxt.get('checkInTime')}",
+                   price_eur=EXTRA_PRICES["late_checkout"])
+    elif kind == "early_checkin":
+        std = _hm(r.get("checkInTime") or "15:00")
+        prev = next((x for x in stays if x["resourceId"] != booking_code and x["departureDate"] == day), None)
+        earliest = (_hm(prev.get("checkOutTime") or "10:00") + clean_min) if prev else _hm("12:00")
+        want = _hm(value)
+        out.update(standard=_fmt(std), requested=value, earliest_possible=_fmt(min(earliest, std)),
+                   possible=want >= earliest, previous_guest_leaves=prev and f"{day} {prev.get('checkOutTime')}",
+                   price_eur=EXTRA_PRICES["early_checkin"],
+                   meanwhile="Offer luggage storage or a place to wait (web_search near the flat or the station).")
+    else:
+        return {"ok": False, "error": "kind must be extend, late_checkout or early_checkin"}
+    clean = next((j for j in jobs if j["scheduledDate"] == day and j["status"] == "not_started"), None)
+    out["cleaning_that_day"] = clean and {"job": clean["name"], "time": clean.get("scheduledTime"), "assignees": clean["assignees"]}
+    out["rule"] = "Late check-out and early check-in move the cleaning; the cleaning partner must confirm the new time."
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Memory: everything Arbio already said to this guest, across all their stays.
+# ---------------------------------------------------------------------------
+
+PROMISE_RE = re.compile(
+    r"\b(will|we'll|i'll|is being organised|are organising|wird|werden|kommt|melden sich|"
+    r"get in touch|contact you|get back to you|call you|come tomorrow|bring you)\b", re.I)
+
+
+def _same_guest(r: dict[str, Any]) -> list[dict[str, Any]]:
+    g = r["guest"]
+    email, name = (g.get("email") or "").lower(), (g.get("fullName") or "").lower()
+    return [x for x in _pack()["reservations"]
+            if (email and (x["guest"].get("email") or "").lower() == email)
+            or (x["guest"].get("fullName") or "").lower() == name and x["guest"].get("phone") == g.get("phone")]
+
+
+def guest_history(booking_code: str, limit: int = 40) -> dict[str, Any]:
+    """All messages between Arbio and this guest (every stay), newest last, plus open promises made by colleagues."""
+    pack, extra = _pack(), _extra()
+    r = _reservation(booking_code)
+    if not r:
+        return {"ok": False, "error": "unknown booking"}
+    stays = {x["resourceId"]: x for x in _same_guest(r)}
+    msgs = []
+    for c in extra["conversations"]:
+        if c["reservationResourceId"] not in stays:
+            continue
+        s = stays[c["reservationResourceId"]]
+        flat = pack["units_by_id"][s["unitResourceId"]]["profile"]["name"]
+        for m in c["messages"]:
+            who = "guest" if m["isIncoming"] else (m.get("sentBy") or "Arbio")
+            msgs.append({"at": m["date"][:16].replace("T", " "), "stay": f"{flat} {s['arrivalDate']}..{s['departureDate']}",
+                         "from": who, "text": m["body"][:400]})
+    msgs.sort(key=lambda m: m["at"])
+    # Promises by colleagues (not automations); open if the guest wrote again afterwards without a colleague answering.
+    promises = []
+    for i, m in enumerate(msgs):
+        if m["from"] in ("guest", "Auto-reply", "Arbio (automatic message)", "Arbio") or not PROMISE_RE.search(m["text"]):
+            continue
+        later_colleague = any(x["from"] not in ("guest", "Auto-reply", "Arbio (automatic message)", "Arbio") for x in msgs[i + 1:])
+        promises.append({"at": m["at"], "by": m["from"], "said": m["text"][:300],
+                         "followed_up_by_a_colleague_since": later_colleague})
+    unanswered = msgs and msgs[-1]["from"] in ("guest", "Auto-reply")
+    return {
+        "ok": True,
+        "stays": [{"flat": pack["units_by_id"][s["unitResourceId"]]["profile"]["name"], "from": s["arrivalDate"],
+                   "to": s["departureDate"], "state": s["lifecycleState"], "is_this_booking": s["resourceId"] == booking_code}
+                  for s in sorted(stays.values(), key=lambda s: s["arrivalDate"])],
+        "messages": msgs[-limit:],
+        "colleague_promises": promises,
+        "waiting_for_a_real_answer": bool(unanswered),
+    }
+
+
+def history_brief(booking_code: str) -> str:
+    """Short text for the agent's context at the start of a conversation."""
+    h = guest_history(booking_code, limit=10)
+    if not h.get("ok") or not h["messages"]:
+        return ""
+    lines = [f"- {m['at']} {m['from']}: {m['text'][:180]}" for m in h["messages"][-8:]
+             if m["from"] != "Arbio (automatic message)"]
+    open_p = [p for p in h["colleague_promises"] if not p["followed_up_by_a_colleague_since"]]
+    out = "Recent messages with this guest (all channels, all stays):\n" + "\n".join(lines)
+    if open_p:
+        out += "\nPROMISES COLLEAGUES MADE THAT NOBODY FOLLOWED UP: " + " | ".join(f"{p['at']} {p['by']}: {p['said'][:160]}" for p in open_p)
+    if h["waiting_for_a_real_answer"]:
+        out += "\nThe guest's last message only got an automatic reply: they are waiting for a real answer."
+    if len(h["stays"]) > 1:
+        out += "\nStays: " + "; ".join(f"{s['flat']} {s['from']}..{s['to']} ({s['state']})" for s in h["stays"])
+    return out
