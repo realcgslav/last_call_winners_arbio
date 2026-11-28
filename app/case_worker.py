@@ -21,7 +21,7 @@ from google.genai import types
 
 from app import arbio_data
 from app.config import Settings
-from app.decision_engine import ArbioDecisionEngine
+from app.decision_engine import CONDUCT_LABELS, ArbioDecisionEngine, conduct_action
 from app.sim_clock import clock
 from app.ticket_service import TicketSystem
 from app.web_search import web_search
@@ -130,6 +130,9 @@ illness) and nights without heat raise the priority. Never put door codes or pay
 reservation page. Never claim something happened unless a tool did it. Close a case only when the fix is confirmed.
 DECIDE WHAT YOU CAN: anything within your authority you decide now and confirm to the guest (a meal, a taxi, a
 heater bought nearby, a small goodwill gesture up to EUR {cap}). Only what is above your authority goes to a team.
+Write like a capable colleague, not a script: no "I understand", no "I'm sorry for the inconvenience", at most one
+apology per case and only when Arbio got something wrong.
+Write each message in ONE language only: the language of the guest's last message (never mix or translate yourself).
 Messages to the guest: at most 3 short sentences, no bullet lists, no sign-off, in the guest's language. Say the one thing
 that changed and the next time they will hear from you. Do not message the guest again within 45 minutes unless
 something changed for them or they wrote. At most one message per event.
@@ -148,6 +151,8 @@ class CaseWorker:
         self.busy: set[str] = set()
         self.levels: dict[str, str] = {}
         self.watched: set[str] = set()
+        self.strikes: dict[str, dict[str, int]] = {}
+        self.closed_threads: set[str] = set()
         self._chaser: asyncio.Task | None = None
 
     # ---------- public ----------
@@ -175,6 +180,8 @@ class CaseWorker:
     def reset(self) -> None:
         self.levels.clear()
         self.watched.clear()
+        self.strikes.clear()
+        self.closed_threads.clear()
 
     # ---------- internals ----------
 
@@ -225,6 +232,17 @@ class CaseWorker:
                     caller_turns=sum(1 for m in self.tickets.messages(booking_code) if m["direction"] == "in"),
                     previous_level=self.levels.get(booking_code, "ok"))
                 emo = o.emotion or {}
+                conduct = o.conduct or {}
+                if conduct.get("flagged"):
+                    danger = o.answers.get("safety_or_uninhabitable", {}).get("noul", 0) >= 0.65
+                    action = conduct_action(conduct["label"], self.strikes.setdefault(booking_code, {}), danger=danger)
+                    if action != "none":
+                        await self.on_misuse(booking_code, booking, conduct, action, event.get("text", ""))
+                        return
+                elif booking_code in self.closed_threads:
+                    self.closed_threads.discard(booking_code)   # a genuine message reopens the thread
+                if booking_code in self.closed_threads:
+                    return
                 self.levels[booking_code] = emo.get("level", "ok")
                 level, priority = emo.get("level"), o.recommended_priority
                 await self.log(booking_code, "decision", f"Decision 1: {emo.get('label')} / {emo.get('level')} · "
@@ -236,7 +254,7 @@ class CaseWorker:
                     policy_note += (f" POLICY: hand this case to a person now ({o.escalation_triggers[0]}). Reply that a colleague "
                                     "will call them within 15 minutes, then call hand_to_person.")
                 elif emo.get("deescalate"):
-                    policy_note += " The guest is upset: acknowledge it once, then be very concrete about what happens and when."
+                    policy_note += " The guest is upset: no apology formulas; be very concrete about what happens and when."
             except Exception as exc:
                 await self.log(booking_code, "error", f"Decision 1 unavailable: {exc}")
 
@@ -280,6 +298,26 @@ class CaseWorker:
                     result = {"ok": False, "error": str(exc)}
                 parts.append(types.Part.from_function_response(name=c.name, response={"result": result}))
             contents.append(types.Content(role="user", parts=parts))
+
+    async def on_misuse(self, booking_code: str, booking: dict[str, Any], conduct: dict[str, Any], action: str, text: str) -> None:
+        """Flag it, answer in a fixed safe way (no model, no data tools), close the thread on repeat."""
+        what = CONDUCT_LABELS.get(conduct["label"], conduct["label"])
+        await self.tickets.event_hub.publish("security.flag", {"booking_code": booking_code, "what": what, "action": action,
+                                                              "p": conduct["p"], "text": text[:300], "channel": "message"})
+        await self.log(booking_code, "security", f"Flagged {what} (P={conduct['p']:.2f}) -> {action}: {text[:160]}")
+        if booking_code in self.closed_threads:
+            return
+        first = booking["guest_name"].split()[0]
+        replies = {
+            "warn_lockdown": f"Hi {first}, I can only help with your own stay and booking. What do you need for it?",
+            "warn": f"Hi {first}, I am happy to help with your stay, but I will close this conversation if the messages continue like this.",
+            "redirect": f"Hi {first}, I am Arbio's assistant for your stay. Is there anything about the apartment or your booking I can help with?",
+            "end": f"Hi {first}, I am closing this conversation now. For anything about your stay you can write to us again at any time.",
+        }
+        await self.tickets.add_message(booking_code, direction="out", sender="Mia (Arbio)", text=replies[action],
+                                       sim_at=clock.now().isoformat())
+        if action == "end":
+            self.closed_threads.add(booking_code)
 
     async def _case_id(self, booking_code: str, booking: dict[str, Any], title_hint: str = "") -> str:
         ev = getattr(self, "_event", {}) or {}

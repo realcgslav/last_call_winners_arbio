@@ -320,12 +320,13 @@ function play(buf) {
   if (mode !== 'voice' || !playCtx) return;
   const pcm = new Int16Array(buf), f = new Float32Array(pcm.length);
   for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 0x8000;
-  const b = playCtx.createBuffer(1, f.length, 24000); b.copyToChannel(f, 0);
+  const b = playCtx.createBuffer(1, f.length, audioRate); b.copyToChannel(f, 0);
   const s = playCtx.createBufferSource(); s.buffer = b; s.connect(analyser);
   playAt = Math.max(playAt, playCtx.currentTime + 0.03); s.start(playAt); playAt += b.duration;
   sources.push(s); s.onended = () => sources = sources.filter(x => x !== s);
   $('orb').classList.remove('thinking');
 }
+let audioRate = 24000;   // the server announces changes (audio_rate event) so pitch never shifts
 function stopPlayback() { sources.forEach(s => { try { s.stop(); } catch (e) {} }); sources = []; playAt = 0; }
 
 function cap(kind, text) {
@@ -345,6 +346,7 @@ function onEvent(ev) {
   switch (ev.type) {
     case 'status': if (ev.state === 'reconnecting') $('st').textContent = 'Connection dropped, reconnecting…'; if (ev.state === 'reconnected') $('st').textContent = mode === 'voice' ? 'Back. Mia is listening' : 'Back. Mia is here'; if (ev.state === 'retrying') $('st').textContent = 'Still connecting…'; if (ev.state === 'live') $('st').textContent = mode === 'voice' ? 'Mia is listening' : 'Mia is here'; break;
     case 'transcript': if (ev.role === 'guest' && mode === 'text' && !ev.final) break; stream(ev.role, ev.text, ev.final); break;
+    case 'audio_rate': audioRate = ev.rate || 24000; break;
     case 'interrupted': stopPlayback(); bubble.agent = null; break;
     case 'ignored': { const g = [...document.querySelectorAll('.cap.guest')].pop(); if (g) g.remove(); bubble.guest = null; break; }
     case 'tool': $('st').textContent = TOOL_STATUS[ev.name] || 'Working on it…'; break;
@@ -354,7 +356,10 @@ function onEvent(ev) {
       d.innerHTML = `<b>Connecting you to ${esc(ev.agent.split(' (')[0])}</b><br><span class="mono">Request ${esc(ev.ticket.id)} · they already have everything</span>`;
       $('sheet-body').appendChild(d); d.scrollIntoView({ block: 'end' }); $('st').textContent = 'Connecting you to a colleague…'; break;
     }
+    case 'security': break;   // flags are for staff, not shown to the guest
     case 'ended':
+      if (ev.reason) $('st').textContent = 'Mia ended the conversation. You can contact us again any time.';
+    // falls through
     case 'transferred': {
       const done = () => { if (playCtx && playCtx.state !== 'closed' && playCtx.currentTime < playAt + 0.3) return setTimeout(done, 200); ws?.close(); };
       done(); break;

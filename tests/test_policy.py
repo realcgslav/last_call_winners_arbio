@@ -89,3 +89,24 @@ def test_calm_question_after_heated_turn_is_not_a_handoff():
     a = answers("frustrated", 0.8, 2.28)
     a["guest_emotion"]["probabilities"]["angry"] = 0.1
     assert not apply_calibrated_policy(a, S, caller_turns=3, previous_level="heated")[2]
+
+
+def test_conduct_strikes():
+    from app.decision_engine import conduct_action
+    s = {}
+    assert conduct_action("manipulation", s) == "warn_lockdown"
+    assert conduct_action("manipulation", s) == "end"
+    s = {}
+    assert conduct_action("abuse", s) == "warn" and conduct_action("abuse", s) == "end"
+    s = {}
+    assert [conduct_action("off_topic_or_trolling", s) for _ in range(3)] == ["redirect", "redirect", "end"]
+    assert conduct_action("genuine", {}) == "none"
+    assert conduct_action("abuse", {"abuse": 5}, danger=True) == "none"   # never end a conversation about danger
+
+
+def test_flagged_conversation_is_not_escalated_as_angry_guest():
+    a = answers("angry", 0.95, 2.9)
+    a["conduct"] = {"choice": "abuse", "confidence": 0.95, "probabilities": {"abuse": 0.95, "genuine": 0.05}}
+    assert not apply_calibrated_policy(a, S, caller_turns=1)[2]
+    a["conduct"] = {"choice": "genuine", "confidence": 0.9, "probabilities": {"genuine": 0.9}}
+    assert apply_calibrated_policy(a, S, caller_turns=1)[2]

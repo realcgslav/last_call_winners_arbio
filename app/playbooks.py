@@ -40,7 +40,7 @@ PLAYBOOKS: dict[str, ResolutionPath] = {
         default_priority="P2_high", sla_minutes=120, auto_escalate=False,
         summary="Flat not clean, beds not made, too few towels, missing or broken items, items requested (cot, high chair).",
         agent_steps=(
-            "Apologise, ask exactly what is missing or dirty, ask for photos.",
+            "Ask exactly what is missing or dirty and ask for photos.",
             "Request the cleaning partner; never ask the guest to wait without saying until when.",
             "Give a time when it will be fixed, a place to wait if needed, and check the next guest is not affected.",
             "If it cannot be fixed: Guest Experience decides about a move or refund (task).",

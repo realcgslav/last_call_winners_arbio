@@ -17,7 +17,7 @@ class Settings:
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
     live_model: str = os.getenv("ARBIO_LIVE_MODEL", "gemini-3.8-live").strip()
     decision_model: str = os.getenv("ARBIO_DECISION_MODEL", "gemini-decision-1").strip()
-    default_voice: str = os.getenv("ARBIO_DEFAULT_VOICE", "Kore").strip()
+    default_voice: str = os.getenv("ARBIO_DEFAULT_VOICE", "Callirrhoe").strip()
     db_path: Path = Path(
         os.getenv("ARBIO_DB_PATH", str(BASE_DIR / "arbio_support.db"))
     )
@@ -39,7 +39,7 @@ def get_settings() -> Settings:
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         live_model=os.getenv("ARBIO_LIVE_MODEL", "gemini-3.8-live").strip(),
         decision_model=os.getenv("ARBIO_DECISION_MODEL", "gemini-decision-1").strip(),
-        default_voice=os.getenv("ARBIO_DEFAULT_VOICE", "Kore").strip(),
+        default_voice=os.getenv("ARBIO_DEFAULT_VOICE", "Callirrhoe").strip(),
         db_path=Path(os.getenv("ARBIO_DB_PATH", str(BASE_DIR / "arbio_support.db"))),
         ai_credit_limit_eur=int(os.getenv("ARBIO_AI_CREDIT_LIMIT_EUR", "75")),
     )

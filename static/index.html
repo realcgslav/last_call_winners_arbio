@@ -61,6 +61,7 @@ svg.spark { width: 100%; height: 36px; display: block; margin-top: 6px; }
 .msg.agent { background: var(--agent); align-self: flex-start; }
 .msg.note, .msg.tool, .msg.sys { background: var(--note); align-self: center; max-width: 96%; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); }
 .msg.tool { background: transparent; font-family: var(--f-mono); font-size: 11.5px; }
+.msg.flag { background: transparent; border: 1.5px solid var(--angry); color: var(--angry); align-self: center; max-width: 96%; font-size: 12px; }
 .msg.handoff { background: var(--angry); color: #fff; align-self: stretch; max-width: none; font-weight: 600; }
 .msg small { display: block; font: 10.5px var(--f-mono); color: var(--muted); margin-bottom: 2px; }
 .say { margin-top: 10px; display: flex; gap: 8px; }
@@ -218,6 +219,7 @@ function connectOps() {
     else if (ev.type === 'replay.state') { renderReplay(ev.payload); return; }
     else if (ev.type === 'replay.clock') { $('rp-clock').textContent = ev.payload.clock; return; }
     else if (ev.type === 'worker.action') { addFeed(ev.payload); return; }
+    else if (ev.type === 'security.flag') { if (ev.payload.channel === 'message') addFeed({ ...ev.payload, kind: 'error', sim_at: 'flag', text: `${ev.payload.what} → ${ev.payload.action}: ${ev.payload.text}` }); return; }
     else if (ev.type === 'message.new' || ev.type.startsWith('call.') || ev.type === 'decision.evaluated' || ev.type === 'ops.action_executed') return;
     else if (ev.type.startsWith('ticket.')) { TK.set(ev.payload.id, ev.payload); renderTickets(ev.payload.id); return; }
     renderTickets();
@@ -362,11 +364,12 @@ async function startMic() {
 function play(buf) {
   const pcm = new Int16Array(buf), f = new Float32Array(pcm.length);
   for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 0x8000;
-  const b = playCtx.createBuffer(1, f.length, 24000); b.copyToChannel(f, 0);
+  const b = playCtx.createBuffer(1, f.length, audioRate); b.copyToChannel(f, 0);
   const s = playCtx.createBufferSource(); s.buffer = b; s.connect(aec ? aec.node : playCtx.destination);
   playAt = Math.max(playAt, playCtx.currentTime + 0.03); s.start(playAt); playAt += b.duration;
   sources.push(s); s.onended = () => sources = sources.filter(x => x !== s);
 }
+let audioRate = 24000;   // the server announces changes (audio_rate event) so pitch never shifts
 function stopPlayback() { sources.forEach(s => { try { s.stop(); } catch (e) {} }); sources = []; playAt = 0; }
 
 function endCall(msg) {
@@ -392,6 +395,7 @@ function onEvent(ev) {
       if (ev.state === 'identified') say('sys', `Booking identified: ${ev.booking.guest_name} · ${ev.booking.flat_name}`);
       break;
     case 'transcript': stream(ev.role, ev.text, ev.final); break;
+    case 'audio_rate': audioRate = ev.rate || 24000; break;
     case 'interrupted': stopPlayback(); bubble.agent = null; break;
     case 'ignored': {
       const last = [...document.querySelectorAll('.msg.guest')].pop();
@@ -405,7 +409,8 @@ function onEvent(ev) {
     case 'handoff':
       say('handoff', `Routing to a real person now: ${ev.agent}\nPriority case ${ev.ticket.id} (${ev.ticket.priority}) · ${ev.reason}`);
       $('status').innerHTML = `<b>Handing over</b> to ${esc(ev.agent)}…`; break;
-    case 'ended': { const done = () => { if (playCtx && playCtx.state !== 'closed' && playCtx.currentTime < playAt + 0.3) return setTimeout(done, 200); endCall('<b>Mia ended the call</b> after saying goodbye.'); }; done(); break; }
+    case 'ended': { const why = ev.reason ? ` (${esc(ev.reason)})` : ' after saying goodbye'; const done = () => { if (playCtx && playCtx.state !== 'closed' && playCtx.currentTime < playAt + 0.3) return setTimeout(done, 200); endCall(`<b>Mia ended the conversation</b>${why}.`); }; done(); break; }
+    case 'security': say('flag', `${ev.what} · Decision 1 P=${(+ev.p).toFixed(2)} → ${ev.action.replace('_', ' + ')}\n"${ev.text}"`, 'FLAGGED by Decision 1'); break;
     case 'transferred': {
       // Let Mia finish her transfer sentence before the AI leaves the call.
       const done = () => {
