@@ -54,3 +54,6 @@ htmlcov/
 # Arbio voice agent: local database and caches
 *.db
 *.db-*
+
+
+data/
