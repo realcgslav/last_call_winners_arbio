@@ -1,0 +1,58 @@
+"""Offline tests for the ClickHouse data-pack loader (no ClickHouse server needed)."""
+
+import json
+
+from app.analytics import (DATA_DIR, ClickHouseSettings, build_tables, collections_from_file, event_row,
+                           flatten, infer_columns, load_data_pack)
+
+
+def test_flatten_nests_objects_and_keeps_lists():
+    row = flatten({"a": 1, "guest": {"composition": {"adults": 2}}, "tags": ["x"], "empty": {}})
+    assert row == {"a": 1, "guest_composition_adults": 2, "tags": ["x"], "empty": {}}
+
+
+def test_object_lists_become_child_tables():
+    tables = build_tables({"conversations": [{"id": "c1", "messages": [{"body": "hi"}, {"body": "yo"}]}]})
+    kids = tables["pack_conversations__messages"]
+    assert [k["_parent_id"] for k in kids] == ["c1", "c1"]
+    assert [k["_position"] for k in kids] == [0, 1]
+
+
+def test_infer_columns_types():
+    cols = infer_columns([{"n": 1, "f": 2.5, "b": True, "s": "x", "mixed": 1},
+                          {"n": None, "f": 3, "b": False, "s": None, "mixed": "y"}])
+    assert cols == {"n": "Nullable(Float64)", "f": "Nullable(Float64)", "b": "Nullable(Bool)",
+                    "s": "Nullable(String)", "mixed": "Nullable(String)"}
+
+
+def test_smart_locks_split_into_devices_and_codes():
+    colls = collections_from_file(DATA_DIR / "smart_locks.json")
+    assert set(colls) == {"smart_locks_devices", "smart_locks_accesscodes"}
+
+
+def test_whole_data_pack_matches_meta_counts():
+    tables = load_data_pack()
+    meta = json.loads((DATA_DIR / "_meta.json").read_text(encoding="utf-8"))["counts"]
+    for file, count in meta.items():
+        stem = file.removesuffix(".json")
+        if isinstance(count, dict):
+            for key, n in count.items():
+                assert len(tables[f"pack_{stem}_{key.lower()}"]) == n
+        else:
+            assert len(tables[f"pack_{stem}"]) == count
+    assert "pack_conversations__messages" in tables
+    assert any(d["name"].endswith("README.md") for d in tables["pack_documents"])
+    res = infer_columns(tables["pack_reservations"])
+    assert res["totalPrice"] == "Nullable(Float64)" and res["guest_country"] == "Nullable(String)"
+
+
+def test_event_row_for_decision():
+    row = event_row({"type": "decision.evaluated", "timestamp": "2026-11-28T10:00:00+00:00",
+                     "payload": {"call_id": "c", "recommended_path": "access", "recommended_priority": "P1_urgent",
+                                 "should_escalate": True, "latency_ms": 420}})
+    assert row[1:10] == ["decision.evaluated", "c", "", "", "P1_urgent", "access", "", 1, 420]
+
+
+def test_disabled_without_host(monkeypatch):
+    monkeypatch.setenv("CLICKHOUSE_HOST", "")
+    assert not ClickHouseSettings.from_env().enabled
