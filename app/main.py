@@ -64,6 +64,40 @@ async def start_loop_watchdog() -> None:
     threading.Thread(target=watch, daemon=True).start()
 
 
+clickhouse = None  # app.analytics.ClickHouseStore when CLICKHOUSE_HOST is set
+
+
+@app.on_event("startup")
+async def start_clickhouse() -> None:
+    """Creates the ClickHouse database if needed, loads data/ into it and mirrors every live event (off the loop)."""
+    global clickhouse
+    from app.analytics import start_clickhouse as start
+    clickhouse = await start(hub)
+
+
+@app.get("/api/analytics")
+async def analytics() -> dict:
+    if clickhouse is None:
+        return {"enabled": False, "hint": "Set CLICKHOUSE_HOST (and the other CLICKHOUSE_* values) in .env"}
+    return await asyncio.to_thread(clickhouse.analytics)
+
+
+@app.post("/api/analytics/reload")
+async def analytics_reload() -> dict:
+    """Reloads every file in data/ into the pack_* tables."""
+    if clickhouse is None:
+        raise HTTPException(400, "ClickHouse is not configured")
+    try:
+        return {"tables": await asyncio.to_thread(clickhouse.load_data_pack)}
+    except Exception as exc:
+        raise HTTPException(502, f"ClickHouse: {exc}")
+
+
+@app.get("/analytics")
+def analytics_page() -> FileResponse:
+    return FileResponse(STATIC / "analytics.html")
+
+
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(STATIC / "index.html")

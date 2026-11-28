@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbio · Mia analytics (ClickHouse)</title>
+<style>
+  body { font: 14px/1.45 system-ui, sans-serif; margin: 0; background: #f6f5f2; color: #1d1d1b; }
+  header { display: flex; align-items: center; gap: 12px; padding: 16px 24px; background: #fff; border-bottom: 1px solid #e4e2dc; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid #c9c6bd; border-radius: 6px; background: #fff; cursor: pointer; }
+  main { padding: 16px 24px 48px; }
+  h2 { font-size: 15px; margin: 28px 0 10px; text-transform: uppercase; letter-spacing: .04em; color: #6b675e; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid #e4e2dc; border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+  .card h3 { font-size: 13px; margin: 0 0 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #efede8; white-space: nowrap; }
+  th { color: #6b675e; font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .muted { color: #8a867c; }
+  .err { color: #a33; font-size: 12px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mia analytics <span class="muted" id="db"></span></h1>
+  <button id="reload">Reload data pack</button>
+  <button id="refresh">Refresh</button>
+</header>
+<main id="out"><p class="muted">Loading…</p></main>
+<script>
+const out = document.getElementById("out");
+const titles = { data_pack: "Data pack (data/)", live_mia: "Live Mia events" };
+const label = s => s.replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase());
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function table(rows) {
+  if (rows && rows.error) return `<div class="err">${esc(rows.error)}</div>`;
+  if (!rows || !rows.length) return `<div class="muted">No rows yet.</div>`;
+  const cols = Object.keys(rows[0]);
+  const head = cols.map(c => `<th>${esc(label(c))}</th>`).join("");
+  const body = rows.map(r => "<tr>" + cols.map(c => {
+    const v = r[c];
+    return typeof v === "number" ? `<td class="num">${v.toLocaleString()}</td>` : `<td>${esc(v)}</td>`;
+  }).join("") + "</tr>").join("");
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+async function load() {
+  const res = await fetch("/api/analytics");
+  const data = await res.json();
+  if (!data.enabled) { out.innerHTML = `<p>ClickHouse is off. ${esc(data.hint || "")}</p>`; return; }
+  document.getElementById("db").textContent = `· database ${data.database}`;
+  out.innerHTML = Object.entries(data.sections).map(([sec, queries]) =>
+    `<h2>${esc(titles[sec] || label(sec))}</h2><div class="grid">` +
+    Object.entries(queries).map(([name, rows]) => `<div class="card"><h3>${esc(label(name))}</h3>${table(rows)}</div>`).join("") +
+    `</div>`).join("");
+}
+
+document.getElementById("refresh").onclick = load;
+document.getElementById("reload").onclick = async () => {
+  const res = await fetch("/api/analytics/reload", { method: "POST" });
+  if (!res.ok) alert((await res.json()).detail || "Reload failed");
+  load();
+};
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>

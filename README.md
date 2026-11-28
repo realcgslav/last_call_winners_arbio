@@ -57,6 +57,24 @@ cp .env.example .env        # GEMINI_API_KEY, TAVILY_API_KEY
 - http://localhost:8000/guest is the guest's reservation page with "Tell us what you need" (talk or write).
 - http://localhost:8000 is the ops console: simulated phone call, emotion meter, Decision 1 readout and the live case board ("Clear all cases" resets it).
 
+## Analytics (ClickHouse, optional)
+
+SQLite stays the store for live operations. ClickHouse holds the analytics copy:
+
+- **`pack_*` tables**: every file in `data/`, plus `HOW_WE_WORK.md` and `SITUATIONS.md` in `pack_documents`. They are reloaded on start. Nested fields are flattened (`guest_composition_adults`). Lists of objects become child tables linked by `_parent_id`, such as `pack_conversations__messages` and `pack_situations__whatcanstillhappen`. Every row keeps its original JSON in `_doc`.
+- **`mia_events`**: an append-only log of every live event, covering cases, Decision 1, actions and messages. It is batched once a second, off the event loop.
+
+```bash
+docker run -d --name arbio-clickhouse -p 8123:8123 -e CLICKHOUSE_PASSWORD=arbio clickhouse/clickhouse-server
+# set the CLICKHOUSE_* values from .env.example; the database is created if it doesn't exist
+.venv/bin/python -m app.analytics   # optional: load data/ once without starting the server
+```
+
+- http://localhost:8000/analytics shows the analytics page: channels, revenue, units, locks, cleaning plan, Decision 1 paths, latency, escalations and actions.
+- `GET /api/analytics` returns the same as JSON. `POST /api/analytics/reload` reloads `data/`.
+
+With `CLICKHOUSE_HOST` empty, analytics is off. If ClickHouse is down, Mia keeps working.
+
 ## How Mia works, for every problem
 
 These rules were generalised from all 14 situations and `HOW_WE_WORK.md`, not tuned to single cases.
