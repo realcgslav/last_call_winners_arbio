@@ -32,6 +32,11 @@ def _pack() -> dict[str, Any]:
     pack["by_pms"] = {p["pmsId"]: p for p in pack["properties"] + pack["units"]}
     pack["units_by_id"] = {u["resourceId"]: u for u in pack["units"]}
     pack["locks_by_id"] = {d["resourceId"]: d for d in pack["smart_locks"]["devices"]}
+    # Every door/key-box code in the pack is withheld from model contexts, tool results and analytics.
+    from app.security import register_codes
+    register_codes([c["code"] for c in pack["smart_locks"]["accessCodes"]]
+                   + [(s.get("lock") or {}).get("defaultCode") for n in pack["properties"] + pack["units"]
+                      for s in (n.get("accessInfo") or {}).get("checkInSteps", [])])
     return pack
 
 
@@ -279,6 +284,30 @@ def flat_context_plus(booking_code: str, issue: str = "") -> dict[str, Any]:
     return ctx
 
 
+REPORT_TOPICS = {
+    "no heating": r"heiz|heating|heater|radiator|cold flat|kalt in der|chauffage|ogrzewan|kaloryfer|calefacci",
+    "no hot water": r"warm ?wasser|hot water|kein warmes|eau chaude|ciepłej wody|ciepla woda|agua caliente|boiler|therme",
+    "a water problem": r"\bwasser\b|\bwater\b|leak|undicht|tropf|flood|rohr|pipe",
+    "a power problem": r"strom|power|electric|sicherung|fuse|blackout|\blight",
+    "an internet problem": r"wifi|wi-fi|wlan|internet|router|online",
+    "a door or access problem": r"door|tür|tuer|schloss|lock|code|key|schlüssel|eingang|entrance",
+    "noise": r"noise|lärm|laerm|loud|laut|music|musik|party",
+    "a lift problem": r"lift|elevator|aufzug|fahrstuhl",
+    "a smell or gas concern": r"smell|geruch|gas\b|stinkt|riecht",
+    "a cleanliness problem": r"dirty|schmutz|dreck|clean|sauber|putz|insect|bug|ungeziefer|cockroach|mouse|maus",
+}
+_TOPIC_RES = {k: re.compile(v, re.I) for k, v in REPORT_TOPICS.items()}
+TOPIC_WORDS = {"heating", "heizung", "water", "wasser", "strom", "power", "wifi", "wlan", "internet", "door", "noise", "lift"}
+
+
+def report_topics(text: str) -> list[str]:
+    """What kind of problem a message is about, as fixed labels (so no guest text leaves the guest's own context)."""
+    found = [k for k, rx in _TOPIC_RES.items() if rx.search(text or "")]
+    if "no hot water" in found and "a water problem" in found:
+        found.remove("a water problem")
+    return found[:3]
+
+
 def wider_problem(booking_code: str, issue: str = "") -> dict[str, Any]:
     """Is it only this flat, the whole building, or something outside (provider, building management)?"""
     pack, extra = _pack(), _extra()
@@ -296,6 +325,7 @@ def wider_problem(booking_code: str, issue: str = "") -> dict[str, Any]:
     since = SNAPSHOT - timedelta(hours=36)
     q = _words(issue)
 
+    # Other guests' messages are summarised in code: where, when and what kind of problem. Never names, flats or text.
     neighbour_reports = []
     for c in extra["conversations"]:
         u_id = res_unit.get(c["reservationResourceId"])
@@ -307,15 +337,20 @@ def wider_problem(booking_code: str, issue: str = "") -> dict[str, Any]:
             t = datetime.fromisoformat(m["date"])
             if since <= t <= SNAPSHOT:
                 same_b = any(u["resourceId"] == u_id for u in same_building)
+                topics = report_topics(m["body"])
+                where = "the same building" if same_b else "the same property"
+                when = ("today" if t.date() == SNAPSHOT.date() else "yesterday") + f" at {m['date'][11:16]}"
                 neighbour_reports.append({
-                    "flat": pack["units_by_id"][u_id]["profile"]["name"],
-                    "same_building": same_b, "at": m["date"][5:16],
-                    "says": m["body"][:220], "matches_issue": bool(q & _words(m["body"])),
+                    "report": f"another guest in {where} reported {' and '.join(topics) if topics else 'a different problem'} {when}",
+                    "same_building": same_b, "topics": topics, "at": m["date"][5:16],
+                    "matches_issue": bool(set(topics) & set(report_topics(issue))) or bool(q & _words(m["body"]) & TOPIC_WORDS),
                 })
     street = (addr.get("street") or "").lower()
     names = {prop["profile"].get("name", "").lower(), street}
+    from app.security import scrub_text
     emails = [
-        {"from": e["from"]["name"], "received": e["receivedAt"][:16], "subject": e["subject"], "body": e["body"][:500]}
+        {"from": scrub_text(e["from"]["name"]), "received": e["receivedAt"][:16], "subject": scrub_text(e["subject"]),
+         "body": scrub_text(e["body"][:500])}
         for e in extra["emails"]
         if any(n and n in (e["subject"] + " " + e["body"]).lower() for n in names)
     ]
@@ -332,7 +367,7 @@ def wider_problem(booking_code: str, issue: str = "") -> dict[str, Any]:
         "address_area": f"{addr.get('zipCode', '')} {addr.get('city', '')}".strip(),
         "building_notes": notes,
         "other_flats_same_building": [u["profile"]["name"] for u in same_building],
-        "recent_messages_from_other_guests_nearby": neighbour_reports[:8],
+        "reports_from_other_guests_nearby": neighbour_reports[:8],
         "ops_mailbox_mentions": emails,
         "recent_or_open_repairs_nearby": jobs[:8],
         "hint": (
@@ -354,16 +389,17 @@ def calendar(booking_code: str, days: int = 14) -> dict[str, Any]:
     stays = sorted(
         ({"arrival": f"{x['arrivalDate']} {x.get('checkInTime') or ''}".strip(),
           "departure": f"{x['departureDate']} {x.get('checkOutTime') or ''}".strip(),
-          "guests": x["guest"]["composition"]["numberOfGuests"], "state": x["lifecycleState"],
+          "who": "the caller" if x["resourceId"] == booking_code else "another guest",
           "is_caller": x["resourceId"] == booking_code}
          for x in pack["reservations"]
          if x["unitResourceId"] == uid and x["lifecycleState"] in ACTIVE_STATES
          and x["departureDate"] >= start and x["arrivalDate"] <= end),
         key=lambda s: s["arrival"],
     )
+    from app.security import scrub_text
     cleanings = [
         {"job": j["name"], "date": j["scheduledDate"], "time": j.get("scheduledTime"), "status": j["status"],
-         "assignees": j["assignees"], "notes": j.get("notes")}
+         "assignees": j["assignees"], "notes": scrub_text(j.get("notes") or "", {"guest_name": r["guest"].get("fullName")}) or None}
         for j in pack["cleaning_and_repairs"]
         if j["unitResourceId"] == uid and start <= j["scheduledDate"] <= end
     ]
@@ -437,6 +473,14 @@ def _stays(unit_id: str) -> list[dict[str, Any]]:
                   key=lambda x: x["arrivalDate"])
 
 
+def _day_label(iso_day: str) -> str:
+    """'2026-12-02' -> 'Wednesday 2 December' (the model gets weekdays wrong when it computes them itself)."""
+    try:
+        return datetime.fromisoformat(iso_day[:10]).strftime("%A %-d %B")
+    except ValueError:
+        return iso_day
+
+
 def check_stay_change(booking_code: str, kind: str, value: str) -> dict[str, Any]:
     """kind: extend (value = new departure YYYY-MM-DD) | late_checkout (value = HH:MM) | early_checkin (value = HH:MM)."""
     pack = _pack()
@@ -459,16 +503,17 @@ def check_stay_change(booking_code: str, kind: str, value: str) -> dict[str, Any
         rate = (r.get("pricing") or {}).get("nightlyRate")
         if nights <= 0:
             return {"ok": False, "error": f"New departure must be after {r['departureDate']}."}
+        out["current_departure"] = f"{_day_label(r['departureDate'])} ({r['departureDate']})"
         if blocker:
             free_until = blocker["arrivalDate"]
-            out.update(possible=False, reason=f"Another guest arrives on {free_until}.",
+            out.update(possible=False, reason=f"Another guest arrives on {_day_label(free_until)} ({free_until}).",
                        possible_until=free_until if free_until > r["departureDate"] else None,
                        alternatives_for_the_rest=alternatives(booking_code, max(free_until, r["departureDate"]), new_dep)["options"])
             return out
         dep_clean = next((j for j in jobs if j.get("reservationResourceId") == booking_code and j["status"] == "not_started"), None)
         out.update(
             possible=True, extra_nights=nights, nightly_rate_eur=rate, price_eur=round(nights * (rate or 0), 2),
-            new_departure=f"{new_dep} {r.get('checkOutTime') or ''}".strip(),
+            new_departure=f"{new_dep} {r.get('checkOutTime') or ''}".strip(), new_departure_day=_day_label(new_dep),
             invoice_to=(r.get("operationalData") or {}).get("invoiceTo"),
             cleaning_to_move=dep_clean and f"{dep_clean['name']} on {dep_clean['scheduledDate']} -> {new_dep}",
             how=("Direct booking: Arbio extends it and sends a payment link." if r["channelName"] == "direct" else
@@ -575,3 +620,84 @@ def history_brief(booking_code: str) -> str:
     if len(h["stays"]) > 1:
         out += "\nStays: " + "; ".join(f"{s['flat']} {s['from']}..{s['to']} ({s['state']})" for s in h["stays"])
     return out
+
+
+# ---------------------------------------------------------------------------
+# Bookable services, priced like the extras on Arbio's guest reservation page
+# (Express Cleaning 45 EUR, Towel Change 15 EUR per set). Slots come from the
+# cleaning partner's real working hours (people.json) and today's cleaning plan.
+# ---------------------------------------------------------------------------
+
+SERVICES = {
+    "express_cleaning": {"title": "Express cleaning", "price_eur": 45, "per": "visit", "minutes": 120},
+    "towel_change": {"title": "Towel change", "price_eur": 15, "per": "set", "minutes": 20},
+}
+
+
+MAX_SETS = 10
+
+
+def _partner_hours(city: str) -> tuple[str, int, int]:
+    """(partner name, opening hour, closing hour) from people.json, e.g. 'Every day 09:00 to 17:00'."""
+    name = CLEANING_PARTNER.get(city, "cleaning partner")
+    p = next((x for x in _pack()["people"] if x["name"] == name), None)
+    m = re.search(r"(\d{1,2}):\d{2}\s*to\s*(\d{1,2}):\d{2}", ((p or {}).get("attributes") or {}).get("availability") or "")
+    return name, (int(m.group(1)) if m else 9), (int(m.group(2)) if m else 17)
+
+
+def check_service(booking_code: str, kind: str, quantity: int | None = None, preferred_time: str | None = None,
+                  now: datetime | None = None) -> dict[str, Any]:
+    r = _reservation(booking_code)
+    if not r or kind not in SERVICES:
+        return {"ok": False, "error": f"Unknown booking or service. Services: {', '.join(SERVICES)}"}
+    svc = SERVICES[kind]
+    unit = _pack()["units_by_id"][r["unitResourceId"]]
+    city = _layer(_ancestors(unit), "city")["city"]
+    partner, open_h, close_h = _partner_hours(city)
+    now = now or SNAPSHOT
+    try:
+        qty = int(quantity or 0)
+    except (TypeError, ValueError):
+        qty = 0
+    if qty <= 0:
+        qty = r["guest"]["composition"]["numberOfGuests"] if svc["per"] == "set" else 1
+    qty = max(1, min(qty, MAX_SETS))   # never negative or absurd: the price is computed from it
+    # Earliest slot: next full hour (at least 1 h ahead) inside the partner's hours, before check-out.
+    start = (now + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
+    if preferred_time:
+        m = re.search(r"(\d{1,2})[:.](\d{2})", preferred_time)
+        if m:
+            start = max(start, now.replace(hour=int(m.group(1)), minute=int(m.group(2)), second=0, microsecond=0))
+    if start.hour < open_h:
+        start = start.replace(hour=open_h, minute=0)
+    if start.hour + svc["minutes"] / 60 > close_h:
+        start = (start + timedelta(days=1)).replace(hour=open_h, minute=0)
+    departure = datetime.fromisoformat(r["departureDate"] + "T" + (r.get("checkOutTime") or "10:00") + ":00+01:00")
+    if start >= departure:
+        return {"ok": True, "possible": False, "reason": "The stay ends before the next free cleaning slot.",
+                "partner": partner}
+    busy = [f"{j['name']} {j['scheduledDate']} {j.get('scheduledTime') or ''}".strip()
+            for j in _pack()["cleaning_and_repairs"]
+            if j["unitResourceId"] == unit["resourceId"] and j["status"] == "not_started"
+            and j["scheduledDate"] == start.date().isoformat()]
+    total = svc["price_eur"] * (qty if svc["per"] == "set" else 1)
+    say = f"{total} EUR in total" + (f" ({qty} sets x {svc['price_eur']} EUR)" if svc["per"] == "set" and qty > 1 else "")
+    return {"ok": True, "possible": True, "service": svc["title"], "quantity": qty, "say_price": say,
+            "price_eur": svc["price_eur"] * (qty if svc["per"] == "set" else 1), "price_rule": f"{svc['price_eur']} EUR per {svc['per']}",
+            "slot": start.strftime("%a %d.%m. %H:%M"), "partner": partner, "partner_hours": f"{open_h:02d}:00-{close_h:02d}:00",
+            "already_planned_that_day": busy,
+            "rule": "Paid extra when the guest wants it mid-stay. Free if it fixes Arbio's fault (dirty on arrival, "
+                    "missing towels or linen): then use dispatch_housekeeping instead."}
+
+
+def stay_phase(booking_code: str, today: str | None = None) -> str:
+    """past | in_house | upcoming, relative to the snapshot (or the replay's simulated) date."""
+    r = _reservation(booking_code)
+    if not r:
+        return "unknown"
+    d = today or SNAPSHOT.date().isoformat()
+    if r["departureDate"] < d:
+        return "past"
+    if r["arrivalDate"] > d:
+        return "upcoming"
+    return "in_house"

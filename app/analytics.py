@@ -44,6 +44,10 @@ class ClickHouseSettings:
     database: str
     secure: bool
     load_data_on_start: bool
+    load_pii: bool = False      # guest names/emails/phones are pseudonymised unless CLICKHOUSE_LOAD_PII=1
+
+    def __repr__(self) -> str:  # never print the password
+        return f"ClickHouseSettings(host={self.host!r}, port={self.port}, user={self.user!r}, database={self.database!r})"
 
     @property
     def enabled(self) -> bool:
@@ -60,7 +64,59 @@ class ClickHouseSettings:
             database=os.getenv("CLICKHOUSE_DATABASE", "arbio").strip() or "arbio",
             secure=secure,
             load_data_on_start=os.getenv("CLICKHOUSE_LOAD_DATA_ON_START", "1").strip() not in ("0", "false", "no"),
+            load_pii=os.getenv("CLICKHOUSE_LOAD_PII", "0").strip().lower() in ("1", "true", "yes"),
         )
+
+
+# ---------- masking: what may go into the (cloud) analytics copy ----------
+
+SECRET_KEYS = {"code", "defaultcode", "pin", "password", "smart_lock_pin", "wifi_password", "accesscode", "passcode"}
+PII_KEYS = {"email", "phone", "fullname", "firstname", "lastname", "birthdate", "dateofbirth", "guest_name",
+            "guest_email", "guest_phone", "documentnumber", "passportnumber"}
+
+
+def _pseudo(v: Any) -> str:
+    """Keyed pseudonym (HMAC with ARBIO_LINK_SECRET): stable joins in analytics, not reversible by a name dictionary."""
+    import hashlib
+    import hmac
+    from app.security import LINK_SECRET
+    return "pii:" + hmac.new(LINK_SECRET.encode(), str(v).encode(), hashlib.sha256).hexdigest()[:12]
+
+
+def scrub_record(obj: Any, pii: bool = False, _depth: int = 0) -> Any:
+    """Door codes and passwords always masked; guest names/emails/phones pseudonymised unless pii=True.
+    Free text keeps its meaning but codes (and, without pii, emails and phone numbers) are withheld."""
+    from app.security import EMAIL_RE, PHONE_RE, redact_codes
+    if _depth > 40:
+        return None
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            kl = str(k).lower()
+            if kl in SECRET_KEYS and v not in (None, ""):
+                out[k] = "***"
+            elif not pii and kl in PII_KEYS and v not in (None, ""):
+                out[k] = _pseudo(v)
+            else:
+                out[k] = scrub_record(v, pii, _depth + 1)
+        return out
+    if isinstance(obj, list):
+        return [scrub_record(v, pii, _depth + 1) for v in obj]
+    if isinstance(obj, str):
+        t = redact_codes(obj)
+        if not pii:
+            t = PHONE_RE.sub("[phone]", EMAIL_RE.sub("[email]", t))
+        return t
+    return obj
+
+
+def _register_pack_codes() -> None:
+    try:
+        from app import arbio_data
+        if arbio_data.available():
+            arbio_data._pack()     # registers every door/key-box code for redaction
+    except Exception:
+        pass
 
 
 # ---------- data pack -> tables (pure functions, no ClickHouse needed) ----------
@@ -174,8 +230,12 @@ def _cell(v: Any, ch_type: str) -> Any:
     return json.dumps(v, ensure_ascii=False, default=str)
 
 
-def load_data_pack(data_dir: Path = DATA_DIR, extra_docs: list[Path] = EXTRA_DOCS) -> dict[str, list[dict[str, Any]]]:
-    """All tables to load: structured files, plus every text document as a row of pack_documents."""
+def load_data_pack(data_dir: Path = DATA_DIR, extra_docs: list[Path] = EXTRA_DOCS,
+                   pii: bool | None = None) -> dict[str, list[dict[str, Any]]]:
+    """All tables to load: structured files, plus every text document as a row of pack_documents. Masked (scrub_record)."""
+    if pii is None:
+        pii = ClickHouseSettings.from_env().load_pii
+    _register_pack_codes()
     collections: dict[str, list[dict[str, Any]]] = {}
     docs: list[dict[str, Any]] = []
     for path in sorted(data_dir.rglob("*")):
@@ -189,6 +249,8 @@ def load_data_pack(data_dir: Path = DATA_DIR, extra_docs: list[Path] = EXTRA_DOC
     for path in extra_docs:
         if path.is_file():
             docs.append({"name": path.name, "content": path.read_text(encoding="utf-8")})
+    collections = {k: scrub_record(v, pii) for k, v in collections.items()}
+    docs = scrub_record(docs, pii)
     tables = build_tables(collections)
     if docs:
         tables["pack_documents"] = docs
@@ -216,8 +278,8 @@ ORDER BY (type, ts)
 """
 
 
-def event_row(event: dict[str, Any]) -> list[Any]:
-    p = event.get("payload") or {}
+def event_row(event: dict[str, Any], pii: bool = False) -> list[Any]:
+    p = scrub_record(event.get("payload") or {}, pii)
     ts = str(event.get("timestamp") or "").replace("Z", "+00:00")
     try:
         when = datetime.fromisoformat(ts)
@@ -267,7 +329,7 @@ class ClickHouseStore:
 
     def load_data_pack(self) -> dict[str, int]:
         """Drops and recreates every pack_* table from data/. Returns rows per table."""
-        tables = load_data_pack()
+        tables = load_data_pack(pii=self.settings.load_pii)
         loaded_at = datetime.now(timezone.utc)
         counts: dict[str, int] = {}
         with self._lock:
@@ -287,7 +349,7 @@ class ClickHouseStore:
 
     def insert_events(self, events: list[dict[str, Any]]) -> None:
         with self._lock:
-            self.connect().insert(EVENTS_TABLE, [event_row(e) for e in events], column_names=EVENT_COLUMNS)
+            self.connect().insert(EVENTS_TABLE, [event_row(e, self.settings.load_pii) for e in events], column_names=EVENT_COLUMNS)
 
     def query(self, sql: str) -> list[dict[str, Any]]:
         with self._lock:
@@ -302,7 +364,8 @@ class ClickHouseStore:
                 try:
                     block[name] = self.query(sql.replace("{db}", _ident(self.settings.database)))
                 except Exception as exc:  # a missing column or empty table must not break the page
-                    block[name] = {"error": str(exc).splitlines()[0][:300]}
+                    from app.security import log_exception
+                    block[name] = {"error": f"query failed (ref {log_exception('analytics ' + name, exc)})"}
             out["sections"][section] = block
         return out
 
@@ -411,7 +474,8 @@ class ClickHouseEventSink:
             try:
                 await asyncio.to_thread(self.store.insert_events, batch)
             except Exception as exc:  # ClickHouse down must never affect a live call
-                print(f"[clickhouse] dropped {len(batch)} events: {exc}", flush=True)
+                from app.security import log_exception
+                print(f"[clickhouse] dropped {len(batch)} events (ref {log_exception('clickhouse insert', exc)})", flush=True)
 
 
 async def start_clickhouse(hub) -> ClickHouseStore | None:
@@ -431,7 +495,8 @@ async def start_clickhouse(hub) -> ClickHouseStore | None:
                 counts = await asyncio.to_thread(store.load_data_pack)
                 print(f"[clickhouse] data pack loaded: {sum(counts.values())} rows in {len(counts)} tables", flush=True)
         except Exception as exc:
-            print(f"[clickhouse] setup failed (Mia keeps running): {exc}", flush=True)
+            from app.security import log_exception
+            print(f"[clickhouse] setup failed, Mia keeps running (ref {log_exception('clickhouse setup', exc)})", flush=True)
         await sink.run()
 
     asyncio.get_running_loop().create_task(boot())

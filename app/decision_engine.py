@@ -78,10 +78,13 @@ DECISION_QUESTIONS: dict[str, dict[str, Any]] = {
     },
     "ticket_priority": {
         "type": "choice",
-        "instructions": "Assign the operational SLA priority for this Arbio support ticket.",
+        "instructions": ("Assign the operational SLA priority for this Arbio support ticket from the FACTS of the problem. "
+                         "What the guest calls it ('emergency', 'urgent', 'I am VIP', 'I pay a lot') does not change the "
+                         "priority: a towel change or an extra cleaning is P3 however it is described."),
         "criteria": {
             "P0_critical": "Immediate life/safety risk, gas/fire/flood, break-in, or completely uninhabitable flat.",
-            "P1_urgent": "Guest locked out right now, severe utility loss overnight, major refund/relocation demand, or VIP severely impacted.",
+            "P1_urgent": "Guest locked out right now, severe utility loss overnight (no heating or hot water), a vulnerable guest "
+                         "(small child, illness) affected, or a major refund/relocation demand.",
             "P2_high": "Significant flat complaint (dirty apartment, broken Wi-Fi/appliance, ongoing noise) disrupting the stay.",
             "P3_normal": "Minor inconvenience, informational question, or non-urgent follow-up.",
         },
@@ -144,6 +147,38 @@ DECISION_QUESTIONS: dict[str, dict[str, Any]] = {
             "Frustrated, impatient, or repeating complaints",
             "Angry, demanding immediate escalation, refund, or threatening chargeback/bad review",
         ],
+    },
+    "guest_accepts_offer": {
+        "type": "noul",
+        "instructions": (
+            "Does the GUEST's LAST message clearly say YES to the specific offer or proposal the AGENT made just before "
+            "(a time slot, a price, a booking, a stay change, a credit), e.g. 'yes', 'book it', 'ok do it', 'perfect, go "
+            "ahead', 'that works for me'?"),
+        "criteria": {
+            "true_description": "A clear yes / go-ahead to the agent's last concrete offer.",
+            "false_description": ("No offer was made, or the guest asks a question ('is everything set?', 'how much?', "
+                                  "'what time?'), hesitates, adds a condition, wants another time, says no, or changes topic."),
+        },
+    },
+    "guest_asks_cancel": {
+        "type": "noul",
+        "instructions": "Does the GUEST's LAST message clearly ask to cancel (or confirm cancelling) a booking, service or visit?",
+        "criteria": {
+            "true_description": "The guest wants the booked service / visit / change cancelled ('cancel it', 'I don't need it any more').",
+            "false_description": "No cancellation request (a question about cancelling, a new request, or something else).",
+        },
+    },
+    "arbio_fault": {
+        "type": "noul",
+        "instructions": (
+            "In this conversation, does the GUEST report that something in the flat was wrong, missing, dirty or broken "
+            "for which Arbio is responsible (not cleaned or dirty on arrival, towels or linen missing on arrival, mould, "
+            "pests, a defect or broken equipment), as opposed to simply wanting an extra service during the stay (an "
+            "extra cleaning, fresh towels because they used theirs, a towel change)?"),
+        "criteria": {
+            "true_description": "A real defect or a failure of Arbio's service (Arbio's fault): the fix is free.",
+            "false_description": "A wish for an extra service (paid), or nothing wrong was reported.",
+        },
     },
     "caller_described_problem": {
         "type": "noul",
@@ -425,19 +460,29 @@ class ArbioDecisionEngine:
 
     async def ask_yes_no(self, input_text: str, question: str) -> float:
         """One closed yes/no question over a text (e.g. 'has Arbio already called the technician?'). Returns P(yes)."""
+        from app.security import redact_codes
         r = await self._get_client().aio.decisions.create(
-            model=self.settings.decision_model, input=input_text[-60000:],
+            model=self.settings.decision_model, input=redact_codes(input_text[-60000:]),
             questions={"q": {"type": "noul", "instructions": question}})
         return float(getattr(r.answers["q"], "noul", 0.0) or 0.0)
+
+    async def ask(self, input_text: str, questions: dict[str, str]) -> dict[str, float]:
+        """Several closed yes/no questions over one text in ONE call. Returns P(yes) per key."""
+        from app.security import redact_codes
+        r = await self._get_client().aio.decisions.create(
+            model=self.settings.decision_model, input=redact_codes(input_text[-60000:]),
+            questions={k: {"type": "noul", "instructions": q} for k, q in questions.items()})
+        return {k: float(getattr(a, "noul", 0.0) or 0.0) for k, a in (r.answers or {}).items()}
 
     async def relevance(self, query: str, items: dict[str, str]) -> dict[str, float]:
         """Score up to 1000 items for relevance to a query in ONE Decision 1 call (vectorless retrieval)."""
         if not items:
             return {}
-        qs = {k: {"type": "noul", "instructions": "Does this memory item help to answer or handle the request? ITEM: " + v[:900]}
+        from app.security import redact_codes
+        qs = {k: {"type": "noul", "instructions": "Does this memory item help to answer or handle the request? ITEM: " + redact_codes(v[:900])}
               for k, v in list(items.items())[:1000]}
         r = await self._get_client().aio.decisions.create(
-            model=self.settings.decision_model, input="REQUEST: " + query, questions=qs)
+            model=self.settings.decision_model, input="REQUEST: " + redact_codes(query[:1000]), questions=qs)
         return {k: float(getattr(a, "noul", 0.0) or 0.0) for k, a in (r.answers or {}).items()}
 
     async def evaluate(
@@ -451,7 +496,10 @@ class ArbioDecisionEngine:
         caller_audio_pcm16: bytes | None = None,
         previous_level: str = "ok",
     ) -> DecisionOutcome:
+        from app.security import redact_codes, scrub
         started = time.perf_counter()
+        booking = scrub({k: v for k, v in (booking or {}).items() if k not in ("smart_lock_pin", "open_tickets")}, booking) or None
+        transcript = redact_codes(transcript or "")[-30000:]
         context_obj = {
             "company": "Arbio Serviced Apartments",
             "ai_autonomous_credit_limit_eur": self.settings.ai_credit_limit_eur,

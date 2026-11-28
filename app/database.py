@@ -114,6 +114,50 @@ CREATE TABLE IF NOT EXISTS decision_logs (
     latency_ms INTEGER NOT NULL,
     created_at TEXT NOT NULL
 );
+
+-- Shared staff schedule (app/scheduler.py): people from the data pack and the jobs Mia booked for them.
+CREATE TABLE IF NOT EXISTS staff_resources (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    kind TEXT NOT NULL,               -- cleaner | technician | field_ops
+    partner TEXT,
+    city TEXT,
+    skills TEXT,
+    availability TEXT,
+    active INTEGER DEFAULT 1          -- 0 when ARBIO_RESOURCE_CAPACITY leaves this cleaner out
+);
+
+CREATE TABLE IF NOT EXISTS staff_bookings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    resource_id TEXT NOT NULL,
+    job TEXT NOT NULL,                -- express_cleaning | towel_change | housekeeping | linen_drop | repair
+    title TEXT NOT NULL,
+    skill TEXT,
+    details TEXT DEFAULT '',
+    booking_code TEXT NOT NULL,
+    guest_name TEXT,
+    flat_name TEXT,
+    city TEXT,
+    ticket_id TEXT,
+    task_event_id INTEGER,
+    start_at TEXT NOT NULL,           -- ISO with offset; the person is busy until end_at + travel buffer
+    end_at TEXT NOT NULL,
+    duration_min INTEGER NOT NULL,
+    priority_score INTEGER NOT NULL,
+    priority_label TEXT NOT NULL,
+    case_priority TEXT,
+    paid INTEGER NOT NULL DEFAULT 0,
+    price_eur INTEGER DEFAULT 0,
+    quantity INTEGER DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'booked',
+    bumped_from TEXT,
+    bumped_by INTEGER,
+    bump_reason TEXT,
+    bump_count INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_staff_bookings_resource ON staff_bookings (resource_id, start_at);
 """
 
 SEED_BOOKINGS: list[dict[str, Any]] = [

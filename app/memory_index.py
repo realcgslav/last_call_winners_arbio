@@ -57,10 +57,10 @@ def build_tree(booking_code: str, tickets: TicketSystem) -> list[dict[str, Any]]
         if ctx.get("ok"):
             branches.append({"title": f"The flat {ctx['flat']}: equipment, technical setup, access", "items":
                 [{"source": f"Flat > equipment > {e['name']}", "text": f"{e['name']}: {e['status']}. {e.get('note') or ''} "
-                  f"{' '.join(e.get('instructions') or [])}"} for e in ctx["equipment"]]
+                  f"{' '.join(x if isinstance(x, str) else str(x) for x in (e.get('instructions') or []))}"} for e in ctx["equipment"]]
                 + [{"source": "Flat > technical", "text": str(ctx.get("technical"))},
                    {"source": "Flat > facilities", "text": str(ctx.get("facilities"))}]
-                + [{"source": f"Flat > access > {a['step']}", "text": f"{a['step']}: {' '.join(x for x in a['how'] if x)} {a.get('info') or ''}"}
+                + [{"source": f"Flat > access > {a['step']}", "text": f"{a['step']}: {' '.join(x if isinstance(x, str) else str(x) for x in a['how'] if x)} {a.get('info') or ''}"}
                    for a in ctx["access_steps"]]})
             branches.append({"title": "Team knowledge notes and FAQs for this flat, building and city", "items":
                 [{"source": f"Knowledge > {k['title']} ({k['written']})", "text": k["body"]} for k in arbio_data.flat_context(booking_code)["knowledge_notes"]]
@@ -68,6 +68,8 @@ def build_tree(booking_code: str, tickets: TicketSystem) -> list[dict[str, Any]]
             w = arbio_data.wider_problem(booking_code)
             branches.append({"title": "Building and neighbourhood: building notes, ops emails, repairs nearby", "items":
                 [{"source": "Building > notes", "text": n} for n in w["building_notes"]]
+                + [{"source": f"Building > other guests > {r['at']}", "text": r["report"]}
+                   for r in w["reports_from_other_guests_nearby"]]
                 + [{"source": f"Ops mailbox > {e['received']} {e['from']}", "text": f"{e['subject']}: {e['body']}"} for e in w["ops_mailbox_mentions"]]
                 + [{"source": f"Repairs > {j['flat']} {j['scheduled']}", "text": f"{j['job']} ({j['status']}): {j.get('notes') or ''}"}
                    for j in w["recent_or_open_repairs_nearby"]]})
@@ -82,7 +84,7 @@ def build_tree(booking_code: str, tickets: TicketSystem) -> list[dict[str, Any]]
     if calls:
         branches.append({"title": "Earlier calls and chats with Mia", "items": [
             {"source": f"Mia > {c['started_at'][:16]} ({c['mode']})", "text": c["summary"]} for c in calls]})
-    for t in [x for x in tickets.list_tickets() if x["booking_code"] == booking_code]:
+    for t in [x for x in tickets.list_tickets() if x["booking_code"] == booking_code][:20]:
         branches.append({"title": f"Case {t['id']} [{t['status']}]: {t['title']}", "items": [
             {"source": f"Case {t['id']} > {e['created_at'][11:16]} {e['actor']}", "text": e["message"]}
             for e in sorted(t.get("events", []), key=lambda e: e["id"])] + (
@@ -91,14 +93,20 @@ def build_tree(booking_code: str, tickets: TicketSystem) -> list[dict[str, Any]]
         paras = [p.strip() for p in re.split(r"\n(?=\d+\. |\*\*|- )", body) if p.strip()]
         branches.append({"title": f"How Arbio works: {title}", "items": [
             {"source": f"How we work > {title}", "text": p} for p in paras]})
+    from app.security import scrub_text
+    own = tickets.lookup_booking(booking_code) or {}
     for b in branches:
-        b["items"] = [i for i in b["items"] if i["text"].strip()]
+        # The tree goes to Decision 1 and back to Mia: codes withheld, other guests' names/contacts removed.
+        b["title"] = scrub_text(b["title"], own)
+        b["items"] = [{"source": scrub_text(i["source"], own), "text": scrub_text(i["text"], own)}
+                      for i in b["items"] if i["text"].strip()]
         b["summary"] = b["title"] + " | " + " / ".join(i["text"][:90] for i in b["items"][:6])
     return [b for b in branches if b["items"]]
 
 
 async def recall(booking_code: str, query: str, tickets: TicketSystem, engine: ArbioDecisionEngine,
                  max_branches: int = 5, max_items: int = 8) -> dict[str, Any]:
+    query = (query or "")[:500]
     tree = build_tree(booking_code, tickets)
     if not tree:
         return {"ok": True, "items": [], "note": "Nothing stored for this guest yet."}

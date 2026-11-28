@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arbio · Get help with your stay</title>
@@ -28,6 +29,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
 .logo { font-weight: 500; font-size: 22px; letter-spacing: -.02em; }
 .demo { font: 12px var(--mono); color: var(--subtle); display: flex; gap: 6px; align-items: center; }
+.demo[hidden] { display: none; }
 .demo select { font: 12px var(--mono); background: var(--bg-2); color: var(--text); border: 1px solid var(--divider); border-radius: var(--r-lg); padding: 4px 6px; max-width: 220px; }
 .eyebrow { font: 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--subtle); }
 h1 { font-weight: 500; font-size: clamp(28px, 6vw, 40px); line-height: 1.05; letter-spacing: -.02em; margin: 6px 0 4px; text-wrap: balance; }
@@ -70,7 +72,7 @@ h1 { font-weight: 500; font-size: clamp(28px, 6vw, 40px); line-height: 1.05; let
 .mono { font-family: var(--mono); font-size: 13px; }
 
 /* call sheet */
-.sheet { position: fixed; inset: 0; background: var(--inverse-bg); color: var(--inverse-text); display: grid; grid-template-rows: auto 1fr auto;
+.sheet { position: fixed; inset: 0; background: #121212; color: #ffffff; color-scheme: dark; display: grid; grid-template-rows: auto 1fr auto;
   padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); z-index: 20; }
 .sheet[hidden] { display: none; }
 .sheet-top { display: flex; justify-content: space-between; align-items: center; max-width: 760px; width: 100%; margin: 0 auto; }
@@ -105,7 +107,7 @@ h1 { font-weight: 500; font-size: clamp(28px, 6vw, 40px); line-height: 1.05; let
 <div class="wrap">
   <div class="top">
     <span class="logo">arbio</span>
-    <label class="demo">Demo · viewing as <select id="who" aria-label="Reservation to view"></select></label>
+    <label class="demo" id="demo" hidden>Demo · viewing as <select id="who" aria-label="Reservation to view"></select></label>
   </div>
 
   <div class="eyebrow">Your stay</div>
@@ -171,33 +173,49 @@ h1 { font-weight: 500; font-size: clamp(28px, 6vw, 40px); line-height: 1.05; let
 <script src="/static/aec.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let booking = null;
 
 // ---------- reservation page ----------
+// A guest opens a signed link (/guest?t=...) bound to their reservation; the server derives the booking from it.
+// Staff (console cookie) get the demo picker: the server mints a guest link for the reservation they pick.
 const params = new URLSearchParams(location.search);
-fetch('/api/bookings').then(r => r.json()).then(bs => {
-  bs = bs.filter(b => b.booking_code !== 'UNVERIFIED-CALLER');
-  $('who').innerHTML = bs.map(b => `<option value="${b.booking_code}">${esc(b.guest_name)} · ${esc(b.flat_name)}</option>`).join('');
+let token = params.get('t') || params.get('token') || '';
+const api = (path, opts = {}) => fetch(path, { ...opts, headers: { ...(opts.headers || {}), 'X-Guest-Token': token } });
+async function mintLink(code) {
+  const r = await fetch('/api/guest-link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ booking_code: code }) });
+  if (!r.ok) throw new Error('link'); return (await r.json()).token;
+}
+(async function boot() {
+  if (token) { loadGuest(); return; }
+  const r = await fetch('/api/bookings');
+  if (!r.ok) { $('flat').textContent = 'Please open the link from your booking confirmation.'; return; }
+  const bs = (await r.json()).filter(b => b.booking_code !== 'UNVERIFIED-CALLER');
+  $('demo').hidden = false;
+  $('who').innerHTML = bs.map(b => `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)}</option>`).join('');
   const start = params.get('booking') || (bs.find(b => b.guest_name.startsWith('Henrik')) || bs[0]).booking_code;
-  $('who').value = start; loadGuest(start);
-});
-$('who').onchange = () => loadGuest($('who').value);
+  $('who').value = start; await pick(start);
+})();
+async function pick(code) { token = await mintLink(code); loadGuest(); }
+$('who').onchange = () => pick($('who').value);
 function fmt(d) { if (!d) return '–'; const [day, time] = d.split(' '); const dt = new Date(day + 'T12:00');
   return dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + (time ? ' · ' + time : ''); }
-async function loadGuest(code) {
-  booking = await fetch('/api/guest/' + code).then(r => r.json());
+async function loadGuest() {
+  const r = await api('/api/guest');
+  if (!r.ok) { $('flat').textContent = 'This reservation link is not valid or has expired.'; return; }
+  booking = await r.json();
+  guestFeed();
   $('flat').textContent = booking.flat_name; $('addr').textContent = booking.address;
   $('ci').textContent = fmt(booking.check_in); $('co').textContent = fmt(booking.check_out);
   prewarm();
   loadThread();
   $('wifi').innerHTML = `Name: ${esc(booking.wifi_ssid)}<br>Password: ${esc(booking.wifi_password)}`;
   $('cases-sec').hidden = !booking.cases.length;
-  $('cases').innerHTML = booking.cases.map(c => `<div class="card"><span class="eyebrow">${esc(c.id)} · ${esc(c.status.replace('_', ' '))}</span><div>${esc(c.title)}</div>${c.tasks.length ? `<div class="muted mono" style="margin-top:6px">${c.tasks.map(t => esc(t.task) + ' · by ' + esc(t.due)).join('<br>')}</div>` : ''}</div>`).join('');
+  $('cases').innerHTML = booking.cases.map(c => `<div class="card"><span class="eyebrow">${esc(c.id)} · ${esc(c.status.replace('_', ' '))}</span><div>${esc(c.title)}</div>${c.tasks.length ? `<div class="muted mono" style="margin-top:6px">${c.tasks.map(t => esc(t.task)).join('<br>')}</div>` : ''}</div>`).join('');
 }
 // ---------- message thread (third channel: answered by the case worker) ----------
 async function loadThread() {
-  const ms = await fetch('/api/messages/' + booking.booking_code).then(r => r.json());
+  const ms = await api('/api/messages/' + encodeURIComponent(booking.booking_code)).then(r => r.ok ? r.json() : []);
   $('thread').innerHTML = ''; ms.forEach(addMsg);
   if (!ms.length) $('thread').innerHTML = '<span class="muted" id="thread-empty">No messages yet.</span>';
 }
@@ -209,13 +227,20 @@ function addMsg(m) {
 }
 $('msgform').onsubmit = async e => {
   e.preventDefault(); const t = $('msgtext').value.trim(); if (!t) return; $('msgtext').value = '';
-  await fetch('/api/messages/' + booking.booking_code, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t }) });
+  const r = await api('/api/messages/' + encodeURIComponent(booking.booking_code), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t }) });
+  if (!r.ok) { $('msgtext').value = t; const d = (await r.json().catch(() => ({}))).detail; alert(typeof d === 'string' ? d : 'Message not sent, please try again.'); }
 };
-(function opsFeed() {
-  const w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/ops`);
+// This page's own live feed: the server only ever sends this reservation's messages.
+let feed = null, feedFor = null;
+function guestFeed() {
+  if (feed && feedFor === token) return;
+  try { feed?.close(); } catch (e) {}
+  const my = token; feedFor = my;
+  const w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/guest?t=${encodeURIComponent(my)}`);
   w.onmessage = e => { const ev = JSON.parse(e.data); if (ev.type === 'message.new' && booking && ev.payload.booking_code === booking.booking_code) addMsg(ev.payload); };
-  w.onclose = () => setTimeout(opsFeed, 2000);
-})();
+  w.onclose = () => { if (feed === w) { feed = null; if (feedFor === my) setTimeout(guestFeed, 2000); } };
+  feed = w;
+}
 $('talk').onclick = () => open('voice');
 $('compose').onsubmit = e => { e.preventDefault(); const t = $('first').value.trim(); if (t) { open('text', t); $('first').value = ''; } };
 $('first').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('compose').requestSubmit(); } });
@@ -229,24 +254,26 @@ let ws = null, mode = 'voice', micCtx = null, micStream = null, playCtx = null, 
 
 // Pre-connect: Mia's Live session (with this guest's memory) is opened in the background when the page loads,
 // so pressing Talk or Send starts her instantly instead of waiting 7-10 s for the connection.
-let warm = null, warmReady = false, active = false, warmTimer = null;
+let warm = null, warmReady = false, active = false, warmTimer = null, rewarms = 0;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !warm && !active && booking) { rewarms = 0; prewarm(); } });
 const wsUrl = q => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/call?${q}`;
 function prewarm() {
   clearTimeout(warmTimer);
   if (active || !booking) return;
   try { warm?.close(); } catch (e) {}
   warmReady = false;
-  const w = new WebSocket(wsUrl(new URLSearchParams({ booking: booking.booking_code, standby: 1 })));
+  const w = new WebSocket(wsUrl(new URLSearchParams({ t: token, standby: 1 })));
   w.binaryType = 'arraybuffer';
   w.onmessage = e => {
     if (w !== ws) { if (typeof e.data === 'string') { const ev = JSON.parse(e.data); if (ev.type === 'status' && ev.state === 'ready') warmReady = true; } return; }
     typeof e.data === 'string' ? onEvent(JSON.parse(e.data)) : play(e.data);
   };
-  w.onclose = () => { if (w === ws) finish(); else if (w === warm) { warm = null; warmReady = false; if (!active) warmTimer = setTimeout(prewarm, 3000); } };
+  // Re-warm only while the page is visible, and a few times without the guest doing anything (each is a paid session).
+  w.onclose = () => { if (w === ws) finish(); else if (w === warm) { warm = null; warmReady = false; if (!active && document.visibilityState === 'visible' && ++rewarms <= 5) warmTimer = setTimeout(prewarm, 3000); } };
   warm = w;
 }
 function open(m, opening) {
-  mode = m; active = true; $('caps').innerHTML = ''; $('next').hidden = true; bubble = {};
+  mode = m; active = true; rewarms = 0; $('caps').innerHTML = ''; $('next').hidden = true; bubble = {};
   $('sheet').hidden = false; document.body.style.overflow = 'hidden';
   $('sheet-topic').textContent = booking.flat_name;
   setMode(m);
@@ -257,7 +284,7 @@ function open(m, opening) {
   } else {
     try { warm?.close(); } catch (e) {} warm = null;
     $('st').textContent = 'Connecting to Mia…';
-    ws = new WebSocket(wsUrl(new URLSearchParams({ booking: booking.booking_code, mode: m, opening: opening || '' })));
+    ws = new WebSocket(wsUrl(new URLSearchParams({ t: token, mode: m, opening: opening || '' })));
     ws.binaryType = 'arraybuffer';
     ws.onmessage = e => typeof e.data === 'string' ? onEvent(JSON.parse(e.data)) : play(e.data);
     ws.onclose = () => finish();
@@ -364,15 +391,14 @@ function onEvent(ev) {
       const done = () => { if (playCtx && playCtx.state !== 'closed' && playCtx.currentTime < playAt + 0.3) return setTimeout(done, 200); ws?.close(); };
       done(); break;
     }
-    case 'error': cap('sys', 'Something went wrong on our side. Please try again.'); break;
+    case 'error': cap('sys', ev.message && /busy|too many|ref /i.test(ev.message) ? ev.message : 'Something went wrong on our side. Please try again.'); break;
   }
 }
 function showNext(t) {
   const tasks = (t.events || []).filter(e => e.event_type === 'task').sort((a, b) => a.id - b.id);
   if (!tasks.length) return;
-  const who = { property_management: 'Our local team', guest_experience: 'Our guest experience team', central_ops: 'Our operations team',
-    cleaning_partner: 'Our cleaning partner', guest_communication: 'Mia’s team', finops: 'Our payments team' };
-  $('next-list').innerHTML = tasks.map(e => `<li>${esc(who[e.metadata.team] || e.metadata.team)}: ${esc(e.metadata.task)} <span class="mono" style="opacity:.6">· ${esc(e.metadata.due)}</span></li>`).join('');
+  // The server already sends guest wording in the guest's language (never internal task text).
+  $('next-list').innerHTML = tasks.map(e => `<li>${esc(e.metadata.task)}</li>`).join('');
   $('next').hidden = false;
 }
 function finish() {
@@ -382,7 +408,7 @@ function finish() {
   setTimeout(() => pc?.close(), Math.max(300, (playAt - (pc?.currentTime || 0)) * 1000 + 300));
   $('st').textContent = 'Conversation ended';
   ws = null; active = false;
-  setTimeout(() => { $('sheet').hidden = true; document.body.style.overflow = ''; loadGuest(booking.booking_code); }, 2500);
+  setTimeout(() => { $('sheet').hidden = true; document.body.style.overflow = ''; loadGuest(); }, 2500);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) $('end').click(); });
 </script>

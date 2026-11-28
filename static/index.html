@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arbio Guest Line</title>
@@ -109,6 +110,17 @@ svg.spark { width: 100%; height: 36px; display: block; margin-top: 6px; }
 .tk .actions { margin-top: 8px; display: flex; gap: 6px; }
 .tk .actions button { padding: 4px 10px; font-size: 12px; }
 .empty { color: var(--muted); }
+.sc-decision { font-size: 12.5px; padding: 6px 8px; border-radius: 6px; background: var(--note); border: 1px dashed var(--line); margin-bottom: 6px; overflow-wrap: anywhere; }
+.sc-decision:empty { display: none; }
+.sc-res { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.sc-res small, .sc-job small { display: block; font: 10.5px var(--f-mono); color: var(--muted); }
+.sc-jobs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.sc-job { padding: 2px 7px; border-radius: 5px; background: var(--bg); border-left: 3px solid var(--p3); min-width: 0; overflow-wrap: anywhere; }
+.sc-job.plan { opacity: .6; border-left-color: var(--line); }
+.sc-job.fault { border-left-color: var(--p1); }
+.sc-job.bumped { outline: 1px dashed var(--tense); }
+.sc-job.flash { animation: flash 1.2s; }
+@media (max-width: 600px) { .sc-res { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; height: auto; } section + section { border-left: 0; border-top: 1px solid var(--line); } .grid2 { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -119,7 +131,7 @@ svg.spark { width: 100%; height: 36px; display: block; margin-top: 6px; }
   <span class="badge">voice <b id="m-live">gemini-3.8-live</b></span>
   <span class="badge">decisions <b id="m-dec">gemini-decision-1</b></span>
   <span class="badge" id="health"></span>
-  <a class="badge" href="/guest" target="_blank" rel="noopener" style="margin-left:auto;color:var(--accent)">Open the guest page →</a>
+  <a class="badge" id="guest-link" href="/guest" target="_blank" rel="noopener" style="margin-left:auto;color:var(--accent)">Open the guest page →</a>
 </header>
 <main>
   <section>
@@ -179,6 +191,12 @@ svg.spark { width: 100%; height: 36px; display: block; margin-top: 6px; }
       </div>
     </div>
 
+    <div class="card" style="margin-top:16px">
+      <div class="boardhead"><h2>Staff schedule · one person, one job at a time</h2><span class="badge" id="sc-cap"></span></div>
+      <div class="sc-decision" id="sc-decision"></div>
+      <div id="sc-rows"><p class="empty">Loading…</p></div>
+    </div>
+
     <div class="boardhead" style="margin-top:16px">
       <h2>Live cases · Guest Communication board</h2>
       <button type="button" id="btn-clear">Clear all cases</button>
@@ -190,11 +208,12 @@ svg.spark { width: 100%; height: 36px; display: block; margin-top: 6px; }
 <script src="/static/aec.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PATH_NAMES = {};
 
 // ---------- boot ----------
 fetch('/api/health').then(r => r.json()).then(h => {
+  if (!h.live_model) { $('health').textContent = 'Not signed in: open the console link printed at server start'; return; }
   $('m-live').textContent = h.live_model; $('m-dec').textContent = h.decision_model;
   $('health').textContent = h.api_key ? 'API key loaded' : 'GEMINI_API_KEY missing in .env';
 });
@@ -202,11 +221,16 @@ fetch('/api/playbooks').then(r => r.json()).then(ps => ps.forEach(p => PATH_NAME
 fetch('/api/bookings').then(r => r.json()).then(bs => {
   const sel = $('caller');
   sel.innerHTML = bs.filter(b => b.booking_code !== 'UNVERIFIED-CALLER').map(b =>
-    `<option value="${b.booking_code}">${esc(b.guest_name)} · ${esc(b.flat_name)} · ${esc(b.guest_phone)}</option>`).join('')
+    `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)} · ${esc(b.guest_phone)}</option>`).join('')
     + '<option value="">Unknown number (agent must identify the guest)</option>';
   const anna = bs.find(b => b.guest_name.startsWith('Anna Zieli'));
   if (anna) sel.value = anna.booking_code;
+  syncGuestLink();
 });
+// The guest page opened from here gets the demo picker (staff cookie) preset to the selected caller;
+// the page then uses a signed guest link minted by the server, exactly like a real guest.
+function syncGuestLink() { const v = $('caller').value; $('guest-link').href = '/guest' + (v ? '?booking=' + encodeURIComponent(v) : ''); }
+$('caller').addEventListener('change', syncGuestLink);
 
 // ---------- ops board ----------
 const TK = new Map();
@@ -216,6 +240,7 @@ function connectOps() {
     const ev = JSON.parse(e.data);
     if (ev.type === 'snapshot') ev.payload.tickets.forEach(t => TK.set(t.id, t));
     else if (ev.type === 'tickets.cleared') { TK.clear(); }
+    else if (ev.type === 'schedule.updated') { renderSchedule(ev.payload); return; }
     else if (ev.type === 'replay.state') { renderReplay(ev.payload); return; }
     else if (ev.type === 'replay.clock') { $('rp-clock').textContent = ev.payload.clock; return; }
     else if (ev.type === 'worker.action') { addFeed(ev.payload); return; }
@@ -232,30 +257,52 @@ function renderTickets(flashId) {
   const list = [...TK.values()].sort((a, b) => (a.status === 'resolved') - (b.status === 'resolved') || b.escalated_to_human - a.escalated_to_human || PR[a.priority] - PR[b.priority] || b.updated_at.localeCompare(a.updated_at));
   const open = new Set([...document.querySelectorAll('.tk details[open]')].map(d => d.dataset.id));
   $('tickets').innerHTML = list.length ? list.map(t => `
-    <article class="tk ${t.priority} ${t.id === flashId ? 'flash' : ''}">
-      <div class="meta"><b>${t.id}</b><span class="pill ${t.priority}">${t.priority.replace('_', ' ')}</span>
+    <article class="tk ${esc(t.priority)} ${t.id === flashId ? 'flash' : ''}">
+      <div class="meta"><b>${esc(t.id)}</b><span class="pill ${esc(t.priority)}">${esc(String(t.priority).replace('_', ' '))}</span>
         ${t.escalated_to_human ? '<span class="pill human">HUMAN NOW</span>' : ''}
         <span class="pill ${t.status === 'resolved' ? 'resolved' : ''}">${esc(t.status)}</span>
-        <span>SLA ${t.sla_minutes} min</span></div>
+        <span>SLA ${esc(t.sla_minutes)} min</span></div>
       <h3>${esc(t.title)}</h3>
-      <div class="meta"><span>${esc(t.guest_name)} · ${esc(t.flat_name)}</span><span>team ${esc(t.assigned_team)}</span><span>${esc(t.assigned_agent || 'unassigned')}</span>${t.credit_applied_eur ? `<span>credit EUR ${t.credit_applied_eur}</span>` : ''}</div>
+      <div class="meta"><span>${esc(t.guest_name)} · ${esc(t.flat_name)}</span><span>team ${esc(t.assigned_team)}</span><span>${esc(t.assigned_agent || 'unassigned')}</span>${t.credit_applied_eur ? `<span>credit EUR ${esc(t.credit_applied_eur)}</span>` : ''}</div>
       ${(() => { const ts = (t.events || []).filter(e => e.event_type === 'task').sort((a, b) => a.id - b.id);
         return ts.length ? `<ul class="tasks">${ts.map(e => `<li><span><b>${esc(e.metadata.team)}</b> · due ${esc(e.metadata.due)} · ${esc(e.metadata.task)}</span></li>`).join('')}</ul>` : ''; })()}
-      ${t.handoff_summary ? `<details data-id="${t.id}-h" ${open.has(t.id + '-h') || t.id === flashId ? 'open' : ''}><summary>Handoff summary for the human agent</summary><pre>${esc(t.handoff_summary)}</pre></details>` : ''}
-      <details data-id="${t.id}" ${open.has(t.id) ? 'open' : ''}><summary>Timeline · ${(t.events || []).length}</summary>
-        ${(t.events || []).slice().sort((a, b) => b.id - a.id).map(e => `<div class="ev"><span>${e.created_at.slice(11, 19)}</span><div><b>${esc(e.actor)}</b> · ${esc(e.message)}</div></div>`).join('')}
+      ${t.handoff_summary ? `<details data-id="${esc(t.id)}-h" ${open.has(t.id + '-h') || t.id === flashId ? 'open' : ''}><summary>Handoff summary for the human agent</summary><pre>${esc(t.handoff_summary)}</pre></details>` : ''}
+      <details data-id="${esc(t.id)}" ${open.has(t.id) ? 'open' : ''}><summary>Timeline · ${(t.events || []).length}</summary>
+        ${(t.events || []).slice().sort((a, b) => b.id - a.id).map(e => `<div class="ev"><span>${esc(String(e.created_at).slice(11, 19))}</span><div><b>${esc(e.actor)}</b> · ${esc(e.message)}</div></div>`).join('')}
       </details>
       ${t.status !== 'resolved' ? `<div class="actions">
-        <button data-act="in_progress" data-id="${t.id}">Take over</button>
-        <button data-act="resolved" data-id="${t.id}">Mark resolved</button></div>` : ''}
+        <button data-act="in_progress" data-id="${esc(t.id)}">Take over</button>
+        <button data-act="resolved" data-id="${esc(t.id)}">Mark resolved</button></div>` : ''}
     </article>`).join('') : '<p class="empty">No cases yet.</p>';
 }
+// ---------- staff schedule ----------
+let lastSchedId = null;
+fetch('/api/schedule').then(async r => { if (!r.ok) throw new Error(r.status === 401 ? 'not signed in' : 'HTTP ' + r.status); return r.json(); })
+  .then(renderSchedule)
+  .catch(err => { $('sc-cap').textContent = ''; $('sc-rows').innerHTML = `<p class="empty">Staff schedule unavailable (${esc(err.message)}). Open the console link with the staff token, or check the server.</p>`; });
+function renderSchedule(sc) {
+  if (!sc || !Array.isArray(sc.resources)) {
+    $('sc-rows').innerHTML = '<p class="empty">Staff schedule unavailable (unexpected answer from the server).</p>'; return;
+  }
+  $('sc-cap').textContent = `now ${sc.now}` + (sc.capacity_override ? ` · capacity forced to ${sc.capacity_override} per partner` : '');
+  const d = sc.last_decision;
+  $('sc-decision').innerHTML = d ? `<b>${esc(d.slot)}</b> · ${esc(d.who)} → ${esc(d.job)} · ${esc(d.flat)} <small class="badge">${esc(d.priority)}</small>`
+    + (d.bumped || []).map(b => `<br>Priority decision: moved <b>${esc(b.job)} · ${esc(b.flat)}</b> (${esc(b.priority)}) from ${esc(b.from)} to <b>${esc(b.to)}</b> (${esc(b.who)}); that guest was told.`).join('') : '';
+  const flashId = d && d.booking_id !== lastSchedId ? d.booking_id : null; lastSchedId = d ? d.booking_id : null;
+  const moved = new Set((d?.bumped || []).map(b => b.booking_id));
+  const rows = sc.resources.filter(r => r.kind === 'cleaner' || r.bookings.some(b => b.source === 'mia'));
+  $('sc-rows').innerHTML = rows.map(r => `<div class="sc-res"><div><b>${esc(r.name)}</b><small>${esc(r.partner)} · ${esc(r.city)}</small><small>${esc(r.availability)}</small></div>
+    <div class="sc-jobs">${r.bookings.map(b => b.source === 'plan'
+      ? `<span class="sc-job plan">${esc(b.slot)}–${esc(b.until)} ${esc(b.job)}<small>planned in the data pack</small></span>`
+      : `<span class="sc-job ${b.paid ? '' : 'fault'} ${b.bumped_from ? 'bumped' : ''} ${b.id === flashId || moved.has(b.id) ? 'flash' : ''}">${esc(b.slot)}–${esc(b.until)} ${esc(b.job)} · ${esc(b.flat)}<small>${esc((b.guest || '').split(' ')[0])} · ${esc(b.priority)} · ${esc(b.case_id || '')}${b.bumped_from ? ' · moved from ' + esc(b.bumped_from) : ''}</small></span>`).join('') || '<span class="empty">free</span>'}</div></div>`).join('') || '<p class="empty">No staff data.</p>';
+}
+
 // ---------- day replay ----------
 let SITS = [], pickedSits = new Set(['S01', 'S09']);
 fetch('/api/situations').then(r => r.json()).then(ss => { SITS = ss; renderSits(); });
 fetch('/api/replay/state').then(r => r.json()).then(renderReplay);
 function renderSits() {
-  $('rp-sits').innerHTML = SITS.map(x => `<button type="button" aria-pressed="${pickedSits.has(x.id)}" data-sid="${x.id}" title="${esc(x.title)} · ${x.events} events">${x.id} · ${esc(x.title.length > 32 ? x.title.slice(0, 31) + '…' : x.title)}</button>`).join('');
+  $('rp-sits').innerHTML = SITS.map(x => `<button type="button" aria-pressed="${pickedSits.has(x.id)}" data-sid="${esc(x.id)}" title="${esc(x.title)} · ${esc(x.events)} events">${esc(x.id)} · ${esc(x.title.length > 32 ? x.title.slice(0, 31) + '…' : x.title)}</button>`).join('');
 }
 $('rp-sits').onclick = e => { const b = e.target.closest('[data-sid]'); if (!b) return; pickedSits.has(b.dataset.sid) ? pickedSits.delete(b.dataset.sid) : pickedSits.add(b.dataset.sid); renderSits(); };
 const post = (u, body) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(r => r.json());
@@ -267,12 +314,12 @@ function renderReplay(st) {
   if (!st) return;
   $('rp-clock').textContent = st.clock + (st.thinking ? ' · Mia is working…' : '');
   $('rp-pause').textContent = st.running ? 'Pause' : 'Resume';
-  $('rp-events').innerHTML = (st.events || []).map(e => `<li class="${e.status}"><small>${e.sid} · ${e.at.slice(5, 16).replace('T', ' ')} · ${esc(e.kind.replace(/_/g, ' '))}${e.by ? ' · ' + esc(e.by) : ''} · ${e.status}${e.why ? ' · ' + esc(e.why) : ''}</small>${esc(e.text)}</li>`).join('') || '<li class="pending">Pick situations and press Start day.</li>';
+  $('rp-events').innerHTML = (st.events || []).map(e => `<li class="${esc(e.status)}"><small>${esc(e.sid)} · ${esc(String(e.at).slice(5, 16).replace('T', ' '))} · ${esc(e.kind.replace(/_/g, ' '))}${e.by ? ' · ' + esc(e.by) : ''} · ${esc(e.status)}${e.why ? ' · ' + esc(e.why) : ''}</small>${esc(e.text)}</li>`).join('') || '<li class="pending">Pick situations and press Start day.</li>';
   const cur = $('rp-events').querySelector('.running, .delivered:last-of-type'); 
 }
 function addFeed(a) {
-  const li = document.createElement('li'); li.className = a.kind;
-  li.innerHTML = `<small>${esc(a.sim_at)} · ${esc(a.booking_code.slice(-6))} · ${esc(a.kind.replace('_', ' '))}</small>${esc(a.text)}`;
+  const li = document.createElement('li'); li.className = String(a.kind || '');
+  li.innerHTML = `<small>${esc(a.sim_at)} · ${esc(String(a.booking_code || '').slice(-6))} · ${esc(a.kind.replace('_', ' '))}</small>${esc(a.text)}`;
   $('rp-feed').prepend(li);
   while ($('rp-feed').children.length > 80) $('rp-feed').lastChild.remove();
 }
@@ -390,8 +437,8 @@ function onEvent(ev) {
     case 'status':
       if (ev.state === 'reconnecting') say('sys', 'Network dropped: resuming the same Live session…');
       if (ev.state === 'reconnected') say('sys', 'Resumed. Conversation continues.');
-      if (ev.state === 'retrying') $('status').innerHTML = `Still connecting (attempt ${ev.attempt})…`;
-      if (ev.state === 'live') $('status').innerHTML = `<b>Live</b> · ${ev.call_id} · speak now`;
+      if (ev.state === 'retrying') $('status').innerHTML = `Still connecting (attempt ${esc(ev.attempt)})…`;
+      if (ev.state === 'live') $('status').innerHTML = `<b>Live</b> · ${esc(ev.call_id)} · speak now`;
       if (ev.state === 'identified') say('sys', `Booking identified: ${ev.booking.guest_name} · ${ev.booking.flat_name}`);
       break;
     case 'transcript': stream(ev.role, ev.text, ev.final); break;
@@ -434,7 +481,7 @@ function showDecision(d) {
   $('p-anger').textContent = e.p_anger != null ? (e.p_anger * 100).toFixed(0) + '%' : '—';
   $('tone').textContent = d.used_audio ? 'audio + words' : 'words only';
   $('d-path').textContent = PATH_NAMES[d.recommended_path] || d.recommended_path;
-  $('d-prio').innerHTML = `<span class="pill ${d.recommended_priority}">${d.recommended_priority}</span>`;
+  $('d-prio').innerHTML = `<span class="pill ${esc(d.recommended_priority)}">${esc(d.recommended_priority)}</span>`;
   $('d-esc').textContent = d.should_escalate ? `YES → ${d.escalation_queue}` : 'no, AI continues';
   $('d-lat').textContent = `${d.latency_ms} ms · turn ${d.turn}`;
   $('d-trig').innerHTML = (d.escalation_triggers || []).map(t => `<li>${esc(t)}</li>`).join('');
