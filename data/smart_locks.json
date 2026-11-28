@@ -1,0 +1,779 @@
+{
+  "devices": [
+    {
+      "resourceId": "sml-66f47d830895",
+      "provider": "vendor_a",
+      "externalId": "va-lin-gate",
+      "name": "Lindenhof gate",
+      "type": "pinpad",
+      "deviceKind": "pinpad",
+      "hasKeypad": true,
+      "status": "online",
+      "batteryLevel": null,
+      "lockState": null,
+      "lastSeenAt": "2026-11-28T09:58:00+01:00"
+    },
+    {
+      "resourceId": "sml-32265bcdf9fd",
+      "provider": "vendor_a",
+      "externalId": "va-lin-vh",
+      "name": "Lindenhof front building door",
+      "type": "pinpad",
+      "deviceKind": "pinpad",
+      "hasKeypad": true,
+      "status": "online",
+      "batteryLevel": null,
+      "lockState": null,
+      "lastSeenAt": "2026-11-28T09:58:00+01:00"
+    },
+    {
+      "resourceId": "sml-7d15f3398ab7",
+      "provider": "vendor_a",
+      "externalId": "va-lin-hh",
+      "name": "Lindenhof back building door",
+      "type": "pinpad",
+      "deviceKind": "pinpad",
+      "hasKeypad": true,
+      "status": "online",
+      "batteryLevel": null,
+      "lockState": null,
+      "lastSeenAt": "2026-11-28T09:58:00+01:00"
+    },
+    {
+      "resourceId": "sml-a8eb8ee4c426",
+      "provider": "vendor_b",
+      "externalId": "vb-LIN-VH-11",
+      "name": "Lindenhof 11",
+      "type": "smart_lock",
+      "deviceKind": "lock",
+      "hasKeypad": true,
+      "status": "online",
+      "batteryLevel": 9,
+      "lockState": "locked",
+      "lastSeenAt": "2026-11-28T09:58:00+01:00"
+    },
+    {
+      "resourceId": "sml-8a4cbabb6d8b",
+      "provider": "vendor_b",
+      "externalId": "vb-LIN-VH-21",
+      "name": "Lindenhof 21",
+      "type": "smart_lock",
+      "deviceKind": "lock",
+      "hasKeypad": true,
+      "status": "online",
+      "batteryLevel": 64,
+      "lockState": "locked",
+      "lastSeenAt": "2026-11-28T09:58:00+01:00"
+    },
+    {
+      "resourceId": "sml-f0c86cef95ce",
+      "provider": "vendor_b",
+      "externalId": "vb-LIN-HH-02",
+      "name": "Lindenhof 02",
+      "type": "smart_lock",
+      "deviceKind": "lock",
+      "hasKeypad": true,
+      "status": "online",
+      "batteryLevel": 81,
+      "lockState": "unlocked",
+      "lastSeenAt": "2026-11-28T09:58:00+01:00"
+    },
+    {
+      "resourceId": "sml-988bfcce9a22",
+      "provider": "vendor_b",
+      "externalId": "vb-LIN-HH-31",
+      "name": "Lindenhof 31",
+      "type": "smart_lock",
+      "deviceKind": "lock",
+      "hasKeypad": true,
+      "status": "online",
+      "batteryLevel": 47,
+      "lockState": "locked",
+      "lastSeenAt": "2026-11-28T09:58:00+01:00"
+    },
+    {
+      "resourceId": "sml-33b4dd22829c",
+      "provider": "vendor_a",
+      "externalId": "va-hof-door",
+      "name": "Hofgarten building door",
+      "type": "pinpad",
+      "deviceKind": "pinpad",
+      "hasKeypad": true,
+      "status": "online",
+      "batteryLevel": null,
+      "lockState": null,
+      "lastSeenAt": "2026-11-28T09:58:00+01:00"
+    },
+    {
+      "resourceId": "sml-3b6d394a26f7",
+      "provider": "vendor_b",
+      "externalId": "vb-HOF-1-03",
+      "name": "Hofgarten Top 3",
+      "type": "smart_lock",
+      "deviceKind": "lock",
+      "hasKeypad": true,
+      "status": "online",
+      "batteryLevel": 72,
+      "lockState": "locked",
+      "lastSeenAt": "2026-11-28T09:58:00+01:00"
+    },
+    {
+      "resourceId": "sml-26725a3d7df4",
+      "provider": "vendor_b",
+      "externalId": "vb-HOF-2-07",
+      "name": "Hofgarten Top 7",
+      "type": "smart_lock",
+      "deviceKind": "lock",
+      "hasKeypad": true,
+      "status": "online",
+      "batteryLevel": 55,
+      "lockState": "locked",
+      "lastSeenAt": "2026-11-28T09:58:00+01:00"
+    },
+    {
+      "resourceId": "sml-b93314204409",
+      "provider": "vendor_b",
+      "externalId": "vb-HOF-DG-12",
+      "name": "Hofgarten Top 12",
+      "type": "smart_lock",
+      "deviceKind": "lock",
+      "hasKeypad": true,
+      "status": "online",
+      "batteryLevel": 38,
+      "lockState": "locked",
+      "lastSeenAt": "2026-11-28T09:58:00+01:00"
+    }
+  ],
+  "accessCodes": [
+    {
+      "resourceId": "slc-1110779140a1",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-d6609d20362d",
+      "code": "948688",
+      "validFrom": "2026-11-18T15:00:00+01:00",
+      "validUntil": "2026-11-25T11:00:00+01:00",
+      "status": "expired"
+    },
+    {
+      "resourceId": "slc-3a3a1c98a238",
+      "smartLockResourceId": "sml-7d15f3398ab7",
+      "reservationResourceId": "rsv-d6609d20362d",
+      "code": "948688",
+      "validFrom": "2026-11-18T15:00:00+01:00",
+      "validUntil": "2026-11-25T11:00:00+01:00",
+      "status": "expired"
+    },
+    {
+      "resourceId": "slc-1cadf01d353e",
+      "smartLockResourceId": "sml-988bfcce9a22",
+      "reservationResourceId": "rsv-d6609d20362d",
+      "code": "948688",
+      "validFrom": "2026-11-18T15:00:00+01:00",
+      "validUntil": "2026-11-25T11:00:00+01:00",
+      "status": "expired"
+    },
+    {
+      "resourceId": "slc-5fede6b24b51",
+      "smartLockResourceId": "sml-33b4dd22829c",
+      "reservationResourceId": "rsv-42e3c5922f83",
+      "code": "970193",
+      "validFrom": "2026-11-23T15:00:00+01:00",
+      "validUntil": "2026-11-30T10:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-0e902e283031",
+      "smartLockResourceId": "sml-3b6d394a26f7",
+      "reservationResourceId": "rsv-42e3c5922f83",
+      "code": "970193",
+      "validFrom": "2026-11-23T15:00:00+01:00",
+      "validUntil": "2026-11-30T10:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-71f0d4f4741d",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-0fdc2de14e77",
+      "code": "981120",
+      "validFrom": "2026-11-23T15:00:00+01:00",
+      "validUntil": "2026-11-25T11:00:00+01:00",
+      "status": "expired"
+    },
+    {
+      "resourceId": "slc-498c83a0cc7c",
+      "smartLockResourceId": "sml-32265bcdf9fd",
+      "reservationResourceId": "rsv-0fdc2de14e77",
+      "code": "981120",
+      "validFrom": "2026-11-23T15:00:00+01:00",
+      "validUntil": "2026-11-25T11:00:00+01:00",
+      "status": "expired"
+    },
+    {
+      "resourceId": "slc-6ed20a23e006",
+      "smartLockResourceId": "sml-8a4cbabb6d8b",
+      "reservationResourceId": "rsv-0fdc2de14e77",
+      "code": "981120",
+      "validFrom": "2026-11-23T15:00:00+01:00",
+      "validUntil": "2026-11-25T11:00:00+01:00",
+      "status": "expired"
+    },
+    {
+      "resourceId": "slc-838e7476e1ac",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-614d8e71fba3",
+      "code": "222772",
+      "validFrom": "2026-11-24T15:00:00+01:00",
+      "validUntil": "2026-11-26T11:00:00+01:00",
+      "status": "expired"
+    },
+    {
+      "resourceId": "slc-a80b5d2d33f9",
+      "smartLockResourceId": "sml-7d15f3398ab7",
+      "reservationResourceId": "rsv-614d8e71fba3",
+      "code": "222772",
+      "validFrom": "2026-11-24T15:00:00+01:00",
+      "validUntil": "2026-11-26T11:00:00+01:00",
+      "status": "expired"
+    },
+    {
+      "resourceId": "slc-6a12829ee69c",
+      "smartLockResourceId": "sml-f0c86cef95ce",
+      "reservationResourceId": "rsv-614d8e71fba3",
+      "code": "222772",
+      "validFrom": "2026-11-24T15:00:00+01:00",
+      "validUntil": "2026-11-26T11:00:00+01:00",
+      "status": "expired"
+    },
+    {
+      "resourceId": "slc-e3f20088406b",
+      "smartLockResourceId": "sml-33b4dd22829c",
+      "reservationResourceId": "rsv-20f03ee86992",
+      "code": "779659",
+      "validFrom": "2026-11-25T15:00:00+01:00",
+      "validUntil": "2026-11-28T10:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-4badd42310be",
+      "smartLockResourceId": "sml-26725a3d7df4",
+      "reservationResourceId": "rsv-20f03ee86992",
+      "code": "779659",
+      "validFrom": "2026-11-25T15:00:00+01:00",
+      "validUntil": "2026-11-28T10:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-fe39b3c62889",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-03585cf0370c",
+      "code": "014976",
+      "validFrom": "2026-11-25T15:00:00+01:00",
+      "validUntil": "2026-11-29T11:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-fd5a7262e0c9",
+      "smartLockResourceId": "sml-32265bcdf9fd",
+      "reservationResourceId": "rsv-03585cf0370c",
+      "code": "014976",
+      "validFrom": "2026-11-25T15:00:00+01:00",
+      "validUntil": "2026-11-29T11:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-bce8609c645d",
+      "smartLockResourceId": "sml-8a4cbabb6d8b",
+      "reservationResourceId": "rsv-03585cf0370c",
+      "code": "014976",
+      "validFrom": "2026-11-25T15:00:00+01:00",
+      "validUntil": "2026-11-29T11:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-5bb1fa97a645",
+      "smartLockResourceId": "sml-33b4dd22829c",
+      "reservationResourceId": "rsv-7cb7747f20b4",
+      "code": "975171",
+      "validFrom": "2026-11-26T15:00:00+01:00",
+      "validUntil": "2026-11-29T10:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-6d1dedfb8408",
+      "smartLockResourceId": "sml-b93314204409",
+      "reservationResourceId": "rsv-7cb7747f20b4",
+      "code": "975171",
+      "validFrom": "2026-11-26T15:00:00+01:00",
+      "validUntil": "2026-11-29T10:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-d9c7af1a827a",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-02979f46a940",
+      "code": "835261",
+      "validFrom": "2026-11-26T15:00:00+01:00",
+      "validUntil": "2026-12-02T11:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-0be4b3f2ee30",
+      "smartLockResourceId": "sml-7d15f3398ab7",
+      "reservationResourceId": "rsv-02979f46a940",
+      "code": "835261",
+      "validFrom": "2026-11-26T15:00:00+01:00",
+      "validUntil": "2026-12-02T11:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-784741ab5900",
+      "smartLockResourceId": "sml-f0c86cef95ce",
+      "reservationResourceId": "rsv-02979f46a940",
+      "code": "835261",
+      "validFrom": "2026-11-26T15:00:00+01:00",
+      "validUntil": "2026-12-02T11:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-82fb27195477",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-3eeb36b503f1",
+      "code": "446749",
+      "validFrom": "2026-11-26T15:00:00+01:00",
+      "validUntil": "2026-12-01T11:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-a42fe304008c",
+      "smartLockResourceId": "sml-7d15f3398ab7",
+      "reservationResourceId": "rsv-3eeb36b503f1",
+      "code": "446749",
+      "validFrom": "2026-11-26T15:00:00+01:00",
+      "validUntil": "2026-12-01T11:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-498e65ce5c6f",
+      "smartLockResourceId": "sml-988bfcce9a22",
+      "reservationResourceId": "rsv-3eeb36b503f1",
+      "code": "446749",
+      "validFrom": "2026-11-26T15:00:00+01:00",
+      "validUntil": "2026-12-01T11:00:00+01:00",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-8ac41791d8ab",
+      "smartLockResourceId": "sml-33b4dd22829c",
+      "reservationResourceId": "rsv-a461f8854adb",
+      "code": "897801",
+      "validFrom": "2026-11-28T15:00:00+01:00",
+      "validUntil": "2026-12-01T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-8acf1ff396cd",
+      "smartLockResourceId": "sml-26725a3d7df4",
+      "reservationResourceId": "rsv-a461f8854adb",
+      "code": "897801",
+      "validFrom": "2026-11-28T15:00:00+01:00",
+      "validUntil": "2026-12-01T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-a8bfd991ae82",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-198d6c3f0eda",
+      "code": "833445",
+      "validFrom": "2026-11-28T15:00:00+01:00",
+      "validUntil": "2026-12-01T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-785717f179cc",
+      "smartLockResourceId": "sml-32265bcdf9fd",
+      "reservationResourceId": "rsv-198d6c3f0eda",
+      "code": "833445",
+      "validFrom": "2026-11-28T15:00:00+01:00",
+      "validUntil": "2026-12-01T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-3f19112bb8f0",
+      "smartLockResourceId": "sml-a8eb8ee4c426",
+      "reservationResourceId": "rsv-198d6c3f0eda",
+      "code": "833445",
+      "validFrom": "2026-11-28T15:00:00+01:00",
+      "validUntil": "2026-12-01T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-71126449bc8b",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-ab1caa1e96cf",
+      "code": "609110",
+      "validFrom": "2026-12-01T15:00:00+01:00",
+      "validUntil": "2026-12-04T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-f62fb11cae27",
+      "smartLockResourceId": "sml-7d15f3398ab7",
+      "reservationResourceId": "rsv-ab1caa1e96cf",
+      "code": "609110",
+      "validFrom": "2026-12-01T15:00:00+01:00",
+      "validUntil": "2026-12-04T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-b70afbfc8c0d",
+      "smartLockResourceId": "sml-988bfcce9a22",
+      "reservationResourceId": "rsv-ab1caa1e96cf",
+      "code": "609110",
+      "validFrom": "2026-12-01T15:00:00+01:00",
+      "validUntil": "2026-12-04T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-9e55f7777d3c",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-56d7e9131edb",
+      "code": "097203",
+      "validFrom": "2026-12-01T15:00:00+01:00",
+      "validUntil": "2026-12-04T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-d31bae8c273b",
+      "smartLockResourceId": "sml-32265bcdf9fd",
+      "reservationResourceId": "rsv-56d7e9131edb",
+      "code": "097203",
+      "validFrom": "2026-12-01T15:00:00+01:00",
+      "validUntil": "2026-12-04T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-cc3c65df9f0a",
+      "smartLockResourceId": "sml-a8eb8ee4c426",
+      "reservationResourceId": "rsv-56d7e9131edb",
+      "code": "097203",
+      "validFrom": "2026-12-01T15:00:00+01:00",
+      "validUntil": "2026-12-04T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-a93504dc5fea",
+      "smartLockResourceId": "sml-33b4dd22829c",
+      "reservationResourceId": "rsv-0a334b7e3d49",
+      "code": "675763",
+      "validFrom": "2026-12-02T15:00:00+01:00",
+      "validUntil": "2026-12-06T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-46c2b8b18242",
+      "smartLockResourceId": "sml-3b6d394a26f7",
+      "reservationResourceId": "rsv-0a334b7e3d49",
+      "code": "675763",
+      "validFrom": "2026-12-02T15:00:00+01:00",
+      "validUntil": "2026-12-06T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-bf30999af5cc",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-a807152275eb",
+      "code": "399960",
+      "validFrom": "2026-12-03T15:00:00+01:00",
+      "validUntil": "2026-12-07T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-28fb6c921613",
+      "smartLockResourceId": "sml-7d15f3398ab7",
+      "reservationResourceId": "rsv-a807152275eb",
+      "code": "399960",
+      "validFrom": "2026-12-03T15:00:00+01:00",
+      "validUntil": "2026-12-07T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-bbdb661129b0",
+      "smartLockResourceId": "sml-f0c86cef95ce",
+      "reservationResourceId": "rsv-a807152275eb",
+      "code": "399960",
+      "validFrom": "2026-12-03T15:00:00+01:00",
+      "validUntil": "2026-12-07T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-3a6d8c500f9a",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-972e641d2606",
+      "code": "927207",
+      "validFrom": "2026-12-03T15:00:00+01:00",
+      "validUntil": "2026-12-06T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-8e1f267d92fc",
+      "smartLockResourceId": "sml-32265bcdf9fd",
+      "reservationResourceId": "rsv-972e641d2606",
+      "code": "927207",
+      "validFrom": "2026-12-03T15:00:00+01:00",
+      "validUntil": "2026-12-06T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-4d63a443c5d6",
+      "smartLockResourceId": "sml-8a4cbabb6d8b",
+      "reservationResourceId": "rsv-972e641d2606",
+      "code": "927207",
+      "validFrom": "2026-12-03T15:00:00+01:00",
+      "validUntil": "2026-12-06T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-67434c5c5a2a",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-15376f762a54",
+      "code": "562837",
+      "validFrom": "2026-12-04T15:00:00+01:00",
+      "validUntil": "2026-12-10T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-a016a110d55d",
+      "smartLockResourceId": "sml-7d15f3398ab7",
+      "reservationResourceId": "rsv-15376f762a54",
+      "code": "562837",
+      "validFrom": "2026-12-04T15:00:00+01:00",
+      "validUntil": "2026-12-10T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-7a509b2bf2d2",
+      "smartLockResourceId": "sml-988bfcce9a22",
+      "reservationResourceId": "rsv-15376f762a54",
+      "code": "562837",
+      "validFrom": "2026-12-04T15:00:00+01:00",
+      "validUntil": "2026-12-10T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-4140894aa837",
+      "smartLockResourceId": "sml-33b4dd22829c",
+      "reservationResourceId": "rsv-6410cb9306b8",
+      "code": "010750",
+      "validFrom": "2026-12-05T15:00:00+01:00",
+      "validUntil": "2026-12-08T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-90b34b26e738",
+      "smartLockResourceId": "sml-b93314204409",
+      "reservationResourceId": "rsv-6410cb9306b8",
+      "code": "010750",
+      "validFrom": "2026-12-05T15:00:00+01:00",
+      "validUntil": "2026-12-08T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-c668689cd963",
+      "smartLockResourceId": "sml-33b4dd22829c",
+      "reservationResourceId": "rsv-17747da98c60",
+      "code": "547410",
+      "validFrom": "2026-12-06T15:00:00+01:00",
+      "validUntil": "2026-12-10T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-b88d14ef4bc4",
+      "smartLockResourceId": "sml-26725a3d7df4",
+      "reservationResourceId": "rsv-17747da98c60",
+      "code": "547410",
+      "validFrom": "2026-12-06T15:00:00+01:00",
+      "validUntil": "2026-12-10T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-d9b1d2355849",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-8a0b9aeb51fc",
+      "code": "659635",
+      "validFrom": "2026-12-08T15:00:00+01:00",
+      "validUntil": "2026-12-12T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-48e1ca441c6b",
+      "smartLockResourceId": "sml-7d15f3398ab7",
+      "reservationResourceId": "rsv-8a0b9aeb51fc",
+      "code": "659635",
+      "validFrom": "2026-12-08T15:00:00+01:00",
+      "validUntil": "2026-12-12T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-13ba358f9cb4",
+      "smartLockResourceId": "sml-f0c86cef95ce",
+      "reservationResourceId": "rsv-8a0b9aeb51fc",
+      "code": "659635",
+      "validFrom": "2026-12-08T15:00:00+01:00",
+      "validUntil": "2026-12-12T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-b8f11a718dc5",
+      "smartLockResourceId": "sml-33b4dd22829c",
+      "reservationResourceId": "rsv-9328f94549cd",
+      "code": "947981",
+      "validFrom": "2026-12-09T15:00:00+01:00",
+      "validUntil": "2026-12-11T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-4c98c4ec397a",
+      "smartLockResourceId": "sml-3b6d394a26f7",
+      "reservationResourceId": "rsv-9328f94549cd",
+      "code": "947981",
+      "validFrom": "2026-12-09T15:00:00+01:00",
+      "validUntil": "2026-12-11T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-f6fa885c30ea",
+      "smartLockResourceId": "sml-33b4dd22829c",
+      "reservationResourceId": "rsv-dbfe880ace61",
+      "code": "106375",
+      "validFrom": "2026-12-11T15:00:00+01:00",
+      "validUntil": "2026-12-14T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-c07ffa01f68f",
+      "smartLockResourceId": "sml-b93314204409",
+      "reservationResourceId": "rsv-dbfe880ace61",
+      "code": "106375",
+      "validFrom": "2026-12-11T15:00:00+01:00",
+      "validUntil": "2026-12-14T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-a0d434cc346d",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-c1a5a38dd197",
+      "code": "574892",
+      "validFrom": "2026-12-11T15:00:00+01:00",
+      "validUntil": "2026-12-17T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-3e8d128a67ff",
+      "smartLockResourceId": "sml-7d15f3398ab7",
+      "reservationResourceId": "rsv-c1a5a38dd197",
+      "code": "574892",
+      "validFrom": "2026-12-11T15:00:00+01:00",
+      "validUntil": "2026-12-17T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-98c2dcfceb73",
+      "smartLockResourceId": "sml-988bfcce9a22",
+      "reservationResourceId": "rsv-c1a5a38dd197",
+      "code": "574892",
+      "validFrom": "2026-12-11T15:00:00+01:00",
+      "validUntil": "2026-12-17T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-ce0c70d28ce1",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-158b0b64b3f9",
+      "code": "745547",
+      "validFrom": "2026-12-11T15:00:00+01:00",
+      "validUntil": "2026-12-15T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-9169b3f8797e",
+      "smartLockResourceId": "sml-32265bcdf9fd",
+      "reservationResourceId": "rsv-158b0b64b3f9",
+      "code": "745547",
+      "validFrom": "2026-12-11T15:00:00+01:00",
+      "validUntil": "2026-12-15T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-0cda5ead96c6",
+      "smartLockResourceId": "sml-8a4cbabb6d8b",
+      "reservationResourceId": "rsv-158b0b64b3f9",
+      "code": "745547",
+      "validFrom": "2026-12-11T15:00:00+01:00",
+      "validUntil": "2026-12-15T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-bb3903a4a8fc",
+      "smartLockResourceId": "sml-33b4dd22829c",
+      "reservationResourceId": "rsv-338eb17d146d",
+      "code": "783807",
+      "validFrom": "2026-12-12T15:00:00+01:00",
+      "validUntil": "2026-12-15T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-b1fb7b6996ec",
+      "smartLockResourceId": "sml-3b6d394a26f7",
+      "reservationResourceId": "rsv-338eb17d146d",
+      "code": "783807",
+      "validFrom": "2026-12-12T15:00:00+01:00",
+      "validUntil": "2026-12-15T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-988067be3f9c",
+      "smartLockResourceId": "sml-33b4dd22829c",
+      "reservationResourceId": "rsv-3a84054d8dc9",
+      "code": "912363",
+      "validFrom": "2026-12-12T15:00:00+01:00",
+      "validUntil": "2026-12-18T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-16bcd0c409cd",
+      "smartLockResourceId": "sml-26725a3d7df4",
+      "reservationResourceId": "rsv-3a84054d8dc9",
+      "code": "912363",
+      "validFrom": "2026-12-12T15:00:00+01:00",
+      "validUntil": "2026-12-18T10:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-bc63faf04c88",
+      "smartLockResourceId": "sml-66f47d830895",
+      "reservationResourceId": "rsv-585f5bbf84f4",
+      "code": "351184",
+      "validFrom": "2026-12-12T15:00:00+01:00",
+      "validUntil": "2026-12-16T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-5e2ddb884038",
+      "smartLockResourceId": "sml-32265bcdf9fd",
+      "reservationResourceId": "rsv-585f5bbf84f4",
+      "code": "351184",
+      "validFrom": "2026-12-12T15:00:00+01:00",
+      "validUntil": "2026-12-16T11:00:00+01:00",
+      "status": "scheduled"
+    },
+    {
+      "resourceId": "slc-ba3e04bf7292",
+      "smartLockResourceId": "sml-a8eb8ee4c426",
+      "reservationResourceId": "rsv-585f5bbf84f4",
+      "code": "351184",
+      "validFrom": "2026-12-12T15:00:00+01:00",
+      "validUntil": "2026-12-16T11:00:00+01:00",
+      "status": "scheduled"
+    }
+  ]
+}

@@ -1,0 +1,1685 @@
+[
+  {
+    "jobId": 31917320,
+    "listingExternalId": "LST-7301",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "reservationResourceId": null,
+    "name": "Change smart lock batteries",
+    "department": "maintenance",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-07-29",
+    "scheduledTime": "13:00",
+    "finishedAt": "2026-07-29T14:15:00+02:00",
+    "assignees": [
+      "Sophie Wendt"
+    ],
+    "notes": "Changed batteries (4x AA). Lock and keypad work."
+  },
+  {
+    "jobId": 31749848,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": "rsv-85d630daec9b",
+    "name": "Extra cleaning: mould in the bathroom",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-10-15",
+    "scheduledTime": "14:00",
+    "finishedAt": "2026-10-15T15:10:00+02:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": "Cleaned the ceiling corner and the wall behind the washing machine."
+  },
+  {
+    "jobId": 31918727,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": null,
+    "name": "Anti mould treatment and paint, bathroom",
+    "department": "maintenance",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-10-16",
+    "scheduledTime": "09:00",
+    "finishedAt": "2026-10-16T17:00:00+02:00",
+    "assignees": [
+      "Malermeister Kunz"
+    ],
+    "notes": "Ceiling and wall behind the washing machine treated and painted."
+  },
+  {
+    "jobId": 31267109,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": null,
+    "name": "Place a dehumidifier in the bathroom",
+    "department": "maintenance",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-10-21",
+    "scheduledTime": "10:00",
+    "finishedAt": "2026-10-21T11:00:00+02:00",
+    "assignees": [
+      "Sophie Wendt"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31297526,
+    "listingExternalId": "LST-7309",
+    "unitResourceId": "unt-f7264edf7620",
+    "reservationResourceId": "rsv-560a670f2e34",
+    "name": "Departure clean Hofgarten Penthouse",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-03",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-03T15:52:00+01:00",
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31638306,
+    "listingExternalId": "LST-7301",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "reservationResourceId": "rsv-6d9f319dbe3f",
+    "name": "Departure clean Lindenhof Studio 11",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-04",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-04T14:49:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31803169,
+    "listingExternalId": "LST-7309",
+    "unitResourceId": "unt-f7264edf7620",
+    "reservationResourceId": null,
+    "name": "Store the terrace furniture for winter",
+    "department": "maintenance",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-05",
+    "scheduledTime": "10:00",
+    "finishedAt": "2026-11-05T13:10:00+01:00",
+    "assignees": [
+      "Stefan Huber"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31722308,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": "rsv-48b8fa371282",
+    "name": "Departure clean Lindenhof Garden Flat 02",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-05",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-05T14:44:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31576361,
+    "listingExternalId": "LST-7304",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "reservationResourceId": "rsv-7b327792c91b",
+    "name": "Departure clean Lindenhof Loft 31",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-05",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-05T14:23:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31880367,
+    "listingExternalId": "LST-7305",
+    "unitResourceId": "unt-01c572fed84c",
+    "reservationResourceId": "rsv-42b1633baf0b",
+    "name": "Departure clean Kanalblick Loft",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-05",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-05T13:57:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31544771,
+    "listingExternalId": "LST-7306",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "reservationResourceId": "rsv-5642259ce8f7",
+    "name": "Departure clean Kanalblick Work and Stay",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-05",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-05T14:12:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31428789,
+    "listingExternalId": "LST-7306",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "reservationResourceId": "rsv-35ac6d10e753",
+    "name": "Cleaner back: hair in the shower, dusty floor",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-05",
+    "scheduledTime": "18:00",
+    "finishedAt": "2026-11-05T18:15:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31224541,
+    "listingExternalId": "LST-7308",
+    "unitResourceId": "unt-7c8c5824772c",
+    "reservationResourceId": "rsv-67380dda5a2b",
+    "name": "Departure clean Hofgarten Family 7",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-06",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-06T13:19:00+01:00",
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31484893,
+    "listingExternalId": "LST-7309",
+    "unitResourceId": "unt-f7264edf7620",
+    "reservationResourceId": "rsv-bb2a308a157f",
+    "name": "Departure clean Hofgarten Penthouse",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-06",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-06T14:36:00+01:00",
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31013078,
+    "listingExternalId": "LST-7310",
+    "unitResourceId": "unt-cab3955b7c25",
+    "reservationResourceId": "rsv-c92d03396d99",
+    "name": "Departure clean Stadtbahn Studio",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-08",
+    "scheduledTime": "10:30",
+    "finishedAt": "2026-11-08T15:52:00+01:00",
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31250442,
+    "listingExternalId": "LST-7305",
+    "unitResourceId": "unt-01c572fed84c",
+    "reservationResourceId": "rsv-c8c2dfb47602",
+    "name": "Departure clean Kanalblick Loft",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-08",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-08T15:32:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31103099,
+    "listingExternalId": "LST-7307",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "reservationResourceId": "rsv-8e182e9a7ff1",
+    "name": "Departure clean Hofgarten Classic 3",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-09",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-09T15:50:00+01:00",
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31386072,
+    "listingExternalId": "LST-7309",
+    "unitResourceId": "unt-f7264edf7620",
+    "reservationResourceId": "rsv-9d33a4603ab9",
+    "name": "Departure clean Hofgarten Penthouse",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-09",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-09T15:37:00+01:00",
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31025857,
+    "listingExternalId": "LST-7302",
+    "unitResourceId": "unt-6afae923ccc8",
+    "reservationResourceId": "rsv-0d93fdee3c04",
+    "name": "Departure clean Lindenhof Balcony 21",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-09",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-09T14:15:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31487382,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": "rsv-b38dc5e52f75",
+    "name": "Departure clean Lindenhof Garden Flat 02",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-09",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-09T14:21:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31694456,
+    "listingExternalId": "LST-7306",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "reservationResourceId": "rsv-35ac6d10e753",
+    "name": "Departure clean Kanalblick Work and Stay",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-09",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-09T14:47:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31994902,
+    "listingExternalId": "LST-7304",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "reservationResourceId": "rsv-a85328784938",
+    "name": "Departure clean Lindenhof Loft 31",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-10",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-10T13:56:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31821393,
+    "listingExternalId": "LST-7307",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "reservationResourceId": "rsv-172663a7df8c",
+    "name": "Departure clean Hofgarten Classic 3",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-11",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-11T15:45:00+01:00",
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31370298,
+    "listingExternalId": "LST-7304",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "reservationResourceId": "rsv-4008fed7aa7f",
+    "name": "Bring an electric heater (boiler shows F.28)",
+    "department": "maintenance",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-11",
+    "scheduledTime": "21:00",
+    "finishedAt": "2026-11-11T21:45:00+01:00",
+    "assignees": [
+      "Sophie Wendt"
+    ],
+    "notes": "Heater stays in the flat, hallway cupboard."
+  },
+  {
+    "jobId": 31360996,
+    "listingExternalId": "LST-7304",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "reservationResourceId": "rsv-4008fed7aa7f",
+    "name": "No heating, gas boiler shows F.28",
+    "department": "maintenance",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-12",
+    "scheduledTime": "08:00",
+    "finishedAt": "2026-11-12T12:20:00+01:00",
+    "assignees": [
+      "Haustechnik Kowalczyk"
+    ],
+    "notes": "Ignition electrode dirty, cleaned, boiler works again. The boiler is from 2009, we recommend replacing it. Offer follows by email."
+  },
+  {
+    "jobId": 31036057,
+    "listingExternalId": "LST-7310",
+    "unitResourceId": "unt-cab3955b7c25",
+    "reservationResourceId": "rsv-5c66ce08535e",
+    "name": "Departure clean Stadtbahn Studio",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-12",
+    "scheduledTime": "10:30",
+    "finishedAt": "2026-11-12T15:43:00+01:00",
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31240758,
+    "listingExternalId": "LST-7301",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "reservationResourceId": "rsv-2bd52ea68508",
+    "name": "Departure clean Lindenhof Studio 11",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-12",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-12T14:25:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31313371,
+    "listingExternalId": "LST-7302",
+    "unitResourceId": "unt-6afae923ccc8",
+    "reservationResourceId": "rsv-d5def01730d8",
+    "name": "Departure clean Lindenhof Balcony 21",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-12",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-12T14:46:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31821858,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": "rsv-95e8c122119d",
+    "name": "Departure clean Lindenhof Garden Flat 02",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-12",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-12T14:59:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31885688,
+    "listingExternalId": "LST-7305",
+    "unitResourceId": "unt-01c572fed84c",
+    "reservationResourceId": "rsv-f91dd2f059de",
+    "name": "Departure clean Kanalblick Loft",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-12",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-12T14:14:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31087465,
+    "listingExternalId": "LST-7308",
+    "unitResourceId": "unt-7c8c5824772c",
+    "reservationResourceId": "rsv-20bd6262100b",
+    "name": "Departure clean Hofgarten Family 7",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-13",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-13T15:20:00+01:00",
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31429721,
+    "listingExternalId": "LST-7309",
+    "unitResourceId": "unt-f7264edf7620",
+    "reservationResourceId": "rsv-bb0f19fd964b",
+    "name": "Departure clean Hofgarten Penthouse",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-14",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-14T15:51:00+01:00",
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31602643,
+    "listingExternalId": "LST-7304",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "reservationResourceId": "rsv-4008fed7aa7f",
+    "name": "Departure clean Lindenhof Loft 31",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-14",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-14T13:22:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31878322,
+    "listingExternalId": "LST-7306",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "reservationResourceId": "rsv-b4009559be7f",
+    "name": "Departure clean Kanalblick Work and Stay",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-14",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-14T15:35:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31313110,
+    "listingExternalId": "LST-7302",
+    "unitResourceId": "unt-6afae923ccc8",
+    "reservationResourceId": "rsv-9cebaa8d84bd",
+    "name": "Departure clean Lindenhof Balcony 21",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-15",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-15T15:32:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31203869,
+    "listingExternalId": "LST-7305",
+    "unitResourceId": "unt-01c572fed84c",
+    "reservationResourceId": "rsv-662e88ace0a0",
+    "name": "Departure clean Kanalblick Loft",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-15",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-15T15:38:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31906841,
+    "listingExternalId": "LST-7306",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "reservationResourceId": null,
+    "name": "Replace the router (wifi very slow)",
+    "department": "maintenance",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-15",
+    "scheduledTime": "14:00",
+    "finishedAt": "2026-11-15T15:30:00+01:00",
+    "assignees": [
+      "ElektroBlitz Berlin"
+    ],
+    "notes": "Old Vodafone Station replaced by a FRITZ!Box 5590 Fiber. New network KB12-5G. 500 Mbit measured."
+  },
+  {
+    "jobId": 31894719,
+    "listingExternalId": "LST-7310",
+    "unitResourceId": "unt-cab3955b7c25",
+    "reservationResourceId": "rsv-7a5a70474cef",
+    "name": "Departure clean Stadtbahn Studio",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-16",
+    "scheduledTime": "10:30",
+    "finishedAt": "2026-11-16T14:38:00+01:00",
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31337909,
+    "listingExternalId": "LST-7307",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "reservationResourceId": "rsv-6c630ad648ef",
+    "name": "Departure clean Hofgarten Classic 3",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-16",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-16T15:28:00+01:00",
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31890968,
+    "listingExternalId": "LST-7301",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "reservationResourceId": "rsv-2651b763ac68",
+    "name": "Departure clean Lindenhof Studio 11",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-16",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-16T14:31:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31973838,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": "rsv-4cd77b3da664",
+    "name": "Departure clean Lindenhof Garden Flat 02",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-18",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-18T13:46:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31641034,
+    "listingExternalId": "LST-7304",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "reservationResourceId": "rsv-299bd9eacc89",
+    "name": "Departure clean Lindenhof Loft 31",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-18",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-18T15:38:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31531060,
+    "listingExternalId": "LST-7307",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "reservationResourceId": "rsv-a0f1ca9fe5a7",
+    "name": "Shower drains slowly",
+    "department": "maintenance",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-18",
+    "scheduledTime": "14:00",
+    "finishedAt": "2026-11-18T15:50:00+01:00",
+    "assignees": [
+      "Installateur Wagner"
+    ],
+    "notes": "Hair in the drain, cleaned. Works."
+  },
+  {
+    "jobId": 31945272,
+    "listingExternalId": "LST-7308",
+    "unitResourceId": "unt-7c8c5824772c",
+    "reservationResourceId": "rsv-7e5ab1a11a3e",
+    "name": "Departure clean Hofgarten Family 7",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-19",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-19T13:50:00+01:00",
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31336870,
+    "listingExternalId": "LST-7302",
+    "unitResourceId": "unt-6afae923ccc8",
+    "reservationResourceId": "rsv-c955a94875d4",
+    "name": "Departure clean Lindenhof Balcony 21",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-19",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-19T15:37:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31776747,
+    "listingExternalId": "LST-7310",
+    "unitResourceId": "unt-cab3955b7c25",
+    "reservationResourceId": "rsv-b2b840e2179a",
+    "name": "Departure clean Stadtbahn Studio",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-20",
+    "scheduledTime": "10:30",
+    "finishedAt": "2026-11-20T14:33:00+01:00",
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31730940,
+    "listingExternalId": "LST-7305",
+    "unitResourceId": "unt-01c572fed84c",
+    "reservationResourceId": "rsv-71e91eba2d26",
+    "name": "Washing machine does not spin",
+    "department": "maintenance",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-20",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-20T13:00:00+01:00",
+    "assignees": [
+      "ElektroBlitz Berlin"
+    ],
+    "notes": "Motor carbon brushes worn. Part ordered from the manufacturer, delivery date unknown (maybe 1 to 2 weeks). Machine marked out of order."
+  },
+  {
+    "jobId": 31865631,
+    "listingExternalId": "LST-7307",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "reservationResourceId": "rsv-a0f1ca9fe5a7",
+    "name": "Departure clean Hofgarten Classic 3",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-20",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-20T14:44:00+01:00",
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31913501,
+    "listingExternalId": "LST-7309",
+    "unitResourceId": "unt-f7264edf7620",
+    "reservationResourceId": "rsv-bfd31c99761f",
+    "name": "Departure clean Hofgarten Penthouse",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-20",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-20T13:47:00+01:00",
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31344119,
+    "listingExternalId": "LST-7305",
+    "unitResourceId": "unt-01c572fed84c",
+    "reservationResourceId": "rsv-71e91eba2d26",
+    "name": "Departure clean Kanalblick Loft",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-21",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-21T15:59:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31644732,
+    "listingExternalId": "LST-7306",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "reservationResourceId": "rsv-cc56b7e67940",
+    "name": "Departure clean Kanalblick Work and Stay",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-21",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-21T15:39:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31112214,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": "rsv-10a948a7a07d",
+    "name": "Departure clean Lindenhof Garden Flat 02",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-22",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-22T15:29:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31123895,
+    "listingExternalId": "LST-7310",
+    "unitResourceId": "unt-cab3955b7c25",
+    "reservationResourceId": "rsv-ed0f6873ac40",
+    "name": "Departure clean Stadtbahn Studio",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-23",
+    "scheduledTime": "10:30",
+    "finishedAt": "2026-11-23T14:48:00+01:00",
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31825444,
+    "listingExternalId": "LST-7307",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "reservationResourceId": "rsv-22cd3010c888",
+    "name": "Departure clean Hofgarten Classic 3",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-23",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-23T13:20:00+01:00",
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31643531,
+    "listingExternalId": "LST-7301",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "reservationResourceId": "rsv-65ad9f3bace2",
+    "name": "Departure clean Lindenhof Studio 11",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-23",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-23T14:16:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31067006,
+    "listingExternalId": "LST-7302",
+    "unitResourceId": "unt-6afae923ccc8",
+    "reservationResourceId": "rsv-db04aee09c62",
+    "name": "Departure clean Lindenhof Balcony 21",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-23",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-23T13:40:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31536418,
+    "listingExternalId": "LST-7308",
+    "unitResourceId": "unt-7c8c5824772c",
+    "reservationResourceId": "rsv-638f9650661e",
+    "name": "Departure clean Hofgarten Family 7",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-24",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-24T15:16:00+01:00",
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31504562,
+    "listingExternalId": "LST-7309",
+    "unitResourceId": "unt-f7264edf7620",
+    "reservationResourceId": "rsv-6c99ead6c7ed",
+    "name": "Departure clean Hofgarten Penthouse",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-24",
+    "scheduledTime": "11:00",
+    "finishedAt": "2026-11-24T15:46:00+01:00",
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31369330,
+    "listingExternalId": "LST-7305",
+    "unitResourceId": "unt-01c572fed84c",
+    "reservationResourceId": "rsv-0e324c86fadc",
+    "name": "Departure clean Kanalblick Loft",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-24",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-24T14:54:00+01:00",
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31195575,
+    "listingExternalId": "LST-7302",
+    "unitResourceId": "unt-6afae923ccc8",
+    "reservationResourceId": "rsv-0fdc2de14e77",
+    "name": "Departure clean Lindenhof Balcony 21",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-25",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-25T13:48:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31351134,
+    "listingExternalId": "LST-7304",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "reservationResourceId": "rsv-d6609d20362d",
+    "name": "Departure clean Lindenhof Loft 31",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-25",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-25T15:49:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31925017,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": "rsv-614d8e71fba3",
+    "name": "Departure clean Lindenhof Garden Flat 02",
+    "department": "housekeeping",
+    "status": "finished",
+    "statusName": "Finished",
+    "scheduledDate": "2026-11-26",
+    "scheduledTime": "11:30",
+    "finishedAt": "2026-11-26T13:21:00+01:00",
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31961140,
+    "listingExternalId": "LST-7308",
+    "unitResourceId": "unt-7c8c5824772c",
+    "reservationResourceId": "rsv-20f03ee86992",
+    "name": "Departure clean Hofgarten Family 7",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-11-28",
+    "scheduledTime": "11:00",
+    "finishedAt": null,
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31295767,
+    "listingExternalId": "LST-7305",
+    "unitResourceId": "unt-01c572fed84c",
+    "reservationResourceId": "rsv-844fbcc19919",
+    "name": "Departure clean Kanalblick Loft",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-11-28",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31601188,
+    "listingExternalId": "LST-7310",
+    "unitResourceId": "unt-cab3955b7c25",
+    "reservationResourceId": "rsv-3a2725a885d0",
+    "name": "Departure clean Stadtbahn Studio",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-11-29",
+    "scheduledTime": "10:30",
+    "finishedAt": null,
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31215138,
+    "listingExternalId": "LST-7309",
+    "unitResourceId": "unt-f7264edf7620",
+    "reservationResourceId": "rsv-7cb7747f20b4",
+    "name": "Departure clean Hofgarten Penthouse",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-11-29",
+    "scheduledTime": "11:00",
+    "finishedAt": null,
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31453191,
+    "listingExternalId": "LST-7302",
+    "unitResourceId": "unt-6afae923ccc8",
+    "reservationResourceId": "rsv-03585cf0370c",
+    "name": "Departure clean Lindenhof Balcony 21",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-11-29",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31186268,
+    "listingExternalId": "LST-7307",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "reservationResourceId": "rsv-42e3c5922f83",
+    "name": "Departure clean Hofgarten Classic 3",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-11-30",
+    "scheduledTime": "11:00",
+    "finishedAt": null,
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31505322,
+    "listingExternalId": "LST-7308",
+    "unitResourceId": "unt-7c8c5824772c",
+    "reservationResourceId": "rsv-a461f8854adb",
+    "name": "Departure clean Hofgarten Family 7",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-01",
+    "scheduledTime": "11:00",
+    "finishedAt": null,
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31961219,
+    "listingExternalId": "LST-7301",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "reservationResourceId": "rsv-198d6c3f0eda",
+    "name": "Departure clean Lindenhof Studio 11",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-01",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31381707,
+    "listingExternalId": "LST-7304",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "reservationResourceId": "rsv-3eeb36b503f1",
+    "name": "Departure clean Lindenhof Loft 31",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-01",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31495569,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": "rsv-02979f46a940",
+    "name": "Departure clean Lindenhof Garden Flat 02",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-02",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31598099,
+    "listingExternalId": "LST-7305",
+    "unitResourceId": "unt-01c572fed84c",
+    "reservationResourceId": "rsv-7d4f21c4d58c",
+    "name": "Departure clean Kanalblick Loft",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-02",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31328475,
+    "listingExternalId": "LST-7310",
+    "unitResourceId": "unt-cab3955b7c25",
+    "reservationResourceId": "rsv-640448e63676",
+    "name": "Departure clean Stadtbahn Studio",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-03",
+    "scheduledTime": "10:30",
+    "finishedAt": null,
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31089141,
+    "listingExternalId": "LST-7306",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "reservationResourceId": "rsv-c3c3c18f9dec",
+    "name": "Departure clean Kanalblick Work and Stay",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-03",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31248489,
+    "listingExternalId": "LST-7301",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "reservationResourceId": "rsv-56d7e9131edb",
+    "name": "Departure clean Lindenhof Studio 11",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-04",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31094135,
+    "listingExternalId": "LST-7304",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "reservationResourceId": "rsv-ab1caa1e96cf",
+    "name": "Departure clean Lindenhof Loft 31",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-04",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31626301,
+    "listingExternalId": "LST-7310",
+    "unitResourceId": "unt-cab3955b7c25",
+    "reservationResourceId": "rsv-410313382ee9",
+    "name": "Departure clean Stadtbahn Studio",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-06",
+    "scheduledTime": "10:30",
+    "finishedAt": null,
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31990625,
+    "listingExternalId": "LST-7307",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "reservationResourceId": "rsv-0a334b7e3d49",
+    "name": "Departure clean Hofgarten Classic 3",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-06",
+    "scheduledTime": "11:00",
+    "finishedAt": null,
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31928003,
+    "listingExternalId": "LST-7302",
+    "unitResourceId": "unt-6afae923ccc8",
+    "reservationResourceId": "rsv-972e641d2606",
+    "name": "Departure clean Lindenhof Balcony 21",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-06",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31926581,
+    "listingExternalId": "LST-7306",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "reservationResourceId": "rsv-e4c67947410e",
+    "name": "Departure clean Kanalblick Work and Stay",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-06",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31626089,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": "rsv-a807152275eb",
+    "name": "Departure clean Lindenhof Garden Flat 02",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-07",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31706776,
+    "listingExternalId": "LST-7306",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "reservationResourceId": "rsv-35d51096e409",
+    "name": "Departure clean Kanalblick Work and Stay",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-07",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31417409,
+    "listingExternalId": "LST-7309",
+    "unitResourceId": "unt-f7264edf7620",
+    "reservationResourceId": "rsv-6410cb9306b8",
+    "name": "Departure clean Hofgarten Penthouse",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-08",
+    "scheduledTime": "11:00",
+    "finishedAt": null,
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31392534,
+    "listingExternalId": "LST-7305",
+    "unitResourceId": "unt-01c572fed84c",
+    "reservationResourceId": "rsv-92fda622ad05",
+    "name": "Departure clean Kanalblick Loft",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-08",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31146945,
+    "listingExternalId": "LST-7308",
+    "unitResourceId": "unt-7c8c5824772c",
+    "reservationResourceId": "rsv-17747da98c60",
+    "name": "Departure clean Hofgarten Family 7",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-10",
+    "scheduledTime": "11:00",
+    "finishedAt": null,
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31229634,
+    "listingExternalId": "LST-7304",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "reservationResourceId": "rsv-15376f762a54",
+    "name": "Departure clean Lindenhof Loft 31",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-10",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31983380,
+    "listingExternalId": "LST-7310",
+    "unitResourceId": "unt-cab3955b7c25",
+    "reservationResourceId": "rsv-c3d62cf1f61c",
+    "name": "Departure clean Stadtbahn Studio",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-11",
+    "scheduledTime": "10:30",
+    "finishedAt": null,
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31046909,
+    "listingExternalId": "LST-7307",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "reservationResourceId": "rsv-9328f94549cd",
+    "name": "Departure clean Hofgarten Classic 3",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-11",
+    "scheduledTime": "11:00",
+    "finishedAt": null,
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31887761,
+    "listingExternalId": "LST-7303",
+    "unitResourceId": "unt-f781c5368a2e",
+    "reservationResourceId": "rsv-8a0b9aeb51fc",
+    "name": "Departure clean Lindenhof Garden Flat 02",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-12",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31292739,
+    "listingExternalId": "LST-7309",
+    "unitResourceId": "unt-f7264edf7620",
+    "reservationResourceId": "rsv-dbfe880ace61",
+    "name": "Departure clean Hofgarten Penthouse",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-14",
+    "scheduledTime": "11:00",
+    "finishedAt": null,
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31910983,
+    "listingExternalId": "LST-7307",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "reservationResourceId": "rsv-338eb17d146d",
+    "name": "Departure clean Hofgarten Classic 3",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-15",
+    "scheduledTime": "11:00",
+    "finishedAt": null,
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31105138,
+    "listingExternalId": "LST-7302",
+    "unitResourceId": "unt-6afae923ccc8",
+    "reservationResourceId": "rsv-158b0b64b3f9",
+    "name": "Departure clean Lindenhof Balcony 21",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-15",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31892511,
+    "listingExternalId": "LST-7310",
+    "unitResourceId": "unt-cab3955b7c25",
+    "reservationResourceId": "rsv-4cc872d4f17f",
+    "name": "Departure clean Stadtbahn Studio",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-16",
+    "scheduledTime": "10:30",
+    "finishedAt": null,
+    "assignees": [
+      "Dario Lukić"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31185661,
+    "listingExternalId": "LST-7301",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "reservationResourceId": "rsv-585f5bbf84f4",
+    "name": "Departure clean Lindenhof Studio 11",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-16",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31081659,
+    "listingExternalId": "LST-7306",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "reservationResourceId": "rsv-98a5e21ea8f2",
+    "name": "Departure clean Kanalblick Work and Stay",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-16",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Ana Popescu"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31743608,
+    "listingExternalId": "LST-7304",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "reservationResourceId": "rsv-c1a5a38dd197",
+    "name": "Departure clean Lindenhof Loft 31",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-17",
+    "scheduledTime": "11:30",
+    "finishedAt": null,
+    "assignees": [
+      "Olena Shevchenko"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31447850,
+    "listingExternalId": "LST-7308",
+    "unitResourceId": "unt-7c8c5824772c",
+    "reservationResourceId": "rsv-3a84054d8dc9",
+    "name": "Departure clean Hofgarten Family 7",
+    "department": "housekeeping",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": "2026-12-18",
+    "scheduledTime": "11:00",
+    "finishedAt": null,
+    "assignees": [
+      "Mirela Kovač"
+    ],
+    "notes": null
+  },
+  {
+    "jobId": 31143390,
+    "listingExternalId": "LST-7305",
+    "unitResourceId": "unt-01c572fed84c",
+    "reservationResourceId": null,
+    "name": "Repair the washing machine when the part arrives",
+    "department": "maintenance",
+    "status": "not_started",
+    "statusName": "Not Started",
+    "scheduledDate": null,
+    "scheduledTime": null,
+    "finishedAt": null,
+    "assignees": [
+      "ElektroBlitz Berlin"
+    ],
+    "notes": "Waiting for the part. No date."
+  }
+]

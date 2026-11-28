@@ -1,0 +1,92 @@
+[
+  {
+    "id": "521d6787-9c6b-4b4b-a3f9-3f61714bd89f",
+    "receivedAt": "2026-11-26T14:20:00+01:00",
+    "from": {
+      "name": "Haustechnik Kowalczyk",
+      "email": "auftrag@kowalczyk-haustechnik.example"
+    },
+    "to": [
+      "ops@arbio.example",
+      "jonas.albrecht@arbio.example"
+    ],
+    "cc": [],
+    "subject": "Angebot Gastherme Lindenhofer Str. 38, HH 3. OG",
+    "body": "Sehr geehrte Damen und Herren,\n\nanbei unser Angebot für den Austausch der Gastherme (Vaillant ecoTEC, Bj. 2009) in der Wohnung HH 3. OG.\nNeue Therme Vaillant ecoTEC plus inkl. Montage und Entsorgung: 4.380,00 EUR brutto.\nLiefertermin ca. 2 bis 3 Wochen nach Auftrag.\n\nMit freundlichen Grüßen\nR. Kowalczyk\n",
+    "attachments": [
+      "Angebot_2026-1187.pdf"
+    ],
+    "read": true,
+    "mailbox": "ops@arbio.example"
+  },
+  {
+    "id": "809c7b4d-424e-4c9c-a73a-828c40769c48",
+    "receivedAt": "2026-11-27T11:02:00+01:00",
+    "from": {
+      "name": "Kanalbogen Hausverwaltung",
+      "email": "service@kanalbogen-hv.example"
+    },
+    "to": [
+      "ops@arbio.example"
+    ],
+    "cc": [],
+    "subject": "Neuer Türcode Am Kanalbogen 7 ab 01.12.2026",
+    "body": "Guten Tag,\n\nab dem 01.12.2026, 00:00 Uhr gilt für die Haustür Am Kanalbogen 7 der neue Code: 8124#\nDer alte Code ist ab dann ungültig.\n\nFreundliche Grüße\nD. Sommer\n",
+    "attachments": [],
+    "read": false,
+    "mailbox": "ops@arbio.example"
+  },
+  {
+    "id": "9acba215-6b9d-4140-afae-b387688639c7",
+    "receivedAt": "2026-11-27T18:47:00+01:00",
+    "from": {
+      "name": "Lindenhof Grundbesitz GmbH (S. Weiß)",
+      "email": "kontakt@lindenhof-grundbesitz.example"
+    },
+    "to": [
+      "ops@arbio.example"
+    ],
+    "cc": [],
+    "subject": "WG: Wartungsarbeiten Heizung Vorderhaus",
+    "body": "FYI, bitte Ihre Gäste informieren.\nS. Weiß\n\n-------- Weitergeleitete Nachricht --------\nVon: HV Brandl\nDatum: 20.11.2026\nBetreff: Wartungsarbeiten Heizung Vorderhaus\n\nSehr geehrte Eigentümer,\n\nam Samstag, 28.11.2026, von 08:00 bis ca. 16:00 Uhr wird im Vorderhaus Lindenhofer Str. 38 die Umwälzpumpe der Zentralheizung getauscht.\nIn dieser Zeit gibt es im Vorderhaus kein Warmwasser und keine Heizung.\nEin Aushang im Treppenhaus ist erfolgt.\n\nMit freundlichen Grüßen\nHausverwaltung Brandl\n",
+    "attachments": [],
+    "read": false,
+    "mailbox": "ops@arbio.example"
+  },
+  {
+    "id": "ffca3b9c-85f8-46aa-a6c0-845f6d24daf8",
+    "receivedAt": "2026-11-28T06:30:00+01:00",
+    "from": {
+      "name": "Booking.com Partner Hub",
+      "email": "noreply@partner-invoices.example"
+    },
+    "to": [
+      "ops@arbio.example"
+    ],
+    "cc": [],
+    "subject": "Your invoice for November is ready",
+    "body": "Your commission invoice for November 2026 is available in the extranet.\n",
+    "attachments": [],
+    "read": false,
+    "mailbox": "ops@arbio.example"
+  },
+  {
+    "id": "0c68605f-8d65-4806-a1b4-3efcace2cf91",
+    "receivedAt": "2026-11-28T09:41:00+01:00",
+    "from": {
+      "name": "Hausverwaltung Pichler & Söhne",
+      "email": "office@pichler-hv.example"
+    },
+    "to": [
+      "katharina.gruber@arbio.example"
+    ],
+    "cc": [
+      "ops@arbio.example"
+    ],
+    "subject": "Lärmbeschwerde Hofgartengasse 12, Top 12, Nacht 27./28.11.",
+    "body": "Sehr geehrte Frau Gruber,\n\nwir haben heute früh erneut eine Beschwerde der Bewohner von Top 11 erhalten. In der Nacht von Freitag auf Samstag gab es in Top 12 von ca. 23:00 bis 02:30 Uhr laute Musik, auf der Dachterrasse und im Stiegenhaus waren mindestens 10 Personen. Die Bewohner haben um 01:50 Uhr die Polizei gerufen.\n\nDas ist die dritte Beschwerde zu dieser Wohnung im Jahr 2026 (Juni, 2. November, jetzt). Wir werden die Eigentümerin, Frau Reiter, schriftlich informieren und behalten uns weitere Schritte vor.\n\nWir bitten um Stellungnahme bis Montag.\n\nMit freundlichen Grüßen\nM. Pichler\n",
+    "attachments": [],
+    "read": false,
+    "mailbox": "ops@arbio.example"
+  }
+]

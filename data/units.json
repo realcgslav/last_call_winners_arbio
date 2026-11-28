@@ -1,0 +1,2258 @@
+[
+  {
+    "resourceId": "unt-04d1cfc2733a",
+    "layer": "unit",
+    "pmsId": "7001.7101.7201.7301",
+    "idReference": "LST-7301",
+    "parent": "7001.7101.7201",
+    "sku": "DE_BER_901_LINDENHOF_VH_01_011",
+    "category": null,
+    "listingType": "entire_home",
+    "maxOccupancy": 2,
+    "bedrooms": 0,
+    "bathrooms": 1,
+    "balconies": 0,
+    "avgRating": 4.71,
+    "minNights": 2,
+    "maxNights": 90,
+    "maxChildrenAllowed": 2,
+    "maxInfantsAllowed": 1,
+    "maxPetsAllowed": 0,
+    "profile": {
+      "name": "Lindenhof Studio 11",
+      "headline": "Bright studio in the front building",
+      "description": "Cosy studio on the first floor of the front building, with a double bed, a small kitchen and a shower. Perfect for two.",
+      "unitNumber": "11",
+      "unitType": "studio",
+      "area": 31,
+      "floor": 1,
+      "viewType": "street",
+      "locationInBuilding": "Front building, 1st floor, door on the left",
+      "beds": [
+        {
+          "name": "Bed",
+          "type": "double",
+          "size": {
+            "width": 140,
+            "length": 200
+          }
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Living and sleeping",
+          "type": "studio"
+        },
+        {
+          "name": "Shower room",
+          "type": "bathroom"
+        }
+      ],
+      "facilities": {
+        "storage": null,
+        "trash": "Courtyard",
+        "parking": null,
+        "laundry": "No washing machine. Laundromat Waschcafé 400 m."
+      },
+      "technical": {
+        "heating": "Radiators, central heating of the building (HV Brandl)",
+        "boiler": "Central hot water of the building",
+        "water": null,
+        "electrical": "Fuse box in the hallway above the door"
+      },
+      "wifiDetails": {
+        "ssid": "Lindenhof-11",
+        "password": "Kastanie-2203",
+        "routerLocation": "On the shelf next to the TV",
+        "instructions": null
+      }
+    },
+    "nearby": [],
+    "pointOfContacts": [],
+    "otherDetails": null,
+    "operationalInfo": {
+      "notes": "Studio. The keypad is outside, the lock itself is inside on the door. Sometimes the keypad loses connection to the lock when the battery is low, then it blinks red.\nBackup keybox in bike room, code 2580 (changed 10/2026?).",
+      "faqs": [
+        {
+          "title": "Hot water takes long",
+          "description": "Let the water run for one minute, the building system is old.",
+          "category": "guest"
+        }
+      ],
+      "checkInHints": null,
+      "legacyIds": null
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-7e3d0d9eb441",
+          "order": 3,
+          "name": "Apartment door",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-4d87b24070c2",
+              "type": "pin_code",
+              "instructions": "Apartment 11. Type your code on the small keypad next to the door and press the check mark. The lock turns by itself."
+            }
+          ],
+          "lock": {
+            "type": "smart_lock",
+            "classification": "primary",
+            "provider": "vendor_b",
+            "externalId": "vb-LIN-VH-11",
+            "smartLockResourceId": "sml-a8eb8ee4c426",
+            "brand": "Smart lock",
+            "subtype": "smart lock + keypad",
+            "solution": null,
+            "defaultCode": null,
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": "Lock batteries changed 29.07.2026",
+          "images": [],
+          "videoUrl": null
+        },
+        {
+          "resourceId": "cis-2c36517f8a97",
+          "order": 4,
+          "name": "Backup key",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-062f4ddba265",
+              "type": "key_box",
+              "instructions": "Only if the keypad does not work: a key box is in the bike room of the courtyard (left side). Ask us for the code."
+            }
+          ],
+          "lock": {
+            "type": "physical_key",
+            "classification": "backup",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": null,
+            "subtype": null,
+            "solution": null,
+            "defaultCode": null,
+            "storageType": "keybox",
+            "storageBrand": "Burg-Wächter KeySafe 20",
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "equipmentAndAmenities": [
+      {
+        "resourceId": "ame-c91eabe332f7",
+        "type": "equipment",
+        "name": "Smoke detector",
+        "description": null,
+        "instructions": [],
+        "location": "Ceiling in the hallway",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-710992d2fa64",
+        "type": "equipment",
+        "name": "Nespresso machine",
+        "description": null,
+        "instructions": [],
+        "location": "Kitchen",
+        "brand": "Krups",
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-3856e9749cb2",
+        "type": "equipment",
+        "name": "Hair dryer",
+        "description": null,
+        "instructions": [],
+        "location": "Bathroom cabinet",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-98d34d9bdb26",
+        "type": "amenity",
+        "name": "Coffee capsules",
+        "description": null,
+        "instructions": [],
+        "location": "Kitchen",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "consumable",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      }
+    ],
+    "links": [],
+    "houseRules": null,
+    "customFieldValues": {},
+    "createdAt": "2025-03-14T09:12:00+01:00",
+    "updatedAt": "2026-11-20T16:02:00+01:00"
+  },
+  {
+    "resourceId": "unt-6afae923ccc8",
+    "layer": "unit",
+    "pmsId": "7001.7101.7201.7302",
+    "idReference": "LST-7302",
+    "parent": "7001.7101.7201",
+    "sku": "DE_BER_901_LINDENHOF_VH_02_021",
+    "category": null,
+    "listingType": "entire_home",
+    "maxOccupancy": 3,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "balconies": 1,
+    "avgRating": 4.82,
+    "minNights": 2,
+    "maxNights": 90,
+    "maxChildrenAllowed": 2,
+    "maxInfantsAllowed": 1,
+    "maxPetsAllowed": 0,
+    "profile": {
+      "name": "Lindenhof Balcony 21",
+      "headline": "One bedroom with balcony over the courtyard",
+      "description": "Second floor apartment with a separate bedroom, sofa bed in the living room and a small balcony facing the green courtyard.",
+      "unitNumber": "21",
+      "unitType": "apartment",
+      "area": 54,
+      "floor": 2,
+      "viewType": "courtyard",
+      "locationInBuilding": "Front building, 2nd floor, door on the right",
+      "beds": [
+        {
+          "name": "Bedroom",
+          "type": "queen",
+          "size": {
+            "width": 160,
+            "length": 200
+          }
+        },
+        {
+          "name": "Living room",
+          "type": "sofa_bed",
+          "size": {
+            "width": 140,
+            "length": 200
+          }
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Bedroom"
+        },
+        {
+          "name": "Living room"
+        },
+        {
+          "name": "Kitchen"
+        },
+        {
+          "name": "Bathroom"
+        }
+      ],
+      "facilities": {
+        "storage": null,
+        "trash": "Courtyard",
+        "parking": null,
+        "laundry": "Washing machine in the bathroom"
+      },
+      "technical": {
+        "heating": "Radiators, central heating of the building (HV Brandl)",
+        "boiler": "Central hot water of the building",
+        "water": null,
+        "electrical": "Fuse box in the kitchen"
+      },
+      "wifiDetails": {
+        "ssid": "Lindenhof-21",
+        "password": "Hofbalkon-8841",
+        "routerLocation": "Hallway, white box on the wall",
+        "instructions": null
+      }
+    },
+    "nearby": [],
+    "pointOfContacts": [],
+    "otherDetails": null,
+    "operationalInfo": {
+      "notes": "Balcony door sticks a bit, needs a push.\nNo pets in the whole Lindenhof (owner rule, also in the lease).",
+      "faqs": [
+        {
+          "title": "Can I bring my dog?",
+          "description": "Pets are not allowed in this apartment.",
+          "category": "guest"
+        }
+      ],
+      "checkInHints": null,
+      "legacyIds": null
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-19585ac0a2aa",
+          "order": 3,
+          "name": "Apartment door",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-30386dbc3afb",
+              "type": "pin_code",
+              "instructions": "Apartment 21. Type your code on the small keypad next to the door and press the check mark. The lock turns by itself."
+            }
+          ],
+          "lock": {
+            "type": "smart_lock",
+            "classification": "primary",
+            "provider": "vendor_b",
+            "externalId": "vb-LIN-VH-21",
+            "smartLockResourceId": "sml-8a4cbabb6d8b",
+            "brand": "Smart lock",
+            "subtype": "smart lock + keypad",
+            "solution": null,
+            "defaultCode": null,
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        },
+        {
+          "resourceId": "cis-939416ac4686",
+          "order": 4,
+          "name": "Backup key",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-b077e7fdb1d4",
+              "type": "key_box",
+              "instructions": "Only if the keypad does not work: a key box is in the bike room of the courtyard (left side). Ask us for the code."
+            }
+          ],
+          "lock": {
+            "type": "physical_key",
+            "classification": "backup",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": null,
+            "subtype": null,
+            "solution": null,
+            "defaultCode": null,
+            "storageType": "keybox",
+            "storageBrand": "Burg-Wächter KeySafe 20",
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "equipmentAndAmenities": [
+      {
+        "resourceId": "ame-043ea560b064",
+        "type": "equipment",
+        "name": "Smoke detector",
+        "description": null,
+        "instructions": [],
+        "location": "Hallway and bedroom",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-73d34a6a2cbc",
+        "type": "equipment",
+        "name": "Washing machine",
+        "description": null,
+        "instructions": [],
+        "location": "Bathroom",
+        "brand": "Bosch",
+        "model": "Serie 4",
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-50347563b536",
+        "type": "equipment",
+        "name": "Dishwasher",
+        "description": null,
+        "instructions": [],
+        "location": "Kitchen",
+        "brand": "Siemens",
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-9adfee1eb869",
+        "type": "amenity",
+        "name": "Travel cot",
+        "description": null,
+        "instructions": [],
+        "location": "Storage under the bed",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "on_request",
+        "isOnDemand": true,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      }
+    ],
+    "links": [],
+    "houseRules": null,
+    "customFieldValues": {},
+    "createdAt": "2025-03-14T09:12:00+01:00",
+    "updatedAt": "2026-11-20T16:02:00+01:00"
+  },
+  {
+    "resourceId": "unt-f781c5368a2e",
+    "layer": "unit",
+    "pmsId": "7001.7101.7202.7303",
+    "idReference": "LST-7303",
+    "parent": "7001.7101.7202",
+    "sku": "DE_BER_901_LINDENHOF_HH_00_002",
+    "category": null,
+    "listingType": "entire_home",
+    "maxOccupancy": 4,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "balconies": 0,
+    "avgRating": 4.38,
+    "minNights": 2,
+    "maxNights": 90,
+    "maxChildrenAllowed": 2,
+    "maxInfantsAllowed": 1,
+    "maxPetsAllowed": 0,
+    "profile": {
+      "name": "Lindenhof Garden Flat 02",
+      "headline": "Two bedrooms on the ground floor of the quiet back building",
+      "description": "Spacious ground floor apartment in the back building, very quiet, two bedrooms, full kitchen and a bathroom with a tub. Ideal for families.",
+      "unitNumber": "02",
+      "unitType": "apartment",
+      "area": 72,
+      "floor": 0,
+      "viewType": "courtyard",
+      "locationInBuilding": "Back building, ground floor, door straight ahead",
+      "beds": [
+        {
+          "name": "Bedroom 1",
+          "type": "double",
+          "size": {
+            "width": 180,
+            "length": 200
+          }
+        },
+        {
+          "name": "Bedroom 2",
+          "type": "twin",
+          "size": {
+            "width": 90,
+            "length": 200
+          }
+        },
+        {
+          "name": "Bedroom 2",
+          "type": "twin",
+          "size": {
+            "width": 90,
+            "length": 200
+          }
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Bedroom 1"
+        },
+        {
+          "name": "Bedroom 2"
+        },
+        {
+          "name": "Living room"
+        },
+        {
+          "name": "Kitchen"
+        },
+        {
+          "name": "Bathroom"
+        }
+      ],
+      "facilities": {
+        "storage": null,
+        "trash": "Courtyard",
+        "parking": null,
+        "laundry": "Washing machine in the bathroom"
+      },
+      "technical": {
+        "heating": "Gas boiler (Gastherme) Vaillant ecoTEC plus in the bathroom, heating and hot water",
+        "boiler": "Vaillant ecoTEC plus, bathroom, behind the door",
+        "water": "Main water valve under the kitchen sink",
+        "electrical": "Fuse box in the hallway"
+      },
+      "wifiDetails": {
+        "ssid": "Lindenhof-02",
+        "password": "Gartenhof-5520",
+        "routerLocation": "Living room, behind the TV",
+        "instructions": null
+      }
+    },
+    "nearby": [],
+    "pointOfContacts": [],
+    "otherDetails": null,
+    "operationalInfo": {
+      "notes": "!! Mould: corner of the bathroom ceiling and behind the washing machine. Came back several times. Painter treated it 16.10.2026 (anti mould paint). Owner says it is because guests do not ventilate. Dehumidifier placed 21.10.\nTell guests to ventilate the bathroom after showering (window open 10 min).",
+      "faqs": [
+        {
+          "title": "Ventilation",
+          "description": "Please open the bathroom window for 10 minutes after showering.",
+          "category": "guest"
+        }
+      ],
+      "checkInHints": null,
+      "legacyIds": null
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-021b1e339728",
+          "order": 3,
+          "name": "Apartment door",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-e74cf8f451e1",
+              "type": "pin_code",
+              "instructions": "Apartment 02. Type your code on the small keypad next to the door and press the check mark. The lock turns by itself."
+            }
+          ],
+          "lock": {
+            "type": "smart_lock",
+            "classification": "primary",
+            "provider": "vendor_b",
+            "externalId": "vb-LIN-HH-02",
+            "smartLockResourceId": "sml-f0c86cef95ce",
+            "brand": "Smart lock",
+            "subtype": "smart lock + keypad",
+            "solution": null,
+            "defaultCode": null,
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        },
+        {
+          "resourceId": "cis-64c4b765439b",
+          "order": 4,
+          "name": "Backup key",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-95a1f9a2e66c",
+              "type": "key_box",
+              "instructions": "Only if the keypad does not work: a key box is in the bike room of the courtyard (left side). Ask us for the code."
+            }
+          ],
+          "lock": {
+            "type": "physical_key",
+            "classification": "backup",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": null,
+            "subtype": null,
+            "solution": null,
+            "defaultCode": null,
+            "storageType": "keybox",
+            "storageBrand": "Burg-Wächter KeySafe 20",
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "equipmentAndAmenities": [
+      {
+        "resourceId": "ame-9bcf85b27029",
+        "type": "equipment",
+        "name": "Smoke detector",
+        "description": null,
+        "instructions": [],
+        "location": "Hallway and both bedrooms",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-ee5b750b90b6",
+        "type": "equipment",
+        "name": "Washing machine",
+        "description": null,
+        "instructions": [],
+        "location": "Bathroom",
+        "brand": "AEG",
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-7b2a887a0515",
+        "type": "equipment",
+        "name": "Dehumidifier",
+        "description": null,
+        "instructions": [
+          {
+            "name": "Use",
+            "description": "Leave it on in the bathroom, empty the water tank when the light is orange."
+          }
+        ],
+        "location": "Bathroom",
+        "brand": "Comedes",
+        "model": "DT 250",
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": "Placed 21.10.2026 after the mould case",
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-84e8d8ad9b05",
+        "type": "amenity",
+        "name": "High chair",
+        "description": null,
+        "instructions": [],
+        "location": "Kitchen",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "on_request",
+        "isOnDemand": true,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-ae4b43d94249",
+        "type": "amenity",
+        "name": "Bathtub",
+        "description": null,
+        "instructions": [],
+        "location": "Bathroom",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      }
+    ],
+    "links": [],
+    "houseRules": null,
+    "customFieldValues": {},
+    "createdAt": "2025-03-14T09:12:00+01:00",
+    "updatedAt": "2026-11-20T16:02:00+01:00"
+  },
+  {
+    "resourceId": "unt-a80ad179fd0b",
+    "layer": "unit",
+    "pmsId": "7001.7101.7202.7304",
+    "idReference": "LST-7304",
+    "parent": "7001.7101.7202",
+    "sku": "DE_BER_901_LINDENHOF_HH_03_031",
+    "category": null,
+    "listingType": "entire_home",
+    "maxOccupancy": 4,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "balconies": 0,
+    "avgRating": 4.55,
+    "minNights": 2,
+    "maxNights": 90,
+    "maxChildrenAllowed": 2,
+    "maxInfantsAllowed": 1,
+    "maxPetsAllowed": 0,
+    "profile": {
+      "name": "Lindenhof Loft 31",
+      "headline": "Top floor apartment under the roof, back building",
+      "description": "Charming top floor apartment with sloped ceilings, a bedroom and a gallery with a second double bed. Third floor, no lift.",
+      "unitNumber": "31",
+      "unitType": "apartment",
+      "area": 58,
+      "floor": 3,
+      "viewType": "rooftops",
+      "locationInBuilding": "Back building, 3rd floor (top), no lift",
+      "beds": [
+        {
+          "name": "Bedroom",
+          "type": "double",
+          "size": {
+            "width": 160,
+            "length": 200
+          }
+        },
+        {
+          "name": "Gallery",
+          "type": "double",
+          "size": {
+            "width": 140,
+            "length": 200
+          }
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Bedroom"
+        },
+        {
+          "name": "Gallery"
+        },
+        {
+          "name": "Living room with kitchen"
+        },
+        {
+          "name": "Bathroom"
+        }
+      ],
+      "facilities": {
+        "storage": null,
+        "trash": "Courtyard",
+        "parking": null,
+        "laundry": null
+      },
+      "technical": {
+        "heating": "Gas boiler (Gastherme) Vaillant ecoTEC in the bathroom, heating and hot water",
+        "boiler": "Vaillant ecoTEC, installed 2009",
+        "water": null,
+        "electrical": "Fuse box next to the entrance"
+      },
+      "wifiDetails": {
+        "ssid": "Lindenhof-31",
+        "password": "Dachboden-3376",
+        "routerLocation": "Gallery, on the floor next to the stairs",
+        "instructions": null
+      }
+    },
+    "nearby": [],
+    "pointOfContacts": [],
+    "otherDetails": null,
+    "operationalInfo": {
+      "notes": "Gastherme is old (2009). Error F.28 = no ignition. Reset: press the reset button (round button with flame symbol) for 3 seconds. If it goes off again within an hour, technician needed.\nTechnician for both back building flats: Haustechnik Kowalczyk. Weekend only emergency service, surcharge.\nOwner asked us in Nov to get an offer for a new boiler, open.",
+      "faqs": [
+        {
+          "title": "Heating not warm",
+          "description": "Check the thermostat on the wall in the living room. It should be on the sun symbol.",
+          "category": "guest"
+        }
+      ],
+      "checkInHints": null,
+      "legacyIds": null
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-7947c2b002e1",
+          "order": 3,
+          "name": "Apartment door",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-262a86d225d5",
+              "type": "pin_code",
+              "instructions": "Apartment 31. Type your code on the small keypad next to the door and press the check mark. The lock turns by itself."
+            }
+          ],
+          "lock": {
+            "type": "smart_lock",
+            "classification": "primary",
+            "provider": "vendor_b",
+            "externalId": "vb-LIN-HH-31",
+            "smartLockResourceId": "sml-988bfcce9a22",
+            "brand": "Smart lock",
+            "subtype": "smart lock + keypad",
+            "solution": null,
+            "defaultCode": null,
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        },
+        {
+          "resourceId": "cis-0d8b704468d0",
+          "order": 4,
+          "name": "Backup key",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-41f37837fda0",
+              "type": "key_box",
+              "instructions": "Only if the keypad does not work: a key box is in the bike room of the courtyard (left side). Ask us for the code."
+            }
+          ],
+          "lock": {
+            "type": "physical_key",
+            "classification": "backup",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": null,
+            "subtype": null,
+            "solution": null,
+            "defaultCode": null,
+            "storageType": "keybox",
+            "storageBrand": "Burg-Wächter KeySafe 20",
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "equipmentAndAmenities": [
+      {
+        "resourceId": "ame-b722c11218ef",
+        "type": "equipment",
+        "name": "Smoke detector",
+        "description": null,
+        "instructions": [],
+        "location": "Hallway and gallery",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-e332928d871e",
+        "type": "equipment",
+        "name": "Electric heater",
+        "description": null,
+        "instructions": [],
+        "location": "Cupboard in the hallway",
+        "brand": "Rowenta",
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": "1 piece, bought 11/2026",
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-3bb8ad57de10",
+        "type": "amenity",
+        "name": "Travel cot",
+        "description": null,
+        "instructions": [],
+        "location": "Cupboard in the hallway",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "on_request",
+        "isOnDemand": true,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      }
+    ],
+    "links": [],
+    "houseRules": null,
+    "customFieldValues": {},
+    "createdAt": "2025-03-14T09:12:00+01:00",
+    "updatedAt": "2026-11-20T16:02:00+01:00"
+  },
+  {
+    "resourceId": "unt-01c572fed84c",
+    "layer": "unit",
+    "pmsId": "7001.7102.7203.7305",
+    "idReference": "LST-7305",
+    "parent": "7001.7102.7203",
+    "sku": "DE_BER_902_KANALBLICK_04_041",
+    "category": null,
+    "listingType": "entire_home",
+    "maxOccupancy": 5,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "balconies": 1,
+    "avgRating": 4.64,
+    "minNights": 2,
+    "maxNights": 90,
+    "maxChildrenAllowed": 2,
+    "maxInfantsAllowed": 1,
+    "maxPetsAllowed": 0,
+    "profile": {
+      "name": "Kanalblick Loft",
+      "headline": "Two bedroom loft with canal view and garage space",
+      "description": "Big modern loft on the 4th floor with canal view, balcony, two bedrooms, a sofa bed, washing machine and an optional garage space.",
+      "unitNumber": "4.1",
+      "unitType": "apartment",
+      "area": 88,
+      "floor": 4,
+      "viewType": "canal",
+      "locationInBuilding": "4th floor, left of the lift",
+      "beds": [
+        {
+          "name": "Bedroom 1",
+          "type": "king",
+          "size": {
+            "width": 180,
+            "length": 200
+          }
+        },
+        {
+          "name": "Bedroom 2",
+          "type": "double",
+          "size": {
+            "width": 140,
+            "length": 200
+          }
+        },
+        {
+          "name": "Living room",
+          "type": "sofa_bed",
+          "size": {
+            "width": 140,
+            "length": 200
+          }
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Bedroom 1"
+        },
+        {
+          "name": "Bedroom 2"
+        },
+        {
+          "name": "Living room"
+        },
+        {
+          "name": "Kitchen"
+        },
+        {
+          "name": "Bathroom"
+        }
+      ],
+      "facilities": {
+        "storage": null,
+        "trash": "Basement",
+        "parking": "Garage space no. 17",
+        "laundry": "Washing machine and dryer in the bathroom"
+      },
+      "technical": {
+        "heating": "Floor heating, district heating",
+        "boiler": null,
+        "water": null,
+        "electrical": "Fuse box in the hallway cupboard"
+      },
+      "wifiDetails": {
+        "ssid": "Kanalblick-41",
+        "password": "Ufer-4410-Loft",
+        "routerLocation": "Hallway cupboard",
+        "instructions": null
+      }
+    },
+    "nearby": [],
+    "pointOfContacts": [],
+    "otherDetails": null,
+    "operationalInfo": {
+      "notes": "Cleaning: 5 guests = 5 towel sets, sofa bed made only if more than 4 guests.\nGarage gate is HV Sommer, not us.",
+      "faqs": [],
+      "checkInHints": "Garage only if the guest booked it (fee). Remote stays in the flat.",
+      "legacyIds": null
+    },
+    "accessInfo": {
+      "parking": {
+        "instructions": "Garage space no. 17. Remote control is in the kitchen drawer left of the stove. Entry from Kanalgasse.",
+        "video": null,
+        "numberOfSpaces": 1,
+        "parkingIncluded": false
+      },
+      "checkInSteps": [
+        {
+          "resourceId": "cis-e0bcc421a16f",
+          "order": 3,
+          "name": "Apartment door",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-d24c7296b6c9",
+              "type": "physical_key",
+              "instructions": "Apartment 4.1. Use the key from the key box."
+            }
+          ],
+          "lock": {
+            "type": "physical_key",
+            "classification": "primary",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": null,
+            "subtype": null,
+            "solution": null,
+            "defaultCode": null,
+            "storageType": "keybox",
+            "storageBrand": "Master Lock 5441",
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "equipmentAndAmenities": [
+      {
+        "resourceId": "ame-5eaa8185795f",
+        "type": "equipment",
+        "name": "Smoke detector",
+        "description": null,
+        "instructions": [],
+        "location": "Hallway, bedrooms, living room",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-a1e9890dae9b",
+        "type": "equipment",
+        "name": "Washing machine",
+        "description": null,
+        "instructions": [],
+        "location": "Bathroom",
+        "brand": "Miele",
+        "model": "WCA 030",
+        "status": "out_of_order",
+        "statusNote": "Drum does not spin. Technician came 20.11., spare part ordered, ETA unknown.",
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-edeedfe2b96a",
+        "type": "equipment",
+        "name": "Dryer",
+        "description": null,
+        "instructions": [],
+        "location": "Bathroom",
+        "brand": "Miele",
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-b5fec93e521a",
+        "type": "equipment",
+        "name": "Garage remote",
+        "description": null,
+        "instructions": [],
+        "location": "Kitchen drawer left of the stove",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-6a25efd44d97",
+        "type": "equipment",
+        "name": "Dishwasher",
+        "description": null,
+        "instructions": [],
+        "location": "Kitchen",
+        "brand": "Bosch",
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-c18527f0785c",
+        "type": "amenity",
+        "name": "Extra towels",
+        "description": null,
+        "instructions": [],
+        "location": "Wardrobe bedroom 2",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "consumable",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      }
+    ],
+    "links": [],
+    "houseRules": null,
+    "customFieldValues": {},
+    "createdAt": "2025-03-14T09:12:00+01:00",
+    "updatedAt": "2026-11-20T16:02:00+01:00"
+  },
+  {
+    "resourceId": "unt-467bd4d4d64f",
+    "layer": "unit",
+    "pmsId": "7001.7102.7203.7306",
+    "idReference": "LST-7306",
+    "parent": "7001.7102.7203",
+    "sku": "DE_BER_902_KANALBLICK_01_012",
+    "category": null,
+    "listingType": "entire_home",
+    "maxOccupancy": 2,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "balconies": 0,
+    "avgRating": 4.77,
+    "minNights": 2,
+    "maxNights": 90,
+    "maxChildrenAllowed": 2,
+    "maxInfantsAllowed": 1,
+    "maxPetsAllowed": 0,
+    "profile": {
+      "name": "Kanalblick Work and Stay",
+      "headline": "Quiet one bedroom with a real desk, ideal for remote work",
+      "description": "Ground floor one bedroom apartment facing the inner courtyard, with a proper desk, an office chair and fast wifi.",
+      "unitNumber": "1.2",
+      "unitType": "apartment",
+      "area": 46,
+      "floor": 0,
+      "viewType": "courtyard",
+      "locationInBuilding": "Ground floor, second door on the right",
+      "beds": [
+        {
+          "name": "Bedroom",
+          "type": "queen",
+          "size": {
+            "width": 160,
+            "length": 200
+          }
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Bedroom"
+        },
+        {
+          "name": "Living room with desk"
+        },
+        {
+          "name": "Kitchen"
+        },
+        {
+          "name": "Bathroom"
+        }
+      ],
+      "facilities": {
+        "storage": null,
+        "trash": "Basement",
+        "parking": null,
+        "laundry": "Washing machine in the kitchen"
+      },
+      "technical": {
+        "heating": "Floor heating, district heating",
+        "boiler": null,
+        "water": null,
+        "electrical": "Fuse box in the hallway cupboard"
+      },
+      "wifiDetails": {
+        "ssid": "KB12-5G",
+        "password": "Kanal-7419-Blick",
+        "routerLocation": "Hallway cupboard, top shelf",
+        "instructions": "New router since 15.11.2026 (FRITZ!Box 5590 Fiber). Fiber, 500 Mbit."
+      }
+    },
+    "nearby": [],
+    "pointOfContacts": [],
+    "otherDetails": null,
+    "operationalInfo": {
+      "notes": "Remote workers love this one, wifi is important. Speed test at check: 480 Mbit (15.11.).",
+      "faqs": [
+        {
+          "title": "Wifi",
+          "description": "Network and password are in the check-in guide and on the card on the fridge.",
+          "category": "guest"
+        }
+      ],
+      "checkInHints": null,
+      "legacyIds": null
+    },
+    "accessInfo": {
+      "parking": null,
+      "checkInSteps": [
+        {
+          "resourceId": "cis-34ca20cb5789",
+          "order": 3,
+          "name": "Apartment door",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-0f071f95e6ad",
+              "type": "physical_key",
+              "instructions": "Apartment 1.2. Use the key from the key box."
+            }
+          ],
+          "lock": {
+            "type": "physical_key",
+            "classification": "primary",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": null,
+            "subtype": null,
+            "solution": null,
+            "defaultCode": null,
+            "storageType": "keybox",
+            "storageBrand": "Master Lock 5441",
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "equipmentAndAmenities": [
+      {
+        "resourceId": "ame-26fb757b979b",
+        "type": "equipment",
+        "name": "Smoke detector",
+        "description": null,
+        "instructions": [],
+        "location": "Hallway and bedroom",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-5bdcdd085228",
+        "type": "equipment",
+        "name": "Router",
+        "description": null,
+        "instructions": [],
+        "location": "Hallway cupboard, top shelf",
+        "brand": "AVM",
+        "model": "FRITZ!Box 5590 Fiber",
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": "Replaced 15.11.2026, old one was a Vodafone Station",
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-8f7b09b001d2",
+        "type": "amenity",
+        "name": "Desk and office chair",
+        "description": null,
+        "instructions": [],
+        "location": "Living room",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-fa2bde5e6433",
+        "type": "equipment",
+        "name": "External monitor",
+        "description": null,
+        "instructions": [],
+        "location": "Living room",
+        "brand": "Dell",
+        "model": "P2422H",
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-1802d00709fd",
+        "type": "equipment",
+        "name": "Washing machine",
+        "description": null,
+        "instructions": [],
+        "location": "Kitchen",
+        "brand": "Beko",
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      }
+    ],
+    "links": [],
+    "houseRules": null,
+    "customFieldValues": {},
+    "createdAt": "2025-03-14T09:12:00+01:00",
+    "updatedAt": "2026-11-20T16:02:00+01:00"
+  },
+  {
+    "resourceId": "unt-a3bd2dc97b50",
+    "layer": "unit",
+    "pmsId": "7002.7103.7204.7307",
+    "idReference": "LST-7307",
+    "parent": "7002.7103.7204",
+    "sku": "AT_VIE_903_HOFGARTEN_1_003",
+    "category": null,
+    "listingType": "entire_home",
+    "maxOccupancy": 2,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "balconies": 0,
+    "avgRating": 4.69,
+    "minNights": 2,
+    "maxNights": 90,
+    "maxChildrenAllowed": 2,
+    "maxInfantsAllowed": 1,
+    "maxPetsAllowed": 0,
+    "profile": {
+      "name": "Hofgarten Classic 3",
+      "headline": "One bedroom Altbau apartment with high ceilings",
+      "description": "Elegant one bedroom apartment on the first floor with high ceilings, parquet floor and a quiet bedroom to the courtyard.",
+      "unitNumber": "Top 3",
+      "unitType": "apartment",
+      "area": 49,
+      "floor": 1,
+      "viewType": "street",
+      "locationInBuilding": "1st floor, Top 3",
+      "beds": [
+        {
+          "name": "Bedroom",
+          "type": "queen",
+          "size": {
+            "width": 160,
+            "length": 200
+          }
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Bedroom"
+        },
+        {
+          "name": "Living room"
+        },
+        {
+          "name": "Kitchen"
+        },
+        {
+          "name": "Bathroom"
+        }
+      ],
+      "facilities": {
+        "storage": null,
+        "trash": "Courtyard",
+        "parking": null,
+        "laundry": "Washing machine in the bathroom"
+      },
+      "technical": {
+        "heating": "Gas central heating of the building",
+        "boiler": null,
+        "water": null,
+        "electrical": "Fuse box in the hallway"
+      },
+      "wifiDetails": {
+        "ssid": "Hofgarten-Top3",
+        "password": "Melange-3301",
+        "routerLocation": "Living room, on the bookshelf",
+        "instructions": null
+      }
+    },
+    "nearby": [],
+    "pointOfContacts": [],
+    "otherDetails": null,
+    "operationalInfo": {
+      "notes": "Business travellers often extend. Long stays over 30 nights need a contract addendum (Austrian rental law), ask Katharina.",
+      "faqs": [],
+      "checkInHints": null,
+      "legacyIds": null
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-8a227110c455",
+          "order": 3,
+          "name": "Apartment door",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-a6494ba484f4",
+              "type": "pin_code",
+              "instructions": "Apartment Top 3. Type your code on the small keypad next to the door and press the check mark. The lock turns by itself."
+            }
+          ],
+          "lock": {
+            "type": "smart_lock",
+            "classification": "primary",
+            "provider": "vendor_b",
+            "externalId": "vb-HOF-1-03",
+            "smartLockResourceId": "sml-3b6d394a26f7",
+            "brand": "Smart lock",
+            "subtype": "smart lock + keypad",
+            "solution": null,
+            "defaultCode": null,
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        },
+        {
+          "resourceId": "cis-8c90c3d58f3e",
+          "order": 4,
+          "name": "Backup key",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-eb3135db1fa7",
+              "type": "key_box",
+              "instructions": "Only if the keypad does not work: a key box is in the bike room of the courtyard (left side). Ask us for the code."
+            }
+          ],
+          "lock": {
+            "type": "physical_key",
+            "classification": "backup",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": null,
+            "subtype": null,
+            "solution": null,
+            "defaultCode": null,
+            "storageType": "keybox",
+            "storageBrand": "Burg-Wächter KeySafe 20",
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "equipmentAndAmenities": [
+      {
+        "resourceId": "ame-342f57550958",
+        "type": "equipment",
+        "name": "Smoke detector",
+        "description": null,
+        "instructions": [],
+        "location": "Hallway and bedroom",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": "Battery smoke detectors, Ei Electronics, battery 10 years",
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-a709962445a2",
+        "type": "equipment",
+        "name": "Washing machine",
+        "description": null,
+        "instructions": [],
+        "location": "Bathroom",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-2561475f263a",
+        "type": "equipment",
+        "name": "Iron and ironing board",
+        "description": null,
+        "instructions": [],
+        "location": "Wardrobe",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      }
+    ],
+    "links": [],
+    "houseRules": null,
+    "customFieldValues": {},
+    "createdAt": "2025-03-14T09:12:00+01:00",
+    "updatedAt": "2026-11-20T16:02:00+01:00"
+  },
+  {
+    "resourceId": "unt-7c8c5824772c",
+    "layer": "unit",
+    "pmsId": "7002.7103.7204.7308",
+    "idReference": "LST-7308",
+    "parent": "7002.7103.7204",
+    "sku": "AT_VIE_903_HOFGARTEN_2_007",
+    "category": null,
+    "listingType": "entire_home",
+    "maxOccupancy": 4,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "balconies": 0,
+    "avgRating": 4.73,
+    "minNights": 2,
+    "maxNights": 90,
+    "maxChildrenAllowed": 3,
+    "maxInfantsAllowed": 1,
+    "maxPetsAllowed": 1,
+    "profile": {
+      "name": "Hofgarten Family 7",
+      "headline": "Two bedrooms, pet friendly, near Naschmarkt",
+      "description": "Family friendly two bedroom apartment on the second floor. Pets welcome (one dog, fee applies). Baby cot on request.",
+      "unitNumber": "Top 7",
+      "unitType": "apartment",
+      "area": 76,
+      "floor": 2,
+      "viewType": "courtyard",
+      "locationInBuilding": "2nd floor, Top 7",
+      "beds": [
+        {
+          "name": "Bedroom 1",
+          "type": "double",
+          "size": {
+            "width": 180,
+            "length": 200
+          }
+        },
+        {
+          "name": "Bedroom 2",
+          "type": "bunk",
+          "size": {
+            "width": 90,
+            "length": 200
+          }
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Bedroom 1"
+        },
+        {
+          "name": "Bedroom 2 (kids)"
+        },
+        {
+          "name": "Living room"
+        },
+        {
+          "name": "Kitchen"
+        },
+        {
+          "name": "Bathroom"
+        }
+      ],
+      "facilities": {
+        "storage": "Luggage cannot be stored in the building",
+        "trash": "Courtyard",
+        "parking": null,
+        "laundry": "Washing machine in the bathroom"
+      },
+      "technical": {
+        "heating": "Gas central heating of the building",
+        "boiler": null,
+        "water": null,
+        "electrical": "Fuse box in the hallway"
+      },
+      "wifiDetails": {
+        "ssid": "Hofgarten-Top7",
+        "password": "Sachertorte-7070",
+        "routerLocation": "Hallway",
+        "instructions": null
+      },
+      "fees": [
+        {
+          "name": "Pet fee",
+          "amount": 40,
+          "currency": "EUR",
+          "type": "per_stay"
+        }
+      ]
+    },
+    "nearby": [],
+    "pointOfContacts": [],
+    "otherDetails": null,
+    "operationalInfo": {
+      "notes": "Cleaning takes 3h here (family flat, often dog hair). Cleaner Mirela usually starts 11:00.",
+      "faqs": [],
+      "checkInHints": null,
+      "legacyIds": null
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-44e8a91563d8",
+          "order": 3,
+          "name": "Apartment door",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-20dd176e6edf",
+              "type": "pin_code",
+              "instructions": "Apartment Top 7. Type your code on the small keypad next to the door and press the check mark. The lock turns by itself."
+            }
+          ],
+          "lock": {
+            "type": "smart_lock",
+            "classification": "primary",
+            "provider": "vendor_b",
+            "externalId": "vb-HOF-2-07",
+            "smartLockResourceId": "sml-26725a3d7df4",
+            "brand": "Smart lock",
+            "subtype": "smart lock + keypad",
+            "solution": null,
+            "defaultCode": null,
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        },
+        {
+          "resourceId": "cis-13cc1d0195a3",
+          "order": 4,
+          "name": "Backup key",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-1145d31ccd4d",
+              "type": "key_box",
+              "instructions": "Only if the keypad does not work: a key box is in the bike room of the courtyard (left side). Ask us for the code."
+            }
+          ],
+          "lock": {
+            "type": "physical_key",
+            "classification": "backup",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": null,
+            "subtype": null,
+            "solution": null,
+            "defaultCode": null,
+            "storageType": "keybox",
+            "storageBrand": "Burg-Wächter KeySafe 20",
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "equipmentAndAmenities": [
+      {
+        "resourceId": "ame-dcbaffbffae1",
+        "type": "equipment",
+        "name": "Smoke detector",
+        "description": null,
+        "instructions": [],
+        "location": "Hallway and both bedrooms",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": "Battery smoke detectors",
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-3f4a62c3a35c",
+        "type": "amenity",
+        "name": "Baby cot",
+        "description": null,
+        "instructions": [],
+        "location": "Storage room in the hallway",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "on_request",
+        "isOnDemand": true,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-221511451b83",
+        "type": "amenity",
+        "name": "Dog bowl and blanket",
+        "description": null,
+        "instructions": [],
+        "location": "Storage room",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "on_request",
+        "isOnDemand": true,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-7678b503b4ae",
+        "type": "equipment",
+        "name": "Washing machine",
+        "description": null,
+        "instructions": [],
+        "location": "Bathroom",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      }
+    ],
+    "links": [],
+    "houseRules": null,
+    "customFieldValues": {},
+    "createdAt": "2025-03-14T09:12:00+01:00",
+    "updatedAt": "2026-11-20T16:02:00+01:00"
+  },
+  {
+    "resourceId": "unt-f7264edf7620",
+    "layer": "unit",
+    "pmsId": "7002.7103.7204.7309",
+    "idReference": "LST-7309",
+    "parent": "7002.7103.7204",
+    "sku": "AT_VIE_903_HOFGARTEN_DG_012",
+    "category": null,
+    "listingType": "entire_home",
+    "maxOccupancy": 4,
+    "bedrooms": 2,
+    "bathrooms": 2,
+    "balconies": 1,
+    "avgRating": 4.86,
+    "minNights": 3,
+    "maxNights": 90,
+    "maxChildrenAllowed": 2,
+    "maxInfantsAllowed": 1,
+    "maxPetsAllowed": 0,
+    "profile": {
+      "name": "Hofgarten Penthouse",
+      "headline": "Penthouse with roof terrace and air conditioning",
+      "description": "Top floor penthouse with two bedrooms, two bathrooms, air conditioning and a roof terrace over the rooftops of Vienna.",
+      "unitNumber": "Top 12",
+      "unitType": "penthouse",
+      "area": 96,
+      "floor": 5,
+      "viewType": "rooftops",
+      "locationInBuilding": "Attic floor (DG), Top 12, lift to 4th floor then one flight of stairs",
+      "beds": [
+        {
+          "name": "Bedroom 1",
+          "type": "king",
+          "size": {
+            "width": 180,
+            "length": 200
+          }
+        },
+        {
+          "name": "Bedroom 2",
+          "type": "queen",
+          "size": {
+            "width": 160,
+            "length": 200
+          }
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Bedroom 1"
+        },
+        {
+          "name": "Bedroom 2"
+        },
+        {
+          "name": "Living room"
+        },
+        {
+          "name": "Kitchen"
+        },
+        {
+          "name": "Bathroom 1"
+        },
+        {
+          "name": "Bathroom 2"
+        },
+        {
+          "name": "Roof terrace"
+        }
+      ],
+      "facilities": {
+        "storage": null,
+        "trash": "Courtyard",
+        "parking": null,
+        "laundry": "Washer dryer in bathroom 2"
+      },
+      "technical": {
+        "heating": "Floor heating + AC split units (Daikin)",
+        "boiler": null,
+        "water": null,
+        "electrical": "Fuse box next to the entrance"
+      },
+      "wifiDetails": {
+        "ssid": "Hofgarten-PH",
+        "password": "Dachterrasse-1212",
+        "routerLocation": "Living room",
+        "instructions": null
+      }
+    },
+    "nearby": [],
+    "pointOfContacts": [],
+    "otherDetails": null,
+    "operationalInfo": {
+      "notes": "Party risk!! Penthouse with terrace attracts groups. Terrace closed in winter (furniture stored). Neighbours below (Top 11) complained twice in 2026 (June, Nov 2).",
+      "faqs": [],
+      "checkInHints": null,
+      "legacyIds": null
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-f9c4ab6cc382",
+          "order": 3,
+          "name": "Apartment door",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-45a64eac90ba",
+              "type": "pin_code",
+              "instructions": "Apartment Top 12. Type your code on the small keypad next to the door and press the check mark. The lock turns by itself."
+            }
+          ],
+          "lock": {
+            "type": "smart_lock",
+            "classification": "primary",
+            "provider": "vendor_b",
+            "externalId": "vb-HOF-DG-12",
+            "smartLockResourceId": "sml-b93314204409",
+            "brand": "Smart lock",
+            "subtype": "smart lock + keypad",
+            "solution": null,
+            "defaultCode": null,
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        },
+        {
+          "resourceId": "cis-bce45c116fa5",
+          "order": 4,
+          "name": "Backup key",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-63e79f92c9d8",
+              "type": "key_box",
+              "instructions": "Only if the keypad does not work: a key box is in the bike room of the courtyard (left side). Ask us for the code."
+            }
+          ],
+          "lock": {
+            "type": "physical_key",
+            "classification": "backup",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": null,
+            "subtype": null,
+            "solution": null,
+            "defaultCode": null,
+            "storageType": "keybox",
+            "storageBrand": "Burg-Wächter KeySafe 20",
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "equipmentAndAmenities": [
+      {
+        "resourceId": "ame-d1ee8f918549",
+        "type": "equipment",
+        "name": "Smoke detector",
+        "description": null,
+        "instructions": [],
+        "location": "All rooms",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-49b09bb63561",
+        "type": "equipment",
+        "name": "Air conditioning",
+        "description": null,
+        "instructions": [
+          {
+            "name": "Remote",
+            "description": "Remotes are in the drawer of the TV board. Mode button for heat or cool."
+          }
+        ],
+        "location": "Living room and bedroom 1",
+        "brand": "Daikin",
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-f77a9cf226a8",
+        "type": "equipment",
+        "name": "Bluetooth speaker",
+        "description": null,
+        "instructions": [],
+        "location": "Living room",
+        "brand": "Marshall",
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-22f4bd8ddd40",
+        "type": "amenity",
+        "name": "Roof terrace furniture",
+        "description": null,
+        "instructions": [],
+        "location": "Terrace",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": "Stored away from November to March",
+        "fields": {},
+        "suppressed": false
+      }
+    ],
+    "links": [],
+    "houseRules": null,
+    "customFieldValues": {},
+    "createdAt": "2025-03-14T09:12:00+01:00",
+    "updatedAt": "2026-11-20T16:02:00+01:00"
+  },
+  {
+    "resourceId": "unt-cab3955b7c25",
+    "layer": "unit",
+    "pmsId": "7002.7104.7205.7310",
+    "idReference": "LST-7310",
+    "parent": "7002.7104.7205",
+    "sku": "AT_VIE_904_STADTBAHN_3_014",
+    "category": null,
+    "listingType": "entire_home",
+    "maxOccupancy": 2,
+    "bedrooms": 0,
+    "bathrooms": 1,
+    "balconies": 0,
+    "avgRating": 4.41,
+    "minNights": 2,
+    "maxNights": 90,
+    "maxChildrenAllowed": 2,
+    "maxInfantsAllowed": 1,
+    "maxPetsAllowed": 0,
+    "profile": {
+      "name": "Stadtbahn Studio",
+      "headline": "Simple studio near Westbahnhof",
+      "description": "Simple and practical studio with a double bed and a kitchenette, a few minutes from Westbahnhof.",
+      "unitNumber": "Top 14",
+      "unitType": "studio",
+      "area": 27,
+      "floor": 3,
+      "viewType": "street",
+      "locationInBuilding": "3rd floor, Top 14, no lift",
+      "beds": [
+        {
+          "name": "Bed",
+          "type": "double",
+          "size": {
+            "width": 140,
+            "length": 200
+          }
+        }
+      ],
+      "rooms": [
+        {
+          "name": "Studio"
+        },
+        {
+          "name": "Shower room"
+        }
+      ],
+      "facilities": {
+        "storage": null,
+        "trash": "Courtyard",
+        "parking": null,
+        "laundry": null
+      },
+      "technical": {
+        "heating": "Electric night storage heaters",
+        "boiler": "Electric boiler 80 l in the shower room",
+        "water": null,
+        "electrical": "Fuse box next to the door"
+      },
+      "wifiDetails": {
+        "ssid": "Lechner-Top14",
+        "password": "westbahn14",
+        "routerLocation": "Under the TV",
+        "instructions": null
+      }
+    },
+    "nearby": [],
+    "pointOfContacts": [
+      {
+        "firstName": "Herbert",
+        "lastName": "Lechner",
+        "email": "h.lechner@mail.example",
+        "phone": "+43 000 729 7000",
+        "type": "owner"
+      }
+    ],
+    "otherDetails": null,
+    "operationalInfo": {
+      "notes": "Owner managed partly. Herr Lechner does small repairs himself and wants to be asked first. Mattress is from the owner (2021).\nCleaning by Sauber & Co, they have their own key.",
+      "faqs": [],
+      "checkInHints": null,
+      "legacyIds": null
+    },
+    "accessInfo": {
+      "checkInSteps": []
+    },
+    "equipmentAndAmenities": [
+      {
+        "resourceId": "ame-8612dd89fda9",
+        "type": "equipment",
+        "name": "Smoke detector",
+        "description": null,
+        "instructions": [],
+        "location": "Ceiling",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": null,
+        "fields": {},
+        "suppressed": false
+      },
+      {
+        "resourceId": "ame-9711f73878c0",
+        "type": "amenity",
+        "name": "Mattress protector",
+        "description": null,
+        "instructions": [],
+        "location": "Bed",
+        "brand": null,
+        "model": null,
+        "status": "operational",
+        "statusNote": null,
+        "availabilityType": "fixed",
+        "isOnDemand": false,
+        "notes": "Owner provides his own bed linen and mattress protector",
+        "fields": {},
+        "suppressed": false
+      }
+    ],
+    "links": [],
+    "houseRules": null,
+    "customFieldValues": {},
+    "createdAt": "2025-03-14T09:12:00+01:00",
+    "updatedAt": "2026-11-20T16:02:00+01:00"
+  }
+]

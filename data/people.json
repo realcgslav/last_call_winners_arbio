@@ -1,0 +1,676 @@
+[
+  {
+    "_id": "6213096e4461829f8814e3d4",
+    "type": "Team",
+    "name": "guest_comm_de_at",
+    "description": "Guest Communication. Answers guests in all channels (Airbnb, Booking.com, email, phone, WhatsApp) for Germany and Austria.",
+    "parent": null,
+    "attributes": {
+      "availability": "Shifts 07:00 to 23:00 every day. 23:00 to 07:00 only one person on call by phone, messages wait until 07:00."
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "9b16942684b928b98f33f5f4",
+    "type": "Team",
+    "name": "property_management_de",
+    "description": "Property Management Germany. Local team in Berlin: owners, technicians, cleaning partners, on site visits.",
+    "parent": null,
+    "attributes": {
+      "city": "Berlin",
+      "availability": "Mon to Fri 08:00 to 18:00. Weekend: one person on call for emergencies."
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "e309a2241b05cd22a6e76725",
+    "type": "Team",
+    "name": "property_management_at",
+    "description": "Property Management Austria. Local team in Vienna.",
+    "parent": null,
+    "attributes": {
+      "city": "Wien",
+      "availability": "Mon to Fri 08:00 to 18:00. Weekend: on call."
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "b3ec11eccd4788afec67f392",
+    "type": "Team",
+    "name": "guest_experience",
+    "description": "Guest Experience. Compensation, refunds, reviews, escalated guests.",
+    "parent": null,
+    "attributes": {
+      "availability": "Mon to Fri 09:00 to 18:00."
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "d615bfffe2e77d0a4438ee2d",
+    "type": "Team",
+    "name": "central_ops",
+    "description": "Central Ops. Calendar, availability, relocations, channel listings (Airbnb, Booking.com, Expedia).",
+    "parent": null,
+    "attributes": {
+      "availability": "Mon to Sat 08:00 to 20:00."
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "b21db76907404416e650f22c",
+    "type": "Team",
+    "name": "finops",
+    "description": "FinOps. Payments, deposits, payouts, invoices.",
+    "parent": null,
+    "attributes": {
+      "availability": "Mon to Fri 09:00 to 17:00."
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "80204b2637f39f058f9823c3",
+    "type": "Employee",
+    "name": "Lena Hartmann",
+    "description": "Guest Communication",
+    "parent": "6213096e4461829f8814e3d4",
+    "attributes": {
+      "languages": [
+        "de",
+        "en"
+      ],
+      "city": "Berlin",
+      "availability": "Sat and Sun early shift 07:00 to 15:00 this week"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "lena.hartmann@arbio.example"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "ce9f5895823b3860b75d7bc8",
+    "type": "Employee",
+    "name": "Tomás Ribeiro",
+    "description": "Guest Communication",
+    "parent": "6213096e4461829f8814e3d4",
+    "attributes": {
+      "languages": [
+        "en",
+        "pt",
+        "es"
+      ],
+      "city": "Berlin",
+      "availability": "Late shift 15:00 to 23:00"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "tomas.ribeiro@arbio.example"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "919ae209cf23eb045146fd17",
+    "type": "Employee",
+    "name": "Aylin Demir",
+    "description": "Guest Communication",
+    "parent": "6213096e4461829f8814e3d4",
+    "attributes": {
+      "languages": [
+        "de",
+        "tr",
+        "en"
+      ],
+      "city": "Berlin",
+      "availability": "Weekdays"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "aylin.demir@arbio.example"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "17f8847be6bf83c9f64c669a",
+    "type": "Employee",
+    "name": "Marek Nowak",
+    "description": "Guest Communication, night on call",
+    "parent": "6213096e4461829f8814e3d4",
+    "attributes": {
+      "languages": [
+        "en",
+        "pl",
+        "de"
+      ],
+      "city": "Remote",
+      "availability": "Night phone 23:00 to 07:00, Fri to Sun"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "marek.nowak@arbio.example"
+      },
+      {
+        "type": "phone",
+        "value": "+49 30 23125 192"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "8f743b3dd2a2a18bd68c8663",
+    "type": "Employee",
+    "name": "Jonas Albrecht",
+    "description": "Property Manager Berlin",
+    "parent": "9b16942684b928b98f33f5f4",
+    "attributes": {
+      "languages": [
+        "de",
+        "en"
+      ],
+      "city": "Berlin",
+      "availability": "Mon to Fri. On call this weekend: Sophie"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "jonas.albrecht@arbio.example"
+      },
+      {
+        "type": "phone",
+        "value": "+49 171 39200 55"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "ee1603d1d91df0af67ac0065",
+    "type": "Employee",
+    "name": "Sophie Wendt",
+    "description": "Field Ops Berlin, on site",
+    "parent": "9b16942684b928b98f33f5f4",
+    "attributes": {
+      "languages": [
+        "de",
+        "en",
+        "fr"
+      ],
+      "city": "Berlin",
+      "availability": "On call Sat 28.11. and Sun 29.11. Has a car and the spare keys box."
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "sophie.wendt@arbio.example"
+      },
+      {
+        "type": "phone",
+        "value": "+49 171 39200 53"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "0f4b0b0bd3d1d4ea1f71edbf",
+    "type": "Employee",
+    "name": "Katharina Gruber",
+    "description": "Property Manager Vienna",
+    "parent": "e309a2241b05cd22a6e76725",
+    "attributes": {
+      "languages": [
+        "de",
+        "en"
+      ],
+      "city": "Wien",
+      "availability": "Mon to Fri, on call this weekend"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "katharina.gruber@arbio.example"
+      },
+      {
+        "type": "phone",
+        "value": "+43 000 678 5589"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "01f71cca89fc6c9d72a79c46",
+    "type": "Employee",
+    "name": "Stefan Huber",
+    "description": "Field Ops Vienna",
+    "parent": "e309a2241b05cd22a6e76725",
+    "attributes": {
+      "languages": [
+        "de",
+        "en",
+        "hr"
+      ],
+      "city": "Wien",
+      "availability": "Mon to Fri, not reachable on weekends"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "stefan.huber@arbio.example"
+      },
+      {
+        "type": "phone",
+        "value": "+43 000 698 1733"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "326e4d325e96b1ed479694dd",
+    "type": "Employee",
+    "name": "Priya Menon",
+    "description": "Guest Experience",
+    "parent": "b3ec11eccd4788afec67f392",
+    "attributes": {
+      "languages": [
+        "en",
+        "de"
+      ],
+      "city": "Berlin",
+      "availability": "Mon to Fri"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "priya.menon@arbio.example"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "b98583a0916569eacd8924b7",
+    "type": "Employee",
+    "name": "Felix Brandt",
+    "description": "Central Ops, calendar and relocations",
+    "parent": "d615bfffe2e77d0a4438ee2d",
+    "attributes": {
+      "languages": [
+        "de",
+        "en"
+      ],
+      "city": "Berlin",
+      "availability": "Sat 09:00 to 17:00 this week"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "felix.brandt@arbio.example"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "b70a98b6b1274b9dba32e5ec",
+    "type": "Employee",
+    "name": "Nadia Rossi",
+    "description": "FinOps",
+    "parent": "b21db76907404416e650f22c",
+    "attributes": {
+      "languages": [
+        "en",
+        "it",
+        "de"
+      ],
+      "city": "Berlin",
+      "availability": "Mon to Fri"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "nadia.rossi@arbio.example"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "b70fe5232d0d2703da973a5d",
+    "type": "Technician",
+    "name": "Haustechnik Kowalczyk",
+    "description": "Heating and plumbing, Berlin. Our main technician for gas boilers.",
+    "parent": null,
+    "attributes": {
+      "languages": [
+        "de",
+        "pl"
+      ],
+      "city": "Berlin",
+      "availability": "Mon to Fri 07:00 to 16:00. Weekend emergency service with surcharge (call out 180 EUR plus hours).",
+      "company": "Haustechnik Kowalczyk GmbH"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "auftrag@kowalczyk-haustechnik.example"
+      },
+      {
+        "type": "phone",
+        "value": "+49 30 23125 986"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "dd54e7d341657b56b714fe19",
+    "type": "Technician",
+    "name": "ElektroBlitz Berlin",
+    "description": "Electrician, Berlin.",
+    "parent": null,
+    "attributes": {
+      "languages": [
+        "de"
+      ],
+      "city": "Berlin",
+      "availability": "Mon to Fri 08:00 to 17:00"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "info@elektroblitz.example"
+      },
+      {
+        "type": "phone",
+        "value": "+49 30 23125 382"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "7e44e81f4cea178f780ffa7e",
+    "type": "Technician",
+    "name": "Installateur Wagner",
+    "description": "Plumbing, heating and appliances, Vienna.",
+    "parent": null,
+    "attributes": {
+      "languages": [
+        "de"
+      ],
+      "city": "Wien",
+      "availability": "Mon to Fri 07:30 to 16:30, Sat 08:00 to 12:00"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "office@wagner-installateur.example"
+      },
+      {
+        "type": "phone",
+        "value": "+43 000 568 2383"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "b3fe432284c07932b6246f6e",
+    "type": "Technician",
+    "name": "Schädlingsfrei Wien",
+    "description": "Pest control, Vienna. Bed bug treatment needs two visits, 14 days apart.",
+    "parent": null,
+    "attributes": {
+      "languages": [
+        "de",
+        "en"
+      ],
+      "city": "Wien",
+      "availability": "Mon to Fri, first visit usually within 2 to 3 working days"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "einsatz@schaedlingsfrei.example"
+      },
+      {
+        "type": "phone",
+        "value": "+43 000 305 5513"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "2aec7d45f8cb75e49400c780",
+    "type": "Team",
+    "name": "CleanCrew Berlin",
+    "description": "Cleaning partner Berlin.",
+    "parent": null,
+    "attributes": {
+      "city": "Berlin",
+      "availability": "Every day 10:00 to 18:00"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "dispo@cleancrew.example"
+      },
+      {
+        "type": "phone",
+        "value": "+49 30 23125 260"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "85ff793cc76fd28735c18e50",
+    "type": "Cleaner",
+    "name": "Olena Shevchenko",
+    "description": "CleanCrew Berlin",
+    "parent": "2aec7d45f8cb75e49400c780",
+    "attributes": {
+      "languages": [
+        "uk",
+        "ru",
+        "de"
+      ],
+      "city": "Berlin",
+      "availability": "Every day except Wed"
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "3a288164bbcbdc8fa39232ae",
+    "type": "Cleaner",
+    "name": "Ana Popescu",
+    "description": "CleanCrew Berlin",
+    "parent": "2aec7d45f8cb75e49400c780",
+    "attributes": {
+      "languages": [
+        "ro",
+        "en"
+      ],
+      "city": "Berlin",
+      "availability": "Thu to Mon"
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "fb7bdca5867c9faacdfdf684",
+    "type": "Team",
+    "name": "Sauber & Co Wien",
+    "description": "Cleaning partner Vienna.",
+    "parent": null,
+    "attributes": {
+      "city": "Wien",
+      "availability": "Every day 09:00 to 17:00"
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "team@sauberundco.example"
+      },
+      {
+        "type": "phone",
+        "value": "+43 000 247 0776"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "cf8458c19b94de7ab8332c21",
+    "type": "Cleaner",
+    "name": "Mirela Kovač",
+    "description": "Sauber & Co Wien",
+    "parent": "fb7bdca5867c9faacdfdf684",
+    "attributes": {
+      "languages": [
+        "hr",
+        "de",
+        "en"
+      ],
+      "city": "Wien",
+      "availability": "Every day except Tue"
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "66b335dbe52ba3a59b34dc0b",
+    "type": "Cleaner",
+    "name": "Dario Lukić",
+    "description": "Sauber & Co Wien",
+    "parent": "fb7bdca5867c9faacdfdf684",
+    "attributes": {
+      "languages": [
+        "hr",
+        "de"
+      ],
+      "city": "Wien",
+      "availability": "Weekends"
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "7744564f62565b04b93a2314",
+    "type": "Owner",
+    "name": "Lindenhof Grundbesitz GmbH",
+    "description": "Owner of Lindenhof. Contact person Frau Weiß.",
+    "parent": null,
+    "attributes": {
+      "languages": [
+        "de"
+      ]
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "kontakt@lindenhof-grundbesitz.example"
+      },
+      {
+        "type": "phone",
+        "value": "+49 30 23125 724"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "2fcb089de60880a30459fbe0",
+    "type": "Owner",
+    "name": "Mehmet Aksoy",
+    "description": "Owner of Kanalblick 4.1 and 1.2.",
+    "parent": null,
+    "attributes": {
+      "languages": [
+        "de",
+        "tr",
+        "en"
+      ]
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "m.aksoy@aksoy-invest.example"
+      },
+      {
+        "type": "phone",
+        "value": "+49 171 39200 72"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "8010cbefd890b6cb1e5d6c81",
+    "type": "Owner",
+    "name": "Sabine Reiter",
+    "description": "Owner of the three Hofgarten apartments.",
+    "parent": null,
+    "attributes": {
+      "languages": [
+        "de",
+        "en"
+      ]
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "sabine.reiter@mail.example"
+      },
+      {
+        "type": "phone",
+        "value": "+43 000 478 0823"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "e4119220d341b665fcde965e",
+    "type": "Owner",
+    "name": "Herbert Lechner",
+    "description": "Owner of Stadtbahn Studio. Lives in the same building, top 9.",
+    "parent": null,
+    "attributes": {
+      "languages": [
+        "de"
+      ]
+    },
+    "contacts": [
+      {
+        "type": "email",
+        "value": "h.lechner@mail.example"
+      },
+      {
+        "type": "phone",
+        "value": "+43 000 729 7000"
+      }
+    ],
+    "status": "active"
+  },
+  {
+    "_id": "8b9973347247df3125834540",
+    "type": "Tool",
+    "name": "Auto-reply",
+    "description": "Automatic guest messaging. Answers simple questions from the unit data and hands everything else to Guest Communication.",
+    "parent": null,
+    "attributes": {},
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "b92f9abdeb47273ecc57ecc9",
+    "type": "System",
+    "name": "System",
+    "description": "Automatic events from Arbio systems.",
+    "parent": null,
+    "attributes": {},
+    "contacts": [],
+    "status": "active"
+  }
+]

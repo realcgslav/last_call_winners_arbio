@@ -1,0 +1,894 @@
+[
+  {
+    "resourceId": "cty-a263a36bd223",
+    "layer": "city",
+    "pmsId": "7001",
+    "idReference": "BER",
+    "parent": null,
+    "city": "Berlin",
+    "country": "DE",
+    "nearby": [
+      {
+        "title": "BER Airport",
+        "description": "FEX or S9 to the city, about 35 to 45 minutes. Taxi about 55 to 70 EUR.",
+        "urls": [],
+        "images": [],
+        "type": "airport",
+        "subType": null
+      },
+      {
+        "title": "Berlin Hauptbahnhof",
+        "description": "Main train station. Regional and long distance trains.",
+        "urls": [],
+        "images": [],
+        "type": "central_station",
+        "subType": null
+      }
+    ],
+    "operationalInfo": {
+      "notes": "Shops are closed on Sundays in Berlin, except some at train stations (Hbf, Ostbahnhof, Friedrichstr). Spätis are open.\nCity tax (Übernachtungsteuer) 7.5% is collected through the booking.",
+      "faqs": [],
+      "checkInHints": null
+    }
+  },
+  {
+    "resourceId": "cty-5ae143367104",
+    "layer": "city",
+    "pmsId": "7002",
+    "idReference": "VIE",
+    "parent": null,
+    "city": "Wien",
+    "country": "AT",
+    "nearby": [
+      {
+        "title": "Vienna Airport (VIE)",
+        "description": "CAT or S7 to the city, 16 to 30 minutes. Taxi about 40 to 50 EUR.",
+        "urls": [],
+        "images": [],
+        "type": "airport",
+        "subType": null
+      },
+      {
+        "title": "Wien Westbahnhof",
+        "description": "Trains to Salzburg and Munich. Lockers in the station hall.",
+        "urls": [],
+        "images": [],
+        "type": "central_station",
+        "subType": null
+      },
+      {
+        "title": "Wien Hauptbahnhof",
+        "description": "Night trains arrive here. Lockers and a staffed luggage service.",
+        "urls": [],
+        "images": [],
+        "type": "central_station",
+        "subType": null
+      }
+    ],
+    "operationalInfo": {
+      "notes": "Sunday: supermarkets closed, open ones at Westbahnhof and Hauptbahnhof. Ortstaxe (city tax) paid through booking.",
+      "faqs": [],
+      "checkInHints": null
+    }
+  },
+  {
+    "resourceId": "prp-0efd576848a5",
+    "layer": "property",
+    "pmsId": "7001.7101",
+    "idReference": "PRP-9010",
+    "parent": "7001",
+    "sku": "DE_BER_901_LINDENHOF",
+    "profile": {
+      "name": "Lindenhof",
+      "headline": "Old Berlin courtyard house in Prenzlauer Berg",
+      "description": "A classic Berlin Altbau with a front building and a quiet back building around a green courtyard. Cafes, bakeries and the tram are around the corner.",
+      "address": {
+        "country": "DE",
+        "state": "Berlin",
+        "city": "Berlin",
+        "street": "Lindenhofer Straße",
+        "houseNumber": "38",
+        "zipCode": "10437",
+        "geoLocation": {
+          "lat": 52.54,
+          "lng": 13.42
+        },
+        "fullAddress": "Lindenhofer Straße 38, 10437 Berlin",
+        "publicAddress": "Lindenhofer Straße, 10437 Berlin"
+      },
+      "smartLockCompatible": true,
+      "fees": [
+        {
+          "name": "Cleaning fee",
+          "amount": 65,
+          "currency": "EUR",
+          "type": "per_stay"
+        }
+      ]
+    },
+    "accessInfo": {
+      "parking": {
+        "instructions": "No parking on site. Street parking with paid zone (Parkzone 50) Mon to Sat 9 to 20.",
+        "video": null,
+        "numberOfSpaces": 0,
+        "parkingIncluded": false
+      },
+      "checkInSteps": [
+        {
+          "resourceId": "cis-8a1d77f57870",
+          "order": 1,
+          "name": "Courtyard gate",
+          "description": "The gate is the big wooden door next to the bakery.",
+          "accessPoint": "main_gate",
+          "accessMethods": [
+            {
+              "resourceId": "acm-d53d40794a5f",
+              "type": "pin_code",
+              "instructions": "Enter your personal code on the keypad left of the big wooden gate, then press the key symbol. The small door in the gate opens."
+            }
+          ],
+          "lock": {
+            "type": "smart_lock",
+            "classification": "primary",
+            "provider": "vendor_a",
+            "externalId": "va-lin-gate",
+            "smartLockResourceId": "sml-66f47d830895",
+            "brand": "Pin pad",
+            "subtype": "pinpad",
+            "solution": null,
+            "defaultCode": null,
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ],
+      "accessGroupExternalId": "va-group-lindenhof"
+    },
+    "houseRules": {
+      "checkOutTime": "11:00",
+      "serviceRestrictions": null,
+      "checkOutInstructions": [
+        {
+          "name": "Keys",
+          "description": "Nothing to return, the door codes stop working at check-out."
+        },
+        {
+          "name": "Trash",
+          "description": "Please take your trash to the bins in the courtyard."
+        }
+      ],
+      "garbageDisposal": {
+        "collectionSchedule": "Restmüll Tue, Bio Thu, Gelbe Tonne every second Fri",
+        "wasteSeparationInfo": "Yellow: packaging. Blue: paper. Brown: food waste. Black: everything else. Glass: containers at the corner of Kollwitzstraße.",
+        "trashLocationInstructions": [
+          {
+            "name": "Bins",
+            "description": "In the courtyard, right side, behind the bike stands."
+          }
+        ],
+        "trashLocationVideo": null
+      },
+      "fireSafetyInstructions": [
+        {
+          "name": "Emergency",
+          "description": "Call 112. Fire extinguisher on every landing of the front building."
+        }
+      ],
+      "firstAidInstructions": [
+        {
+          "name": "First aid kit",
+          "description": "Kitchen, drawer under the sink."
+        }
+      ]
+    },
+    "nearby": [
+      {
+        "title": "Bäckerei Kornfeld",
+        "description": "Bakery next door, opens 6:30, also Sundays until 13:00.",
+        "urls": [],
+        "images": [],
+        "type": "store",
+        "subType": null
+      },
+      {
+        "title": "Tram M10",
+        "description": "Stop 2 minutes away, goes to Hauptbahnhof and Warschauer Straße.",
+        "urls": [],
+        "images": [],
+        "type": "public_transport",
+        "subType": null
+      },
+      {
+        "title": "Mauerpark",
+        "description": "Big park, flea market on Sundays.",
+        "urls": [],
+        "images": [],
+        "type": "park",
+        "subType": null
+      }
+    ],
+    "pointOfContacts": [
+      {
+        "firstName": "",
+        "lastName": "Lindenhof Grundbesitz GmbH",
+        "email": "kontakt@lindenhof-grundbesitz.example",
+        "phone": "+49 30 23125 724",
+        "type": "owner"
+      },
+      {
+        "firstName": "Petra",
+        "lastName": "Brandl",
+        "email": "verwaltung@hv-brandl.example",
+        "phone": "+49 30 23125 061",
+        "type": "property_manager_external"
+      },
+      {
+        "firstName": "Jonas",
+        "lastName": "Albrecht",
+        "email": "jonas.albrecht@arbio.example",
+        "phone": "+49 171 39200 55",
+        "type": "property_manager_arbio"
+      }
+    ],
+    "operationalInfo": {
+      "notes": "Owner: Lindenhof Grundbesitz GmbH (Frau Weiß). Wants a call BEFORE any repair over 300 EUR. Smaller stuff just do and send invoice.\nHV Brandl handles everything in the common areas (central heating front building, roof, courtyard, gate). They are slow on weekends.",
+      "faqs": [],
+      "checkInHints": "Gate code = same code as the apartment, the guest gets one code for everything."
+    },
+    "customFieldValues": {}
+  },
+  {
+    "resourceId": "prp-2907a8a99479",
+    "layer": "property",
+    "pmsId": "7001.7102",
+    "idReference": "PRP-9020",
+    "parent": "7001",
+    "sku": "DE_BER_902_KANALBLICK",
+    "profile": {
+      "name": "Kanalblick",
+      "headline": "New build by the canal in Neukölln",
+      "description": "Modern building from 2019 right at the canal, with elevator and underground garage. Bars, Turkish market and the canal walk at the door.",
+      "address": {
+        "country": "DE",
+        "state": "Berlin",
+        "city": "Berlin",
+        "street": "Am Kanalbogen",
+        "houseNumber": "7",
+        "zipCode": "12047",
+        "geoLocation": {
+          "lat": 52.49,
+          "lng": 13.43
+        },
+        "fullAddress": "Am Kanalbogen 7, 12047 Berlin",
+        "publicAddress": "Am Kanalbogen, 12047 Berlin"
+      },
+      "smartLockCompatible": false,
+      "fees": [
+        {
+          "name": "Cleaning fee",
+          "amount": 75,
+          "currency": "EUR",
+          "type": "per_stay"
+        },
+        {
+          "name": "Garage space",
+          "amount": 15,
+          "currency": "EUR",
+          "type": "per_night"
+        }
+      ]
+    },
+    "accessInfo": {
+      "parking": {
+        "instructions": "Underground garage, entry from the side street (Kanalgasse). Only for apartments with a booked space.",
+        "video": null,
+        "numberOfSpaces": 1,
+        "parkingIncluded": false
+      },
+      "checkInSteps": []
+    },
+    "houseRules": {
+      "checkOutTime": "11:00",
+      "serviceRestrictions": null,
+      "checkOutInstructions": [
+        {
+          "name": "Keys",
+          "description": "Put the keys back into the key box and close it. Turn the dial."
+        }
+      ],
+      "garbageDisposal": {
+        "collectionSchedule": "Daily pick up by the building",
+        "wasteSeparationInfo": "Separate packaging, paper, organic, rest.",
+        "trashLocationInstructions": [
+          {
+            "name": "Bins",
+            "description": "Trash room in the basement, door next to the elevator, -1."
+          }
+        ],
+        "trashLocationVideo": null
+      },
+      "fireSafetyInstructions": [
+        {
+          "name": "Emergency",
+          "description": "Call 112. Emergency exits are marked green."
+        }
+      ],
+      "firstAidInstructions": []
+    },
+    "nearby": [
+      {
+        "title": "Canal walk",
+        "description": "Walk along the Landwehrkanal, Turkish market Tue and Fri.",
+        "urls": [],
+        "images": [],
+        "type": "attraction",
+        "subType": null
+      },
+      {
+        "title": "U8 Schönleinstraße",
+        "description": "8 minutes walk.",
+        "urls": [],
+        "images": [],
+        "type": "public_transport",
+        "subType": null
+      }
+    ],
+    "pointOfContacts": [
+      {
+        "firstName": "Mehmet",
+        "lastName": "Aksoy",
+        "email": "m.aksoy@aksoy-invest.example",
+        "phone": "+49 171 39200 72",
+        "type": "owner"
+      },
+      {
+        "firstName": "Dirk",
+        "lastName": "Sommer",
+        "email": "service@kanalbogen-hv.example",
+        "phone": "+49 30 23125 335",
+        "type": "property_manager_external"
+      },
+      {
+        "firstName": "Jonas",
+        "lastName": "Albrecht",
+        "email": "jonas.albrecht@arbio.example",
+        "phone": "+49 171 39200 55",
+        "type": "property_manager_arbio"
+      }
+    ],
+    "operationalInfo": {
+      "notes": "Owner Mr Aksoy, friendly, prefers WhatsApp. Building HV: Kanalbogen Hausverwaltung (Hr Sommer), garage gate and building door code are theirs.\nBuilding door code changes on the 1st of every month!! HV sends it by mail, somebody has to update the check-in guide.",
+      "faqs": [],
+      "checkInHints": null
+    },
+    "customFieldValues": {}
+  },
+  {
+    "resourceId": "prp-2a58d584daf5",
+    "layer": "property",
+    "pmsId": "7002.7103",
+    "idReference": "PRP-9030",
+    "parent": "7002",
+    "sku": "AT_VIE_903_HOFGARTEN",
+    "profile": {
+      "name": "Hofgarten Residenz",
+      "headline": "Viennese Altbau in Margareten",
+      "description": "A typical Viennese building from 1902 with high ceilings, a small lift and an inner courtyard. Naschmarkt is 10 minutes on foot.",
+      "address": {
+        "country": "AT",
+        "state": "Wien",
+        "city": "Wien",
+        "street": "Hofgartengasse",
+        "houseNumber": "12",
+        "zipCode": "1050",
+        "geoLocation": {
+          "lat": 48.19,
+          "lng": 16.36
+        },
+        "fullAddress": "Hofgartengasse 12, 1050 Wien",
+        "publicAddress": "Hofgartengasse, 1050 Wien"
+      },
+      "smartLockCompatible": true,
+      "fees": [
+        {
+          "name": "Cleaning fee",
+          "amount": 70,
+          "currency": "EUR",
+          "type": "per_stay"
+        }
+      ]
+    },
+    "accessInfo": {
+      "parking": null,
+      "checkInSteps": []
+    },
+    "houseRules": {
+      "checkOutTime": "10:00",
+      "serviceRestrictions": null,
+      "checkOutInstructions": [
+        {
+          "name": "Leave",
+          "description": "Close the windows, switch off the lights, pull the door shut. It locks itself."
+        }
+      ],
+      "garbageDisposal": {
+        "collectionSchedule": "Building service",
+        "wasteSeparationInfo": "Rest, paper, plastic (Gelber Sack), glass at the corner.",
+        "trashLocationInstructions": [
+          {
+            "name": "Bins",
+            "description": "Courtyard, through the door at the end of the ground floor hall."
+          }
+        ],
+        "trashLocationVideo": null
+      },
+      "fireSafetyInstructions": [
+        {
+          "name": "Emergency",
+          "description": "Fire brigade 122, ambulance 144, euro emergency 112."
+        }
+      ],
+      "firstAidInstructions": []
+    },
+    "nearby": [
+      {
+        "title": "Naschmarkt",
+        "description": "Market, closed on Sundays.",
+        "urls": [],
+        "images": [],
+        "type": "attraction",
+        "subType": null
+      },
+      {
+        "title": "U4 Pilgramgasse",
+        "description": "5 minutes walk.",
+        "urls": [],
+        "images": [],
+        "type": "public_transport",
+        "subType": null
+      }
+    ],
+    "pointOfContacts": [
+      {
+        "firstName": "Sabine",
+        "lastName": "Reiter",
+        "email": "sabine.reiter@mail.example",
+        "phone": "+43 000 478 0823",
+        "type": "owner"
+      },
+      {
+        "firstName": "",
+        "lastName": "Hausverwaltung Pichler & Söhne",
+        "email": "office@pichler-hv.example",
+        "phone": "+43 000 865 7933",
+        "type": "property_manager_external"
+      },
+      {
+        "firstName": "Katharina",
+        "lastName": "Gruber",
+        "email": "katharina.gruber@arbio.example",
+        "phone": "+43 000 678 5589",
+        "type": "property_manager_arbio"
+      }
+    ],
+    "operationalInfo": {
+      "notes": "House rules are strict here (Hausordnung). Quiet 22:00 to 06:00. The Hausverwaltung writes to Katharina directly when neighbours complain. Two complaints and the owner gets a letter.",
+      "faqs": [],
+      "checkInHints": null
+    },
+    "customFieldValues": {}
+  },
+  {
+    "resourceId": "prp-6ba760f356ae",
+    "layer": "property",
+    "pmsId": "7002.7104",
+    "idReference": "PRP-9040",
+    "parent": "7002",
+    "sku": "AT_VIE_904_STADTBAHN",
+    "profile": {
+      "name": "Stadtbahnbogen",
+      "headline": "Studio near Westbahnhof",
+      "description": "A small studio in a residential building in the 15th district, 6 minutes to Westbahnhof.",
+      "address": {
+        "country": "AT",
+        "state": "Wien",
+        "city": "Wien",
+        "street": "Stadtbahngasse",
+        "houseNumber": "3",
+        "zipCode": "1150",
+        "geoLocation": {
+          "lat": 48.2,
+          "lng": 16.34
+        },
+        "fullAddress": "Stadtbahngasse 3/14, 1150 Wien",
+        "publicAddress": "Stadtbahngasse, 1150 Wien"
+      },
+      "smartLockCompatible": false,
+      "fees": [
+        {
+          "name": "Cleaning fee",
+          "amount": 45,
+          "currency": "EUR",
+          "type": "per_stay"
+        }
+      ]
+    },
+    "accessInfo": {
+      "parking": null,
+      "checkInSteps": []
+    },
+    "houseRules": {
+      "checkOutTime": "10:00",
+      "serviceRestrictions": null,
+      "checkOutInstructions": [
+        {
+          "name": "Keys",
+          "description": "Leave both keys on the kitchen table and pull the door shut."
+        }
+      ],
+      "garbageDisposal": null,
+      "fireSafetyInstructions": [
+        {
+          "name": "Emergency",
+          "description": "112"
+        }
+      ],
+      "firstAidInstructions": []
+    },
+    "nearby": [
+      {
+        "title": "Westbahnhof",
+        "description": "6 minutes walk. Supermarket open on Sundays inside the station.",
+        "urls": [],
+        "images": [],
+        "type": "central_station",
+        "subType": null
+      }
+    ],
+    "pointOfContacts": [
+      {
+        "firstName": "Herbert",
+        "lastName": "Lechner",
+        "email": "h.lechner@mail.example",
+        "phone": "+43 000 729 7000",
+        "type": "owner"
+      },
+      {
+        "firstName": "Katharina",
+        "lastName": "Gruber",
+        "email": "katharina.gruber@arbio.example",
+        "phone": "+43 000 678 5589",
+        "type": "property_manager_arbio"
+      }
+    ],
+    "operationalInfo": {
+      "notes": "Owner Herr Lechner lives in the same building (top 9). He likes to do things himself. Please tell him before anybody (technician, pest control) goes into the flat.",
+      "faqs": [],
+      "checkInHints": null
+    },
+    "customFieldValues": {}
+  },
+  {
+    "resourceId": "bld-c4dd6b9eba2c",
+    "layer": "building",
+    "pmsId": "7001.7101.7201",
+    "idReference": "BLD-9011",
+    "parent": "7001.7101",
+    "profile": {
+      "wifiDetails": null,
+      "address": null,
+      "smartLockCompatible": true,
+      "photos": []
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-a536b3a42475",
+          "order": 2,
+          "name": "Front building door",
+          "description": null,
+          "accessPoint": "building_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-30788b5a58a8",
+              "type": "open_door",
+              "instructions": "From the courtyard, the front building door is the first door on the left. It is open during the day. From 22:00 to 06:00 use your code on the small keypad."
+            }
+          ],
+          "lock": {
+            "type": "smart_lock",
+            "classification": "primary",
+            "provider": "vendor_a",
+            "externalId": "va-lin-vh",
+            "smartLockResourceId": "sml-32265bcdf9fd",
+            "brand": "Pin pad",
+            "subtype": "pinpad",
+            "solution": null,
+            "defaultCode": null,
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "nearby": [],
+    "operationalInfo": {
+      "notes": "Front building (Vorderhaus): central gas heating and hot water for the whole building, run by HV Brandl. Boiler room in the basement, we have no key.",
+      "faqs": [],
+      "checkInHints": null
+    }
+  },
+  {
+    "resourceId": "bld-650cdd7b0c00",
+    "layer": "building",
+    "pmsId": "7001.7101.7202",
+    "idReference": "BLD-9012",
+    "parent": "7001.7101",
+    "profile": {
+      "wifiDetails": null,
+      "address": null,
+      "smartLockCompatible": true,
+      "photos": []
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-eb9704e5d71a",
+          "order": 2,
+          "name": "Back building door",
+          "description": null,
+          "accessPoint": "building_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-1d1d4e04ec04",
+              "type": "pin_code",
+              "instructions": "Cross the courtyard. The back building (Hinterhaus) door has a keypad on the right. Same code."
+            }
+          ],
+          "lock": {
+            "type": "smart_lock",
+            "classification": "primary",
+            "provider": "vendor_a",
+            "externalId": "va-lin-hh",
+            "smartLockResourceId": "sml-7d15f3398ab7",
+            "brand": "Pin pad",
+            "subtype": "pinpad",
+            "solution": null,
+            "defaultCode": null,
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "nearby": [],
+    "operationalInfo": {
+      "notes": "Back building (Hinterhaus): every flat has its own gas boiler (Gastherme). No lift. Ground floor flats get damp in winter.",
+      "faqs": [],
+      "checkInHints": null
+    }
+  },
+  {
+    "resourceId": "bld-51c890fc63a9",
+    "layer": "building",
+    "pmsId": "7001.7102.7203",
+    "idReference": "BLD-9021",
+    "parent": "7001.7102",
+    "profile": {
+      "wifiDetails": null,
+      "address": null,
+      "smartLockCompatible": false,
+      "photos": []
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-29b6540879d6",
+          "order": 1,
+          "name": "Building door",
+          "description": null,
+          "accessPoint": "building_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-4ecacd419ebe",
+              "type": "pin_code",
+              "instructions": "Type the building code on the keypad next to the bells and press #."
+            }
+          ],
+          "lock": {
+            "type": "keypad",
+            "classification": "primary",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": "Siedle",
+            "subtype": null,
+            "solution": null,
+            "defaultCode": "4471",
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": "Code is set by the building management and changes on the 1st of each month."
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        },
+        {
+          "resourceId": "cis-99b8101ff0e4",
+          "order": 2,
+          "name": "Key box",
+          "description": null,
+          "accessPoint": "apartment_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-ad95731069c4",
+              "type": "key_box",
+              "instructions": "The key boxes are in the bike room, ground floor, door right of the elevator. Find the box with your apartment number and open it with the code from your check-in message."
+            }
+          ],
+          "lock": {
+            "type": "physical_key",
+            "classification": "primary",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": null,
+            "subtype": null,
+            "solution": null,
+            "defaultCode": null,
+            "storageType": "keybox",
+            "storageBrand": "Master Lock 5441",
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "nearby": [],
+    "operationalInfo": {
+      "notes": "Garage gate: remote control per space. Gate sometimes does not react when it is very cold, then press the remote 2 to 3 times and wait. Spare remote is with HV Sommer.",
+      "faqs": [],
+      "checkInHints": null
+    }
+  },
+  {
+    "resourceId": "bld-9582c4544209",
+    "layer": "building",
+    "pmsId": "7002.7103.7204",
+    "idReference": "BLD-9031",
+    "parent": "7002.7103",
+    "profile": {
+      "wifiDetails": null,
+      "address": null,
+      "smartLockCompatible": true,
+      "photos": []
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-8163fd4eb0f0",
+          "order": 1,
+          "name": "Building door",
+          "description": null,
+          "accessPoint": "building_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-7b14d6b27a4f",
+              "type": "pin_code",
+              "instructions": "Keypad on the right of the big entrance door. Enter your code and press the key."
+            }
+          ],
+          "lock": {
+            "type": "smart_lock",
+            "classification": "primary",
+            "provider": "vendor_a",
+            "externalId": "va-hof-door",
+            "smartLockResourceId": "sml-33b4dd22829c",
+            "brand": "Pin pad",
+            "subtype": "pinpad",
+            "solution": null,
+            "defaultCode": null,
+            "storageType": null,
+            "storageBrand": null,
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "nearby": [],
+    "otherDetails": {
+      "elevator": {
+        "available": true,
+        "instructions": "Small old lift for 3 people. Close both inner doors or it will not move."
+      }
+    },
+    "operationalInfo": {
+      "notes": "Hausbesorger (caretaker) Herr Novak, ground floor, only weekdays mornings.",
+      "faqs": [],
+      "checkInHints": null
+    }
+  },
+  {
+    "resourceId": "bld-2f30329d5c94",
+    "layer": "building",
+    "pmsId": "7002.7104.7205",
+    "idReference": "BLD-9041",
+    "parent": "7002.7104",
+    "profile": {
+      "wifiDetails": null,
+      "address": null,
+      "smartLockCompatible": false,
+      "photos": []
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "resourceId": "cis-d49f93302361",
+          "order": 1,
+          "name": "Pick up the keys",
+          "description": "One key opens the building door, one the apartment (top 14, 3rd floor).",
+          "accessPoint": "building_door",
+          "accessMethods": [
+            {
+              "resourceId": "acm-adb1a40e898a",
+              "type": "key_locker",
+              "instructions": "Keys are in a key locker inside the Trafik (kiosk) at the corner Stadtbahngasse / Felberstraße. Show the pickup code from your check-in message. The Trafik is open Mon to Sat 6:00 to 19:00, Sun closed."
+            },
+            {
+              "resourceId": "acm-e9af68d4b160",
+              "type": "handover",
+              "instructions": "Outside the kiosk hours the owner can hand over the keys. Must be arranged in advance."
+            }
+          ],
+          "lock": {
+            "type": "physical_key",
+            "classification": "primary",
+            "provider": null,
+            "externalId": null,
+            "smartLockResourceId": null,
+            "brand": null,
+            "subtype": null,
+            "solution": null,
+            "defaultCode": null,
+            "storageType": "locker",
+            "storageBrand": "KeyPoint",
+            "isVisible": true,
+            "additionalInfo": null
+          },
+          "additionalInfo": null,
+          "images": [],
+          "videoUrl": null
+        }
+      ]
+    },
+    "nearby": [],
+    "operationalInfo": {
+      "notes": "No lift.",
+      "faqs": [],
+      "checkInHints": null
+    }
+  }
+]

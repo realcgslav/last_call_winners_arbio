@@ -1,0 +1,21 @@
+{
+  "snapshotAt": "2026-11-28T10:00:00+01:00",
+  "timezone": "Europe/Berlin",
+  "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+  "note": "All data is invented.",
+  "counts": {
+    "properties.json": 11,
+    "units.json": 10,
+    "reservations.json": 95,
+    "conversations.json": 39,
+    "knowledge.json": 18,
+    "people.json": 33,
+    "smart_locks.json": {
+      "devices": 11,
+      "accessCodes": 70
+    },
+    "cleaning_and_repairs.json": 99,
+    "emails.json": 5,
+    "situations.json": 14
+  }
+}

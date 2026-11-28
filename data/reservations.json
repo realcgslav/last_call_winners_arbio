@@ -1,0 +1,6861 @@
+[
+  {
+    "resourceId": "rsv-daf3e599dedf",
+    "isCurrent": true,
+    "externalId": "95122249",
+    "unitResourceId": "unt-f7264edf7620",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5182418608",
+    "listingName": "Hofgarten Penthouse",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-05-28T21:00:00+02:00",
+    "arrivalDate": "2026-06-12",
+    "departureDate": "2026-06-15",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 809.94,
+    "totalPaid": 809.94,
+    "guest": {
+      "firstName": "Tom",
+      "lastName": "Hartley",
+      "fullName": "Tom Hartley",
+      "email": "thartley.252055@guest.booking.example",
+      "phone": "+44 7700 900 890",
+      "reservationPagePhone": null,
+      "country": "GB",
+      "city": "Bristol",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 717,
+      "nightlyRate": 239,
+      "taxAmount": 22.94,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 107.55
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-4a7cfdeb76a4",
+    "isCurrent": true,
+    "externalId": "98258821",
+    "unitResourceId": "unt-7c8c5824772c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMNXKZCGPG",
+    "listingName": "Hofgarten Family 7",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-09-15T12:00:00+02:00",
+    "arrivalDate": "2026-10-09",
+    "departureDate": "2026-10-12",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 518.92,
+    "totalPaid": 518.92,
+    "guest": {
+      "firstName": "Petra",
+      "lastName": "Kranz",
+      "fullName": "Petra Kranz",
+      "email": "petra-c9cec4@guest.airbnb.example",
+      "phone": "+43 000 968 3227",
+      "reservationPagePhone": null,
+      "country": "AT",
+      "city": "Graz",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 2,
+        "children": 2,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 435,
+      "nightlyRate": 145,
+      "taxAmount": 13.92,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 67.42
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-85d630daec9b",
+    "isCurrent": true,
+    "externalId": "91770969",
+    "unitResourceId": "unt-f781c5368a2e",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMHWLSQSBA",
+    "listingName": "Lindenhof Garden Flat 02",
+    "lifecycleState": "completed",
+    "paymentState": "partially_refunded",
+    "reservationCreatedAt": "2026-09-20T10:00:00+02:00",
+    "arrivalDate": "2026-10-14",
+    "departureDate": "2026-10-18",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 602.5,
+    "totalPaid": 527.5,
+    "guest": {
+      "firstName": "Lisa",
+      "lastName": "Bergström",
+      "fullName": "Lisa Bergström",
+      "email": "lisa-b61d81@guest.airbnb.example",
+      "phone": "+46 70 174 06 44",
+      "reservationPagePhone": null,
+      "country": "SE",
+      "city": "Göteborg",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 2,
+        "children": 1,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 500,
+      "nightlyRate": 125,
+      "taxAmount": 37.5,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 77.5
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-560a670f2e34",
+    "isCurrent": true,
+    "externalId": "94114690",
+    "unitResourceId": "unt-f7264edf7620",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HM76E8WV9M",
+    "listingName": "Hofgarten Penthouse",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-08T14:00:00+02:00",
+    "arrivalDate": "2026-10-30",
+    "departureDate": "2026-11-03",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 932.75,
+    "totalPaid": 932.75,
+    "guest": {
+      "firstName": "Alessandro",
+      "lastName": "Ferri",
+      "fullName": "Alessandro Ferri",
+      "email": "alessandro-208c1d@guest.airbnb.example",
+      "phone": "+39 000 150 0596",
+      "reservationPagePhone": null,
+      "country": "IT",
+      "city": "Milano",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "it"
+    },
+    "pricing": {
+      "accommodation": 836,
+      "nightlyRate": 209,
+      "taxAmount": 26.75,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 129.58
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-8e182e9a7ff1",
+    "isCurrent": true,
+    "externalId": "91669763",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5173320245",
+    "listingName": "Hofgarten Classic 3",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-24T22:30:00+02:00",
+    "arrivalDate": "2026-11-02",
+    "departureDate": "2026-11-09",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 1305.3,
+    "totalPaid": 1305.3,
+    "guest": {
+      "firstName": "Michał",
+      "lastName": "Wiśniewska",
+      "fullName": "Michał Wiśniewska",
+      "email": "mwisniewska.867394@guest.booking.example",
+      "phone": "+48 000 303 6500",
+      "reservationPagePhone": null,
+      "country": "PL",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 1197,
+      "nightlyRate": 171,
+      "taxAmount": 38.3,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 179.55
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-67380dda5a2b",
+    "isCurrent": true,
+    "externalId": "91086361",
+    "unitResourceId": "unt-7c8c5824772c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "homeaway",
+    "channelId": 2002,
+    "channelReservationId": "HA-6R2YCC",
+    "listingName": "Hofgarten Family 7",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-28T19:42:00+01:00",
+    "arrivalDate": "2026-11-02",
+    "departureDate": "2026-11-06",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 771.76,
+    "totalPaid": 771.76,
+    "guest": {
+      "firstName": "Elif",
+      "lastName": "Şahin",
+      "fullName": "Elif Şahin",
+      "email": "elif.6bc421@messages.homeaway.example",
+      "phone": "+90 000 029 9901",
+      "reservationPagePhone": null,
+      "country": "TR",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "business",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 680,
+      "nightlyRate": 170,
+      "taxAmount": 21.76,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 54.4
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-42b1633baf0b",
+    "isCurrent": true,
+    "externalId": "96215623",
+    "unitResourceId": "unt-01c572fed84c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5137994856",
+    "listingName": "Kanalblick Loft",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-03T23:24:00+02:00",
+    "arrivalDate": "2026-11-02",
+    "departureDate": "2026-11-05",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 707.1,
+    "totalPaid": 707.1,
+    "guest": {
+      "firstName": "Harry",
+      "lastName": "Evans",
+      "fullName": "Harry Evans",
+      "email": "hevans.878820@guest.booking.example",
+      "phone": "+44 7700 900 699",
+      "reservationPagePhone": null,
+      "country": "GB",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 588,
+      "nightlyRate": 196,
+      "taxAmount": 44.1,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 88.2
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-48b8fa371282",
+    "isCurrent": true,
+    "externalId": "95893229",
+    "unitResourceId": "unt-f781c5368a2e",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMF8YAXNYA",
+    "listingName": "Lindenhof Garden Flat 02",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-09-03T07:05:00+02:00",
+    "arrivalDate": "2026-11-02",
+    "departureDate": "2026-11-05",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 526.17,
+    "totalPaid": 526.17,
+    "guest": {
+      "firstName": "Michael",
+      "lastName": "Martinez",
+      "fullName": "Michael Martinez",
+      "email": "michael-1852e9@guest.airbnb.example",
+      "phone": "+1 303 555 0185",
+      "reservationPagePhone": null,
+      "country": "US",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 3,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 429,
+      "nightlyRate": 143,
+      "taxAmount": 32.17,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 66.5
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-7b327792c91b",
+    "isCurrent": true,
+    "externalId": "93751555",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMX4X42YSV",
+    "listingName": "Lindenhof Loft 31",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-03T22:58:00+02:00",
+    "arrivalDate": "2026-11-02",
+    "departureDate": "2026-11-05",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 642.27,
+    "totalPaid": 642.27,
+    "guest": {
+      "firstName": "Emily",
+      "lastName": "Ashdown",
+      "fullName": "Emily Ashdown",
+      "email": "emily-768071@guest.airbnb.example",
+      "phone": "+44 7700 900 976",
+      "reservationPagePhone": null,
+      "country": "GB",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 3,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 537,
+      "nightlyRate": 179,
+      "taxAmount": 40.27,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 83.23
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-6d9f319dbe3f",
+    "isCurrent": true,
+    "externalId": "94740290",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "homeaway",
+    "channelId": 2002,
+    "channelReservationId": "HA-N0G16Y",
+    "listingName": "Lindenhof Studio 11",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-12T17:32:00+02:00",
+    "arrivalDate": "2026-11-02",
+    "departureDate": "2026-11-04",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 312.25,
+    "totalPaid": 312.25,
+    "guest": {
+      "firstName": "Felix",
+      "lastName": "Krüger",
+      "fullName": "Felix Krüger",
+      "email": "felix.88d560@messages.homeaway.example",
+      "phone": "+49 171 39200 45",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 230,
+      "nightlyRate": 115,
+      "taxAmount": 17.25,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 18.4
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-c92d03396d99",
+    "isCurrent": true,
+    "externalId": "95546859",
+    "unitResourceId": "unt-cab3955b7c25",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HM83Z7KXQ4",
+    "listingName": "Stadtbahn Studio",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-12T17:27:00+02:00",
+    "arrivalDate": "2026-11-02",
+    "departureDate": "2026-11-08",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 404.14,
+    "totalPaid": 404.14,
+    "guest": {
+      "firstName": "Katrin",
+      "lastName": "Gruber",
+      "fullName": "Katrin Gruber",
+      "email": "katrin-d38f1f@guest.airbnb.example",
+      "phone": "+43 000 037 1682",
+      "reservationPagePhone": null,
+      "country": "AT",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 348,
+      "nightlyRate": 58,
+      "taxAmount": 11.14,
+      "cleaningFee": 45,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 53.94
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-bb2a308a157f",
+    "isCurrent": true,
+    "externalId": "94949505",
+    "unitResourceId": "unt-f7264edf7620",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "direct",
+    "channelId": 0,
+    "channelReservationId": "DIR-19471",
+    "listingName": "Hofgarten Penthouse",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-09-19T16:24:00+02:00",
+    "arrivalDate": "2026-11-03",
+    "departureDate": "2026-11-06",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 630.38,
+    "totalPaid": 630.38,
+    "guest": {
+      "firstName": "Ashley",
+      "lastName": "Martinez",
+      "fullName": "Ashley Martinez",
+      "email": "ashley.martinez@mail.example",
+      "phone": "+1 303 555 0180",
+      "reservationPagePhone": null,
+      "country": "US",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 543,
+      "nightlyRate": 181,
+      "taxAmount": 17.38,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 0.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-5642259ce8f7",
+    "isCurrent": true,
+    "externalId": "90975857",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "expedia",
+    "channelId": 2007,
+    "channelReservationId": "721987387",
+    "listingName": "Kanalblick Work and Stay",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-25T18:13:00+01:00",
+    "arrivalDate": "2026-11-03",
+    "departureDate": "2026-11-05",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 399.65,
+    "totalPaid": 399.65,
+    "guest": {
+      "firstName": "Erik",
+      "lastName": "Nyberg",
+      "fullName": "Erik Nyberg",
+      "email": "cd9759b0de@m.expediapartnercentral.example",
+      "phone": "+46 70 174 06 42",
+      "reservationPagePhone": null,
+      "country": "SE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 302,
+      "nightlyRate": 151,
+      "taxAmount": 22.65,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 54.36
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_3_days"
+  },
+  {
+    "resourceId": "rsv-0d93fdee3c04",
+    "isCurrent": true,
+    "externalId": "94086472",
+    "unitResourceId": "unt-6afae923ccc8",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "homeaway",
+    "channelId": 2002,
+    "channelReservationId": "HA-FAX03T",
+    "listingName": "Lindenhof Balcony 21",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-09-19T13:56:00+02:00",
+    "arrivalDate": "2026-11-03",
+    "departureDate": "2026-11-09",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 832.55,
+    "totalPaid": 832.55,
+    "guest": {
+      "firstName": "Katrin",
+      "lastName": "Moser",
+      "fullName": "Katrin Moser",
+      "email": "katrin.831357@messages.homeaway.example",
+      "phone": "+43 000 142 7460",
+      "reservationPagePhone": null,
+      "country": "AT",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 714,
+      "nightlyRate": 119,
+      "taxAmount": 53.55,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 57.12
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-c8c2dfb47602",
+    "isCurrent": true,
+    "externalId": "95447849",
+    "unitResourceId": "unt-01c572fed84c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "direct",
+    "channelId": 0,
+    "channelReservationId": "DIR-13306",
+    "listingName": "Kanalblick Loft",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-15T09:39:00+02:00",
+    "arrivalDate": "2026-11-05",
+    "departureDate": "2026-11-08",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 668.4,
+    "totalPaid": 668.4,
+    "guest": {
+      "firstName": "Michael",
+      "lastName": "Whitaker",
+      "fullName": "Michael Whitaker",
+      "email": "michael.whitaker@mail.example",
+      "phone": "+1 303 555 0148",
+      "reservationPagePhone": null,
+      "country": "US",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 552,
+      "nightlyRate": 184,
+      "taxAmount": 41.4,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 0.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-35ac6d10e753",
+    "isCurrent": true,
+    "externalId": "96471802",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5135387736",
+    "listingName": "Kanalblick Work and Stay",
+    "lifecycleState": "completed",
+    "paymentState": "partially_refunded",
+    "reservationCreatedAt": "2026-10-15T09:00:00+02:00",
+    "arrivalDate": "2026-11-05",
+    "departureDate": "2026-11-09",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 500.7,
+    "totalPaid": 480.7,
+    "guest": {
+      "firstName": "Lucas",
+      "lastName": "Martin",
+      "fullName": "Lucas Martin",
+      "email": "lmartin.428092@guest.booking.example",
+      "phone": "+33 6 39 98 72 99",
+      "reservationPagePhone": null,
+      "country": "FR",
+      "city": "Lille",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "fr"
+    },
+    "pricing": {
+      "accommodation": 396,
+      "nightlyRate": 99,
+      "taxAmount": 29.7,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 59.4
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "non_refundable"
+  },
+  {
+    "resourceId": "rsv-20bd6262100b",
+    "isCurrent": true,
+    "externalId": "93395633",
+    "unitResourceId": "unt-7c8c5824772c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HM94CL797Q",
+    "listingName": "Hofgarten Family 7",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-23T17:51:00+02:00",
+    "arrivalDate": "2026-11-06",
+    "departureDate": "2026-11-13",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 1579.82,
+    "totalPaid": 1579.82,
+    "guest": {
+      "firstName": "Lukas",
+      "lastName": "Wolf",
+      "fullName": "Lukas Wolf",
+      "email": "lukas-d5751b@guest.airbnb.example",
+      "phone": "+49 171 39200 65",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 1,
+        "children": 2,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 1463,
+      "nightlyRate": 209,
+      "taxAmount": 46.82,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 226.76
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-9d33a4603ab9",
+    "isCurrent": true,
+    "externalId": "94417874",
+    "unitResourceId": "unt-f7264edf7620",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5115478180",
+    "listingName": "Hofgarten Penthouse",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-07T19:22:00+02:00",
+    "arrivalDate": "2026-11-06",
+    "departureDate": "2026-11-09",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 667.53,
+    "totalPaid": 667.53,
+    "guest": {
+      "firstName": "Elin",
+      "lastName": "Lindqvist",
+      "fullName": "Elin Lindqvist",
+      "email": "elindqvist.412123@guest.booking.example",
+      "phone": "+46 70 174 06 60",
+      "reservationPagePhone": null,
+      "country": "SE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 579,
+      "nightlyRate": 193,
+      "taxAmount": 18.53,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 86.85
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "non_refundable"
+  },
+  {
+    "resourceId": "rsv-b38dc5e52f75",
+    "isCurrent": true,
+    "externalId": "97713674",
+    "unitResourceId": "unt-f781c5368a2e",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMANTYTL48",
+    "listingName": "Lindenhof Garden Flat 02",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-23T07:12:00+02:00",
+    "arrivalDate": "2026-11-06",
+    "departureDate": "2026-11-09",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 522.95,
+    "totalPaid": 522.95,
+    "guest": {
+      "firstName": "Lucía",
+      "lastName": "Martín",
+      "fullName": "Lucía Martín",
+      "email": "lucia-d7b87b@guest.airbnb.example",
+      "phone": "+34 000 477 4639",
+      "reservationPagePhone": null,
+      "country": "ES",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 3,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "es"
+    },
+    "pricing": {
+      "accommodation": 426,
+      "nightlyRate": 142,
+      "taxAmount": 31.95,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 66.03
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-a85328784938",
+    "isCurrent": true,
+    "externalId": "90102481",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5166135882",
+    "listingName": "Lindenhof Loft 31",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-07T12:01:00+02:00",
+    "arrivalDate": "2026-11-06",
+    "departureDate": "2026-11-10",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 839.0,
+    "totalPaid": 839.0,
+    "guest": {
+      "firstName": "Marco",
+      "lastName": "Conti",
+      "fullName": "Marco Conti",
+      "email": "mconti.502451@guest.booking.example",
+      "phone": "+39 000 827 6395",
+      "reservationPagePhone": null,
+      "country": "IT",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "business",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "it"
+    },
+    "pricing": {
+      "accommodation": 720,
+      "nightlyRate": 180,
+      "taxAmount": 54.0,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 108.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-2bd52ea68508",
+    "isCurrent": true,
+    "externalId": "93198028",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5195842902",
+    "listingName": "Lindenhof Studio 11",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-28T18:40:00+01:00",
+    "arrivalDate": "2026-11-06",
+    "departureDate": "2026-11-12",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 729.35,
+    "totalPaid": 729.35,
+    "guest": {
+      "firstName": "Reto",
+      "lastName": "Meier",
+      "fullName": "Reto Meier",
+      "email": "rmeier.138855@guest.booking.example",
+      "phone": "+41 000 817 7666",
+      "reservationPagePhone": null,
+      "country": "CH",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 618,
+      "nightlyRate": 103,
+      "taxAmount": 46.35,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 92.7
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-172663a7df8c",
+    "isCurrent": true,
+    "externalId": "91040972",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "direct",
+    "channelId": 0,
+    "channelReservationId": "DIR-67495",
+    "listingName": "Hofgarten Classic 3",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-19T16:55:00+02:00",
+    "arrivalDate": "2026-11-09",
+    "departureDate": "2026-11-11",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 389.92,
+    "totalPaid": 389.92,
+    "guest": {
+      "firstName": "Paul",
+      "lastName": "Neumann",
+      "fullName": "Paul Neumann",
+      "email": "paul.neumann@mail.example",
+      "phone": "+49 171 39200 80",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 310,
+      "nightlyRate": 155,
+      "taxAmount": 9.92,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 0.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-b4009559be7f",
+    "isCurrent": true,
+    "externalId": "90347189",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5105417842",
+    "listingName": "Kanalblick Work and Stay",
+    "lifecycleState": "completed",
+    "paymentState": "partially_refunded",
+    "reservationCreatedAt": "2026-10-25T18:00:00+02:00",
+    "arrivalDate": "2026-11-09",
+    "departureDate": "2026-11-14",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 596.38,
+    "totalPaid": 499.38,
+    "guest": {
+      "firstName": "Nina",
+      "lastName": "Petrova",
+      "fullName": "Nina Petrova",
+      "email": "npetrova.750780@guest.booking.example",
+      "phone": "+359 000 367 1346",
+      "reservationPagePhone": null,
+      "country": "BG",
+      "city": "Sofia",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "business",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 485,
+      "nightlyRate": 97,
+      "taxAmount": 36.38,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 72.75
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "non_refundable"
+  },
+  {
+    "resourceId": "rsv-95e8c122119d",
+    "isCurrent": true,
+    "externalId": "93694731",
+    "unitResourceId": "unt-f781c5368a2e",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMX6TJ9MD5",
+    "listingName": "Lindenhof Garden Flat 02",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-07T14:14:00+01:00",
+    "arrivalDate": "2026-11-09",
+    "departureDate": "2026-11-12",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 655.17,
+    "totalPaid": 655.17,
+    "guest": {
+      "firstName": "Chiara",
+      "lastName": "Marino",
+      "fullName": "Chiara Marino",
+      "email": "chiara-bcb125@guest.airbnb.example",
+      "phone": "+39 000 905 0709",
+      "reservationPagePhone": null,
+      "country": "IT",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "it"
+    },
+    "pricing": {
+      "accommodation": 549,
+      "nightlyRate": 183,
+      "taxAmount": 41.17,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 85.09
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-d5def01730d8",
+    "isCurrent": true,
+    "externalId": "93942114",
+    "unitResourceId": "unt-6afae923ccc8",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5121096241",
+    "listingName": "Lindenhof Balcony 21",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-19T13:34:00+02:00",
+    "arrivalDate": "2026-11-09",
+    "departureDate": "2026-11-12",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 490.7,
+    "totalPaid": 490.7,
+    "guest": {
+      "firstName": "Michael",
+      "lastName": "Martinez",
+      "fullName": "Michael Martinez",
+      "email": "mmartinez.912994@guest.booking.example",
+      "phone": "+1 303 555 0139",
+      "reservationPagePhone": null,
+      "country": "US",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 396,
+      "nightlyRate": 132,
+      "taxAmount": 29.7,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 59.4
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-bb0f19fd964b",
+    "isCurrent": true,
+    "externalId": "90985454",
+    "unitResourceId": "unt-f7264edf7620",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5107829113",
+    "listingName": "Hofgarten Penthouse",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-08T23:19:00+01:00",
+    "arrivalDate": "2026-11-10",
+    "departureDate": "2026-11-14",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 874.96,
+    "totalPaid": 874.96,
+    "guest": {
+      "firstName": "Marie",
+      "lastName": "Neumann",
+      "fullName": "Marie Neumann",
+      "email": "mneumann.952346@guest.booking.example",
+      "phone": "+49 171 39200 50",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 3,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "business",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 780,
+      "nightlyRate": 195,
+      "taxAmount": 24.96,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 117.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-f91dd2f059de",
+    "isCurrent": true,
+    "externalId": "92780411",
+    "unitResourceId": "unt-01c572fed84c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMRLDC5Y3R",
+    "listingName": "Kanalblick Loft",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-20T19:23:00+02:00",
+    "arrivalDate": "2026-11-10",
+    "departureDate": "2026-11-12",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 494.25,
+    "totalPaid": 494.25,
+    "guest": {
+      "firstName": "Lukas",
+      "lastName": "Becker",
+      "fullName": "Lukas Becker",
+      "email": "lukas-537cc7@guest.airbnb.example",
+      "phone": "+49 171 39200 18",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 3,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 390,
+      "nightlyRate": 195,
+      "taxAmount": 29.25,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 60.45
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-4008fed7aa7f",
+    "isCurrent": true,
+    "externalId": "98119981",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMBAJQ833V",
+    "listingName": "Lindenhof Loft 31",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-01T09:33:00+02:00",
+    "arrivalDate": "2026-11-10",
+    "departureDate": "2026-11-14",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 585.3,
+    "totalPaid": 585.3,
+    "guest": {
+      "firstName": "Owen",
+      "lastName": "Garrity",
+      "fullName": "Owen Garrity",
+      "email": "owen-f235f9@guest.airbnb.example",
+      "phone": "+353 89 011 0120",
+      "reservationPagePhone": null,
+      "country": "IE",
+      "city": "Cork",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 484,
+      "nightlyRate": 121,
+      "taxAmount": 36.3,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 75.02
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-5c66ce08535e",
+    "isCurrent": true,
+    "externalId": "90959148",
+    "unitResourceId": "unt-cab3955b7c25",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "expedia",
+    "channelId": 2007,
+    "channelReservationId": "723527741",
+    "listingName": "Stadtbahn Studio",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-20T14:35:00+02:00",
+    "arrivalDate": "2026-11-10",
+    "departureDate": "2026-11-12",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 208.06,
+    "totalPaid": 208.06,
+    "guest": {
+      "firstName": "Erik",
+      "lastName": "Lindqvist",
+      "fullName": "Erik Lindqvist",
+      "email": "a6d8f363ea@m.expediapartnercentral.example",
+      "phone": "+46 70 174 06 88",
+      "reservationPagePhone": null,
+      "country": "SE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 158,
+      "nightlyRate": 79,
+      "taxAmount": 5.06,
+      "cleaningFee": 45,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 28.44
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_3_days"
+  },
+  {
+    "resourceId": "rsv-662e88ace0a0",
+    "isCurrent": true,
+    "externalId": "94599349",
+    "unitResourceId": "unt-01c572fed84c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMSHPPYUQH",
+    "listingName": "Kanalblick Loft",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-22T12:38:00+02:00",
+    "arrivalDate": "2026-11-12",
+    "departureDate": "2026-11-15",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 674.85,
+    "totalPaid": 674.85,
+    "guest": {
+      "firstName": "Fleur",
+      "lastName": "Visser",
+      "fullName": "Fleur Visser",
+      "email": "fleur-299332@guest.airbnb.example",
+      "phone": "+31 000 333 3006",
+      "reservationPagePhone": null,
+      "country": "NL",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 558,
+      "nightlyRate": 186,
+      "taxAmount": 41.85,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 86.49
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-2651b763ac68",
+    "isCurrent": true,
+    "externalId": "93137838",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "direct",
+    "channelId": 0,
+    "channelReservationId": "DIR-51698",
+    "listingName": "Lindenhof Studio 11",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-09-28T20:04:00+02:00",
+    "arrivalDate": "2026-11-12",
+    "departureDate": "2026-11-16",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 645.5,
+    "totalPaid": 645.5,
+    "guest": {
+      "firstName": "Emily",
+      "lastName": "Pryce",
+      "fullName": "Emily Pryce",
+      "email": "emily.pryce@mail.example",
+      "phone": "+44 7700 900 063",
+      "reservationPagePhone": null,
+      "country": "GB",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 540,
+      "nightlyRate": 135,
+      "taxAmount": 40.5,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 0.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-9cebaa8d84bd",
+    "isCurrent": true,
+    "externalId": "99458380",
+    "unitResourceId": "unt-6afae923ccc8",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMX976MHGR",
+    "listingName": "Lindenhof Balcony 21",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-03T17:36:00+01:00",
+    "arrivalDate": "2026-11-12",
+    "departureDate": "2026-11-15",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 500.38,
+    "totalPaid": 500.38,
+    "guest": {
+      "firstName": "Lea",
+      "lastName": "Lange",
+      "fullName": "Lea Lange",
+      "email": "lea-37622b@guest.airbnb.example",
+      "phone": "+49 171 39200 43",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 405,
+      "nightlyRate": 135,
+      "taxAmount": 30.38,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 62.77
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-6c630ad648ef",
+    "isCurrent": true,
+    "externalId": "90362551",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HM3XSC8VFT",
+    "listingName": "Hofgarten Classic 3",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-14T13:59:00+02:00",
+    "arrivalDate": "2026-11-13",
+    "departureDate": "2026-11-16",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 481.77,
+    "totalPaid": 481.77,
+    "guest": {
+      "firstName": "Marie",
+      "lastName": "Wolf",
+      "fullName": "Marie Wolf",
+      "email": "marie-21756b@guest.airbnb.example",
+      "phone": "+49 171 39200 44",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 399,
+      "nightlyRate": 133,
+      "taxAmount": 12.77,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 61.84
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-7e5ab1a11a3e",
+    "isCurrent": true,
+    "externalId": "97433433",
+    "unitResourceId": "unt-7c8c5824772c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMX5R3834V",
+    "listingName": "Hofgarten Family 7",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-14T20:08:00+02:00",
+    "arrivalDate": "2026-11-13",
+    "departureDate": "2026-11-19",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 1178.37,
+    "totalPaid": 1178.37,
+    "guest": {
+      "firstName": "Thijs",
+      "lastName": "Bakker",
+      "fullName": "Thijs Bakker",
+      "email": "thijs-f5b57c@guest.airbnb.example",
+      "phone": "+31 000 025 3656",
+      "reservationPagePhone": null,
+      "country": "NL",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 1,
+        "children": 2,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 1074,
+      "nightlyRate": 179,
+      "taxAmount": 34.37,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 166.47
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-7a5a70474cef",
+    "isCurrent": true,
+    "externalId": "94246234",
+    "unitResourceId": "unt-cab3955b7c25",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMFNYFEQYD",
+    "listingName": "Stadtbahn Studio",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-14T12:40:00+02:00",
+    "arrivalDate": "2026-11-13",
+    "departureDate": "2026-11-16",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 320.54,
+    "totalPaid": 320.54,
+    "guest": {
+      "firstName": "Manon",
+      "lastName": "Fontaine",
+      "fullName": "Manon Fontaine",
+      "email": "manon-783ae7@guest.airbnb.example",
+      "phone": "+33 6 39 98 79 49",
+      "reservationPagePhone": null,
+      "country": "FR",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "fr"
+    },
+    "pricing": {
+      "accommodation": 267,
+      "nightlyRate": 89,
+      "taxAmount": 8.54,
+      "cleaningFee": 45,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 41.38
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-299bd9eacc89",
+    "isCurrent": true,
+    "externalId": "90502516",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5195793454",
+    "listingName": "Lindenhof Loft 31",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-09-15T23:04:00+02:00",
+    "arrivalDate": "2026-11-14",
+    "departureDate": "2026-11-18",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 740.1,
+    "totalPaid": 740.1,
+    "guest": {
+      "firstName": "Fleur",
+      "lastName": "de Vries",
+      "fullName": "Fleur de Vries",
+      "email": "fdevries.645482@guest.booking.example",
+      "phone": "+31 000 297 5653",
+      "reservationPagePhone": null,
+      "country": "NL",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 628,
+      "nightlyRate": 157,
+      "taxAmount": 47.1,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 94.2
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-4cd77b3da664",
+    "isCurrent": true,
+    "externalId": "95246802",
+    "unitResourceId": "unt-f781c5368a2e",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5130466987",
+    "listingName": "Lindenhof Garden Flat 02",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-09-16T16:48:00+02:00",
+    "arrivalDate": "2026-11-15",
+    "departureDate": "2026-11-18",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 510.05,
+    "totalPaid": 510.05,
+    "guest": {
+      "firstName": "Jan",
+      "lastName": "Lange",
+      "fullName": "Jan Lange",
+      "email": "jlange.111675@guest.booking.example",
+      "phone": "+49 171 39200 32",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 1,
+        "children": 3,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 414,
+      "nightlyRate": 138,
+      "taxAmount": 31.05,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 62.1
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-a0f1ca9fe5a7",
+    "isCurrent": true,
+    "externalId": "93930356",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5119783149",
+    "listingName": "Hofgarten Classic 3",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-30T10:00:00+01:00",
+    "arrivalDate": "2026-11-16",
+    "departureDate": "2026-11-20",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 561.23,
+    "totalPaid": 561.23,
+    "guest": {
+      "firstName": "Oliver",
+      "lastName": "Grant",
+      "fullName": "Oliver Grant",
+      "email": "ogrant.285659@guest.booking.example",
+      "phone": "+44 7700 900 243",
+      "reservationPagePhone": null,
+      "country": "GB",
+      "city": "Edinburgh",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 476,
+      "nightlyRate": 119,
+      "taxAmount": 15.23,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 71.4
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "non_refundable"
+  },
+  {
+    "resourceId": "rsv-bfd31c99761f",
+    "isCurrent": true,
+    "externalId": "97508832",
+    "unitResourceId": "unt-f7264edf7620",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMQ7N48YG7",
+    "listingName": "Hofgarten Penthouse",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-02T20:26:00+01:00",
+    "arrivalDate": "2026-11-16",
+    "departureDate": "2026-11-20",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 932.75,
+    "totalPaid": 932.75,
+    "guest": {
+      "firstName": "Laura",
+      "lastName": "Becker",
+      "fullName": "Laura Becker",
+      "email": "laura-3c43b0@guest.airbnb.example",
+      "phone": "+49 171 39200 70",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 836,
+      "nightlyRate": 209,
+      "taxAmount": 26.75,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 129.58
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-cc56b7e67940",
+    "isCurrent": true,
+    "externalId": "96711869",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HM5GCWWYBR",
+    "listingName": "Kanalblick Work and Stay",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-26T20:48:00+01:00",
+    "arrivalDate": "2026-11-16",
+    "departureDate": "2026-11-21",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 1015.62,
+    "totalPaid": 1015.62,
+    "guest": {
+      "firstName": "Manon",
+      "lastName": "Dubois",
+      "fullName": "Manon Dubois",
+      "email": "manon-2c31e3@guest.airbnb.example",
+      "phone": "+33 6 39 98 85 01",
+      "reservationPagePhone": null,
+      "country": "FR",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "business",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "fr"
+    },
+    "pricing": {
+      "accommodation": 875,
+      "nightlyRate": 175,
+      "taxAmount": 65.62,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 135.62
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-b2b840e2179a",
+    "isCurrent": true,
+    "externalId": "95262577",
+    "unitResourceId": "unt-cab3955b7c25",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMZ4L3GLAE",
+    "listingName": "Stadtbahn Studio",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-01T08:00:00+01:00",
+    "arrivalDate": "2026-11-16",
+    "departureDate": "2026-11-20",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 313.32,
+    "totalPaid": 313.32,
+    "guest": {
+      "firstName": "Felipe",
+      "lastName": "Andrade",
+      "fullName": "Felipe Andrade",
+      "email": "felipe-2b9372@guest.airbnb.example",
+      "phone": "+55 000 657 2091",
+      "reservationPagePhone": null,
+      "country": "BR",
+      "city": "São Paulo",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 260,
+      "nightlyRate": 65,
+      "taxAmount": 8.32,
+      "cleaningFee": 45,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 40.3
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-71e91eba2d26",
+    "isCurrent": true,
+    "externalId": "92463477",
+    "unitResourceId": "unt-01c572fed84c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMGE3B4DGV",
+    "listingName": "Kanalblick Loft",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-22T20:00:00+02:00",
+    "arrivalDate": "2026-11-17",
+    "departureDate": "2026-11-21",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 827.5,
+    "totalPaid": 827.5,
+    "guest": {
+      "firstName": "Sofia",
+      "lastName": "Rinaldi",
+      "fullName": "Sofia Rinaldi",
+      "email": "sofia-606c45@guest.airbnb.example",
+      "phone": "+39 000 885 8060",
+      "reservationPagePhone": null,
+      "country": "IT",
+      "city": "Torino",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "it"
+    },
+    "pricing": {
+      "accommodation": 700,
+      "nightlyRate": 175,
+      "taxAmount": 52.5,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 108.5
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-c955a94875d4",
+    "isCurrent": true,
+    "externalId": "95619496",
+    "unitResourceId": "unt-6afae923ccc8",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMD4V9BKRH",
+    "listingName": "Lindenhof Balcony 21",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-08T14:32:00+01:00",
+    "arrivalDate": "2026-11-17",
+    "departureDate": "2026-11-19",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 273.55,
+    "totalPaid": 273.55,
+    "guest": {
+      "firstName": "Anna",
+      "lastName": "Becker",
+      "fullName": "Anna Becker",
+      "email": "anna-8418a8@guest.airbnb.example",
+      "phone": "+49 171 39200 26",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 194,
+      "nightlyRate": 97,
+      "taxAmount": 14.55,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 30.07
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-d6609d20362d",
+    "isCurrent": true,
+    "externalId": "93373877",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5185894383",
+    "listingName": "Lindenhof Loft 31",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-04T21:22:00+02:00",
+    "arrivalDate": "2026-11-18",
+    "departureDate": "2026-11-25",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 1231.38,
+    "totalPaid": 1231.38,
+    "guest": {
+      "firstName": "Amelia",
+      "lastName": "Taylor",
+      "fullName": "Amelia Taylor",
+      "email": "ataylor.868681@guest.booking.example",
+      "phone": "+44 7700 900 032",
+      "reservationPagePhone": null,
+      "country": "GB",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 1085,
+      "nightlyRate": 155,
+      "taxAmount": 81.38,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 162.75
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "non_refundable"
+  },
+  {
+    "resourceId": "rsv-10a948a7a07d",
+    "isCurrent": true,
+    "externalId": "90927239",
+    "unitResourceId": "unt-f781c5368a2e",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5155644062",
+    "listingName": "Lindenhof Garden Flat 02",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-05T08:30:00+01:00",
+    "arrivalDate": "2026-11-19",
+    "departureDate": "2026-11-22",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 603.57,
+    "totalPaid": 603.57,
+    "guest": {
+      "firstName": "Michael",
+      "lastName": "Martinez",
+      "fullName": "Michael Martinez",
+      "email": "mmartinez.376435@guest.booking.example",
+      "phone": "+1 303 555 0118",
+      "reservationPagePhone": null,
+      "country": "US",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 501,
+      "nightlyRate": 167,
+      "taxAmount": 37.57,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 75.15
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-22cd3010c888",
+    "isCurrent": true,
+    "externalId": "92400411",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HM9NK6FMB3",
+    "listingName": "Hofgarten Classic 3",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-18T12:54:00+01:00",
+    "arrivalDate": "2026-11-20",
+    "departureDate": "2026-11-23",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 518.92,
+    "totalPaid": 518.92,
+    "guest": {
+      "firstName": "Luca",
+      "lastName": "Conti",
+      "fullName": "Luca Conti",
+      "email": "luca-5254c0@guest.airbnb.example",
+      "phone": "+39 000 921 2868",
+      "reservationPagePhone": null,
+      "country": "IT",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "it"
+    },
+    "pricing": {
+      "accommodation": 435,
+      "nightlyRate": 145,
+      "taxAmount": 13.92,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 67.42
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-6c99ead6c7ed",
+    "isCurrent": true,
+    "externalId": "97310516",
+    "unitResourceId": "unt-f7264edf7620",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5146242843",
+    "listingName": "Hofgarten Penthouse",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-21T09:13:00+02:00",
+    "arrivalDate": "2026-11-20",
+    "departureDate": "2026-11-24",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 969.9,
+    "totalPaid": 969.9,
+    "guest": {
+      "firstName": "Felix",
+      "lastName": "Becker",
+      "fullName": "Felix Becker",
+      "email": "fbecker.792816@guest.booking.example",
+      "phone": "+49 171 39200 84",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 872,
+      "nightlyRate": 218,
+      "taxAmount": 27.9,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 130.8
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-db04aee09c62",
+    "isCurrent": true,
+    "externalId": "93509482",
+    "unitResourceId": "unt-6afae923ccc8",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMWJV6TU8B",
+    "listingName": "Lindenhof Balcony 21",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-21T21:18:00+02:00",
+    "arrivalDate": "2026-11-20",
+    "departureDate": "2026-11-23",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 393.95,
+    "totalPaid": 393.95,
+    "guest": {
+      "firstName": "Lukas",
+      "lastName": "Wolf",
+      "fullName": "Lukas Wolf",
+      "email": "lukas-53e63c@guest.airbnb.example",
+      "phone": "+49 171 39200 26",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 2,
+        "children": 1,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 306,
+      "nightlyRate": 102,
+      "taxAmount": 22.95,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 47.43
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-ed0f6873ac40",
+    "isCurrent": true,
+    "externalId": "94925703",
+    "unitResourceId": "unt-cab3955b7c25",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5167293839",
+    "listingName": "Stadtbahn Studio",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-09-21T11:55:00+02:00",
+    "arrivalDate": "2026-11-20",
+    "departureDate": "2026-11-23",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 243.14,
+    "totalPaid": 243.14,
+    "guest": {
+      "firstName": "Thijs",
+      "lastName": "Bakker",
+      "fullName": "Thijs Bakker",
+      "email": "tbakker.320391@guest.booking.example",
+      "phone": "+31 000 220 0556",
+      "reservationPagePhone": null,
+      "country": "NL",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 192,
+      "nightlyRate": 64,
+      "taxAmount": 6.14,
+      "cleaningFee": 45,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 28.8
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-638f9650661e",
+    "isCurrent": true,
+    "externalId": "94290660",
+    "unitResourceId": "unt-7c8c5824772c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "direct",
+    "channelId": 0,
+    "channelReservationId": "DIR-69114",
+    "listingName": "Hofgarten Family 7",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-31T20:36:00+01:00",
+    "arrivalDate": "2026-11-21",
+    "departureDate": "2026-11-24",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 738.74,
+    "totalPaid": 738.74,
+    "guest": {
+      "firstName": "Emily",
+      "lastName": "Taylor",
+      "fullName": "Emily Taylor",
+      "email": "emily.taylor@mail.example",
+      "phone": "+44 7700 900 142",
+      "reservationPagePhone": null,
+      "country": "GB",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 3,
+        "children": 1,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 648,
+      "nightlyRate": 216,
+      "taxAmount": 20.74,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 0.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-c3c3c18f9dec",
+    "isCurrent": true,
+    "externalId": "99077328",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "direct",
+    "channelId": 0,
+    "channelReservationId": "DIR-90257",
+    "listingName": "Kanalblick Work and Stay",
+    "lifecycleState": "during_stay",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-05T11:02:00+01:00",
+    "arrivalDate": "2026-11-21",
+    "departureDate": "2026-12-03",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 1300.5,
+    "totalPaid": 1300.5,
+    "guest": {
+      "firstName": "Henrik",
+      "lastName": "Lund",
+      "fullName": "Henrik Lund",
+      "email": "henrik.lund@mail.example",
+      "phone": "+45 000 534 7949",
+      "reservationPagePhone": null,
+      "country": "DK",
+      "city": "Aarhus",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "business",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 1140,
+      "nightlyRate": 95,
+      "taxAmount": 85.5,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 0.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": "Long stay rate. Remote worker.",
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-65ad9f3bace2",
+    "isCurrent": true,
+    "externalId": "94534914",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMJ7ZQ4P85",
+    "listingName": "Lindenhof Studio 11",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-12T20:19:00+01:00",
+    "arrivalDate": "2026-11-21",
+    "departureDate": "2026-11-23",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 318.7,
+    "totalPaid": 318.7,
+    "guest": {
+      "firstName": "Tim",
+      "lastName": "Krüger",
+      "fullName": "Tim Krüger",
+      "email": "tim-e0ce38@guest.airbnb.example",
+      "phone": "+49 171 39200 40",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 236,
+      "nightlyRate": 118,
+      "taxAmount": 17.7,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 36.58
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-0e324c86fadc",
+    "isCurrent": true,
+    "externalId": "97001959",
+    "unitResourceId": "unt-01c572fed84c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "direct",
+    "channelId": 0,
+    "channelReservationId": "DIR-25900",
+    "listingName": "Kanalblick Loft",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-20T20:31:00+01:00",
+    "arrivalDate": "2026-11-22",
+    "departureDate": "2026-11-24",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 453.4,
+    "totalPaid": 453.4,
+    "guest": {
+      "firstName": "Michael",
+      "lastName": "Whitaker",
+      "fullName": "Michael Whitaker",
+      "email": "michael.whitaker@mail.example",
+      "phone": "+1 303 555 0178",
+      "reservationPagePhone": null,
+      "country": "US",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 352,
+      "nightlyRate": 176,
+      "taxAmount": 26.4,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 0.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-42e3c5922f83",
+    "isCurrent": true,
+    "externalId": "93390851",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "direct",
+    "channelId": 0,
+    "channelReservationId": "DIR-62407",
+    "listingName": "Hofgarten Classic 3",
+    "lifecycleState": "during_stay",
+    "paymentState": "pending",
+    "reservationCreatedAt": "2026-11-10T15:47:00+01:00",
+    "arrivalDate": "2026-11-23",
+    "departureDate": "2026-11-30",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 1001.9,
+    "totalPaid": 0.0,
+    "guest": {
+      "firstName": "Arjun",
+      "lastName": "Mehta",
+      "fullName": "Arjun Mehta",
+      "email": "arjun.mehta@mail.example",
+      "phone": "+44 7700 900 032",
+      "reservationPagePhone": null,
+      "country": "GB",
+      "city": "London",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "business",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 903,
+      "nightlyRate": 129,
+      "taxAmount": 28.9,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 0.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": "Fennwick & Doyle Consulting Ltd (invoice)"
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-0fdc2de14e77",
+    "isCurrent": true,
+    "externalId": "96715570",
+    "unitResourceId": "unt-6afae923ccc8",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5194973912",
+    "listingName": "Lindenhof Balcony 21",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-09-24T19:23:00+02:00",
+    "arrivalDate": "2026-11-23",
+    "departureDate": "2026-11-25",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 320.85,
+    "totalPaid": 320.85,
+    "guest": {
+      "firstName": "Marie",
+      "lastName": "Lange",
+      "fullName": "Marie Lange",
+      "email": "mlange.854493@guest.booking.example",
+      "phone": "+49 171 39200 10",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 3,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 238,
+      "nightlyRate": 119,
+      "taxAmount": 17.85,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 35.7
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-844fbcc19919",
+    "isCurrent": true,
+    "externalId": "91056763",
+    "unitResourceId": "unt-01c572fed84c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5177043468",
+    "listingName": "Kanalblick Loft",
+    "lifecycleState": "during_stay",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-01T16:20:00+01:00",
+    "arrivalDate": "2026-11-24",
+    "departureDate": "2026-11-28",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 844.7,
+    "totalPaid": 844.7,
+    "guest": {
+      "firstName": "Tobias",
+      "lastName": "Keller",
+      "fullName": "Tobias Keller",
+      "email": "tkeller.023141@guest.booking.example",
+      "phone": "+49 171 39200 18",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": "Stuttgart",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 716,
+      "nightlyRate": 179,
+      "taxAmount": 53.7,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 107.4
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-614d8e71fba3",
+    "isCurrent": true,
+    "externalId": "94726664",
+    "unitResourceId": "unt-f781c5368a2e",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMANEV7ECR",
+    "listingName": "Lindenhof Garden Flat 02",
+    "lifecycleState": "completed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-19T15:17:00+01:00",
+    "arrivalDate": "2026-11-24",
+    "departureDate": "2026-11-26",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 434.8,
+    "totalPaid": 434.8,
+    "guest": {
+      "firstName": "Reto",
+      "lastName": "Brunner",
+      "fullName": "Reto Brunner",
+      "email": "reto-3959a1@guest.airbnb.example",
+      "phone": "+41 000 146 6267",
+      "reservationPagePhone": null,
+      "country": "CH",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 344,
+      "nightlyRate": 172,
+      "taxAmount": 25.8,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 53.32
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-20f03ee86992",
+    "isCurrent": true,
+    "externalId": "96015105",
+    "unitResourceId": "unt-7c8c5824772c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HM4KECX4WC",
+    "listingName": "Hofgarten Family 7",
+    "lifecycleState": "during_stay",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-28T19:10:00+01:00",
+    "arrivalDate": "2026-11-25",
+    "departureDate": "2026-11-28",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 531.3,
+    "totalPaid": 531.3,
+    "guest": {
+      "firstName": "Markus",
+      "lastName": "Hoffmann",
+      "fullName": "Markus Hoffmann",
+      "email": "markus-73df4d@guest.airbnb.example",
+      "phone": "+49 171 39200 81",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": "Nürnberg",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 2,
+        "children": 2,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 447,
+      "nightlyRate": 149,
+      "taxAmount": 14.3,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 69.28
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-03585cf0370c",
+    "isCurrent": true,
+    "externalId": "96588199",
+    "unitResourceId": "unt-6afae923ccc8",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HM5XXWHBJE",
+    "listingName": "Lindenhof Balcony 21",
+    "lifecycleState": "during_stay",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-30T20:41:00+01:00",
+    "arrivalDate": "2026-11-25",
+    "departureDate": "2026-11-29",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 546.6,
+    "totalPaid": 546.6,
+    "guest": {
+      "firstName": "Sarah",
+      "lastName": "Whitfield",
+      "fullName": "Sarah Whitfield",
+      "email": "sarah-0b07c7@guest.airbnb.example",
+      "phone": "+44 7700 900 182",
+      "reservationPagePhone": null,
+      "country": "GB",
+      "city": "Leeds",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 448,
+      "nightlyRate": 112,
+      "taxAmount": 33.6,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 69.44
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-3a2725a885d0",
+    "isCurrent": true,
+    "externalId": "97482683",
+    "unitResourceId": "unt-cab3955b7c25",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMAWFXDA49",
+    "listingName": "Stadtbahn Studio",
+    "lifecycleState": "during_stay",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-03T12:40:00+01:00",
+    "arrivalDate": "2026-11-25",
+    "departureDate": "2026-11-29",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 329.83,
+    "totalPaid": 329.83,
+    "guest": {
+      "firstName": "Chloé",
+      "lastName": "Laurent",
+      "fullName": "Chloé Laurent",
+      "email": "chloe-8d6da8@guest.airbnb.example",
+      "phone": "+33 6 39 98 83 93",
+      "reservationPagePhone": null,
+      "country": "FR",
+      "city": "Nantes",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "fr"
+    },
+    "pricing": {
+      "accommodation": 276,
+      "nightlyRate": 69,
+      "taxAmount": 8.83,
+      "cleaningFee": 45,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 42.78
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-7cb7747f20b4",
+    "isCurrent": true,
+    "externalId": "99716513",
+    "unitResourceId": "unt-f7264edf7620",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5102233713",
+    "listingName": "Hofgarten Penthouse",
+    "lifecycleState": "during_stay",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-20T23:02:00+01:00",
+    "arrivalDate": "2026-11-26",
+    "departureDate": "2026-11-29",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 748.02,
+    "totalPaid": 748.02,
+    "guest": {
+      "firstName": "Rhys",
+      "lastName": "Pendlebury",
+      "fullName": "Rhys Pendlebury",
+      "email": "rpendlebury.785889@guest.booking.example",
+      "phone": "+44 7700 900 399",
+      "reservationPagePhone": null,
+      "country": "GB",
+      "city": "Manchester",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 657,
+      "nightlyRate": 219,
+      "taxAmount": 21.02,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 98.55
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-02979f46a940",
+    "isCurrent": true,
+    "externalId": "95543773",
+    "unitResourceId": "unt-f781c5368a2e",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMW3M7A4R4",
+    "listingName": "Lindenhof Garden Flat 02",
+    "lifecycleState": "during_stay",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-12T21:05:00+02:00",
+    "arrivalDate": "2026-11-26",
+    "departureDate": "2026-12-02",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 961.55,
+    "totalPaid": 961.55,
+    "guest": {
+      "firstName": "Camille",
+      "lastName": "Moreau",
+      "fullName": "Camille Moreau",
+      "email": "camille-f286b5@guest.airbnb.example",
+      "phone": "+33 6 39 98 40 23",
+      "reservationPagePhone": null,
+      "country": "FR",
+      "city": "Lyon",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 2,
+        "children": 2,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "fr"
+    },
+    "pricing": {
+      "accommodation": 834,
+      "nightlyRate": 139,
+      "taxAmount": 62.55,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 129.27
+      }
+    },
+    "operationalData": {
+      "guestNotes": "Children 6 and 9",
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-3eeb36b503f1",
+    "isCurrent": true,
+    "externalId": "96350295",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5147351108",
+    "listingName": "Lindenhof Loft 31",
+    "lifecycleState": "during_stay",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-02T10:12:00+01:00",
+    "arrivalDate": "2026-11-26",
+    "departureDate": "2026-12-01",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 699.25,
+    "totalPaid": 699.25,
+    "guest": {
+      "firstName": "Anna",
+      "lastName": "Zielińska",
+      "fullName": "Anna Zielińska",
+      "email": "azielinska.399114@guest.booking.example",
+      "phone": "+48 000 987 7347",
+      "reservationPagePhone": null,
+      "country": "PL",
+      "city": "Kraków",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 2,
+        "children": 1,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 590,
+      "nightlyRate": 118,
+      "taxAmount": 44.25,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 88.5
+      }
+    },
+    "operationalData": {
+      "guestNotes": "Son is 2 years old, travel cot requested",
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "non_refundable"
+  },
+  {
+    "resourceId": "rsv-a461f8854adb",
+    "isCurrent": true,
+    "externalId": "97191014",
+    "unitResourceId": "unt-7c8c5824772c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5171681393",
+    "listingName": "Hofgarten Family 7",
+    "lifecycleState": "pre_checkin",
+    "paymentState": "partially_paid",
+    "reservationCreatedAt": "2026-11-11T07:58:00+01:00",
+    "arrivalDate": "2026-11-28",
+    "departureDate": "2026-12-01",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 580.59,
+    "totalPaid": 540.59,
+    "guest": {
+      "firstName": "Emma",
+      "lastName": "Berger",
+      "fullName": "Emma Berger",
+      "email": "eberger.628996@guest.booking.example",
+      "phone": "+49 171 39200 65",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": "Hamburg",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 2,
+        "children": 1,
+        "infants": 0,
+        "pets": 1
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": "09:00",
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 456,
+      "nightlyRate": 152,
+      "taxAmount": 14.59,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [
+        {
+          "name": "Pet fee",
+          "amount": 40,
+          "currency": "EUR",
+          "status": "unpaid"
+        }
+      ],
+      "channelPricing": {
+        "commissionAmount": 68.4
+      }
+    },
+    "operationalData": {
+      "guestNotes": "Dog (beagle). Daughter 4 years.",
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-7d4f21c4d58c",
+    "isCurrent": true,
+    "externalId": "98572413",
+    "unitResourceId": "unt-01c572fed84c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMBX94LK7E",
+    "listingName": "Kanalblick Loft",
+    "lifecycleState": "pre_checkin",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-20T22:48:00+02:00",
+    "arrivalDate": "2026-11-28",
+    "departureDate": "2026-12-02",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 947.7,
+    "totalPaid": 947.7,
+    "guest": {
+      "firstName": "Carlos",
+      "lastName": "Medina",
+      "fullName": "Carlos Medina",
+      "email": "carlos-2f85bd@guest.airbnb.example",
+      "phone": "+34 000 149 1815",
+      "reservationPagePhone": null,
+      "country": "ES",
+      "city": "Bilbao",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 5,
+        "adults": 5,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": "15:00",
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "es"
+    },
+    "pricing": {
+      "accommodation": 756,
+      "nightlyRate": 189,
+      "taxAmount": 56.7,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [
+        {
+          "name": "Garage space",
+          "amount": 60,
+          "currency": "EUR",
+          "addedAt": "2026-11-02T18:30:00+01:00"
+        }
+      ],
+      "channelPricing": {
+        "commissionAmount": 117.18
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-198d6c3f0eda",
+    "isCurrent": true,
+    "externalId": "95646553",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5173388875",
+    "listingName": "Lindenhof Studio 11",
+    "lifecycleState": "pre_checkin",
+    "paymentState": "awaiting_charge",
+    "reservationCreatedAt": "2026-11-09T13:22:00+01:00",
+    "arrivalDate": "2026-11-28",
+    "departureDate": "2026-12-01",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 352.02,
+    "totalPaid": 0.0,
+    "guest": {
+      "firstName": "Daniel",
+      "lastName": "Okafor",
+      "fullName": "Daniel Okafor",
+      "email": "dokafor.775078@guest.booking.example",
+      "phone": "+234 000 789 3990",
+      "reservationPagePhone": null,
+      "country": "NG",
+      "city": "Lagos",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "business",
+        "estimatedArrivalTime": "23:30",
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 267,
+      "nightlyRate": 89,
+      "taxAmount": 20.02,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 40.05
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-640448e63676",
+    "isCurrent": true,
+    "externalId": "97976344",
+    "unitResourceId": "unt-cab3955b7c25",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5106793852",
+    "listingName": "Stadtbahn Studio",
+    "lifecycleState": "pre_checkin",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-22T09:15:00+01:00",
+    "arrivalDate": "2026-11-29",
+    "departureDate": "2026-12-03",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 342.22,
+    "totalPaid": 342.22,
+    "guest": {
+      "firstName": "Mateusz",
+      "lastName": "Wójcik",
+      "fullName": "Mateusz Wójcik",
+      "email": "mwojcik.664773@guest.booking.example",
+      "phone": "+48 000 728 5929",
+      "reservationPagePhone": null,
+      "country": "PL",
+      "city": "Wrocław",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": "11:00",
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 288,
+      "nightlyRate": 72,
+      "taxAmount": 9.22,
+      "cleaningFee": 45,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 43.2
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "non_refundable"
+  },
+  {
+    "resourceId": "rsv-ab1caa1e96cf",
+    "isCurrent": true,
+    "externalId": "98572920",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMZVLA6NA5",
+    "listingName": "Lindenhof Loft 31",
+    "lifecycleState": "pre_checkin",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-19T12:00:00+01:00",
+    "arrivalDate": "2026-12-01",
+    "departureDate": "2026-12-04",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 435.88,
+    "totalPaid": 435.88,
+    "guest": {
+      "firstName": "Hannah",
+      "lastName": "Fischer",
+      "fullName": "Hannah Fischer",
+      "email": "hannah-8b1c13@guest.airbnb.example",
+      "phone": "+49 171 39200 83",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": "München",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": "16:00",
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 345,
+      "nightlyRate": 115,
+      "taxAmount": 25.88,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 53.48
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-56d7e9131edb",
+    "isCurrent": true,
+    "externalId": "98134072",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMJ8ZV5C76",
+    "listingName": "Lindenhof Studio 11",
+    "lifecycleState": "pre_checkin",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-10T10:38:00+01:00",
+    "arrivalDate": "2026-12-01",
+    "departureDate": "2026-12-04",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 516.5,
+    "totalPaid": 516.5,
+    "guest": {
+      "firstName": "Andreas",
+      "lastName": "Gruber",
+      "fullName": "Andreas Gruber",
+      "email": "andreas-442f28@guest.airbnb.example",
+      "phone": "+43 000 377 0994",
+      "reservationPagePhone": null,
+      "country": "AT",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 420,
+      "nightlyRate": 140,
+      "taxAmount": 31.5,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 65.1
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-0a334b7e3d49",
+    "isCurrent": true,
+    "externalId": "97809653",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5191412281",
+    "listingName": "Hofgarten Classic 3",
+    "lifecycleState": "confirmed",
+    "paymentState": "awaiting_charge",
+    "reservationCreatedAt": "2026-11-18T20:30:00+01:00",
+    "arrivalDate": "2026-12-02",
+    "departureDate": "2026-12-06",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 581.87,
+    "totalPaid": 0.0,
+    "guest": {
+      "firstName": "Laura",
+      "lastName": "Bianchi",
+      "fullName": "Laura Bianchi",
+      "email": "lbianchi.708645@guest.booking.example",
+      "phone": "+39 000 220 9651",
+      "reservationPagePhone": null,
+      "country": "IT",
+      "city": "Bologna",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 2,
+        "children": 0,
+        "infants": 1,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": "22:30",
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "it"
+    },
+    "pricing": {
+      "accommodation": 496,
+      "nightlyRate": 124,
+      "taxAmount": 15.87,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 74.4
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-e4c67947410e",
+    "isCurrent": true,
+    "externalId": "95253682",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "expedia",
+    "channelId": 2007,
+    "channelReservationId": "728750733",
+    "listingName": "Kanalblick Work and Stay",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-26T22:14:00+01:00",
+    "arrivalDate": "2026-12-03",
+    "departureDate": "2026-12-06",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 442.65,
+    "totalPaid": 442.65,
+    "guest": {
+      "firstName": "Robert",
+      "lastName": "Kline",
+      "fullName": "Robert Kline",
+      "email": "b7d0c50f26@m.expediapartnercentral.example",
+      "phone": "+1 303 555 0131",
+      "reservationPagePhone": null,
+      "country": "US",
+      "city": "Denver",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 342,
+      "nightlyRate": 114,
+      "taxAmount": 25.65,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 61.56
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_3_days"
+  },
+  {
+    "resourceId": "rsv-a807152275eb",
+    "isCurrent": true,
+    "externalId": "99243009",
+    "unitResourceId": "unt-f781c5368a2e",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5170678406",
+    "listingName": "Lindenhof Garden Flat 02",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-15T17:30:00+01:00",
+    "arrivalDate": "2026-12-03",
+    "departureDate": "2026-12-07",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 645.5,
+    "totalPaid": 645.5,
+    "guest": {
+      "firstName": "Sven",
+      "lastName": "Johansson",
+      "fullName": "Sven Johansson",
+      "email": "sjohansson.296239@guest.booking.example",
+      "phone": "+46 70 174 06 08",
+      "reservationPagePhone": null,
+      "country": "SE",
+      "city": "Malmö",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 3,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 540,
+      "nightlyRate": 135,
+      "taxAmount": 40.5,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 81.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "non_refundable"
+  },
+  {
+    "resourceId": "rsv-972e641d2606",
+    "isCurrent": true,
+    "externalId": "93355476",
+    "unitResourceId": "unt-6afae923ccc8",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5103632256",
+    "listingName": "Lindenhof Balcony 21",
+    "lifecycleState": "confirmed",
+    "paymentState": "awaiting_charge",
+    "reservationCreatedAt": "2026-11-21T08:10:00+01:00",
+    "arrivalDate": "2026-12-03",
+    "departureDate": "2026-12-06",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 403.62,
+    "totalPaid": 0.0,
+    "guest": {
+      "firstName": "Julia",
+      "lastName": "Brenner",
+      "fullName": "Julia Brenner",
+      "email": "jbrenner.408336@guest.booking.example",
+      "phone": "+49 171 39200 75",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": "Leipzig",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 315,
+      "nightlyRate": 105,
+      "taxAmount": 23.62,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 47.25
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-35d51096e409",
+    "isCurrent": true,
+    "externalId": "98842769",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMA7FREKZE",
+    "listingName": "Kanalblick Work and Stay",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-12T03:18:00+01:00",
+    "arrivalDate": "2026-12-04",
+    "departureDate": "2026-12-07",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 426.52,
+    "totalPaid": 426.52,
+    "guest": {
+      "firstName": "Mei",
+      "lastName": "Tanaka",
+      "fullName": "Mei Tanaka",
+      "email": "mei-d3403b@guest.airbnb.example",
+      "phone": "+81 000 596 5459",
+      "reservationPagePhone": null,
+      "country": "JP",
+      "city": "Osaka",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 327,
+      "nightlyRate": 109,
+      "taxAmount": 24.52,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 50.69
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-15376f762a54",
+    "isCurrent": true,
+    "externalId": "90286173",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMH6NUZ3X3",
+    "listingName": "Lindenhof Loft 31",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-05T18:53:00+02:00",
+    "arrivalDate": "2026-12-04",
+    "departureDate": "2026-12-10",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 1142.15,
+    "totalPaid": 1142.15,
+    "guest": {
+      "firstName": "Jessica",
+      "lastName": "Garcia",
+      "fullName": "Jessica Garcia",
+      "email": "jessica-421dcc@guest.airbnb.example",
+      "phone": "+1 303 555 0127",
+      "reservationPagePhone": null,
+      "country": "US",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 3,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 1002,
+      "nightlyRate": 167,
+      "taxAmount": 75.15,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 155.31
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-410313382ee9",
+    "isCurrent": true,
+    "externalId": "90612783",
+    "unitResourceId": "unt-cab3955b7c25",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HM93TZXQF8",
+    "listingName": "Stadtbahn Studio",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-05T10:41:00+02:00",
+    "arrivalDate": "2026-12-04",
+    "departureDate": "2026-12-06",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 228.7,
+    "totalPaid": 228.7,
+    "guest": {
+      "firstName": "Pablo",
+      "lastName": "Sánchez",
+      "fullName": "Pablo Sánchez",
+      "email": "pablo-0a63da@guest.airbnb.example",
+      "phone": "+34 000 383 6571",
+      "reservationPagePhone": null,
+      "country": "ES",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "es"
+    },
+    "pricing": {
+      "accommodation": 178,
+      "nightlyRate": 89,
+      "taxAmount": 5.7,
+      "cleaningFee": 45,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 27.59
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-6410cb9306b8",
+    "isCurrent": true,
+    "externalId": "99493156",
+    "unitResourceId": "unt-f7264edf7620",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5132601609",
+    "listingName": "Hofgarten Penthouse",
+    "lifecycleState": "confirmed",
+    "paymentState": "awaiting_charge",
+    "reservationCreatedAt": "2026-11-14T19:02:00+01:00",
+    "arrivalDate": "2026-12-05",
+    "departureDate": "2026-12-08",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 704.68,
+    "totalPaid": 0.0,
+    "guest": {
+      "firstName": "Thijs",
+      "lastName": "Visser",
+      "fullName": "Thijs Visser",
+      "email": "tvisser.791763@guest.booking.example",
+      "phone": "+31 000 352 5003",
+      "reservationPagePhone": null,
+      "country": "NL",
+      "city": "Utrecht",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 615,
+      "nightlyRate": 205,
+      "taxAmount": 19.68,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 92.25
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-17747da98c60",
+    "isCurrent": true,
+    "externalId": "95489778",
+    "unitResourceId": "unt-7c8c5824772c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMRJEJ2Y7D",
+    "listingName": "Hofgarten Family 7",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-08T10:40:00+01:00",
+    "arrivalDate": "2026-12-06",
+    "departureDate": "2026-12-10",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 643.79,
+    "totalPaid": 643.79,
+    "guest": {
+      "firstName": "Florian",
+      "lastName": "Steiner",
+      "fullName": "Florian Steiner",
+      "email": "florian-1f8f24@guest.airbnb.example",
+      "phone": "+43 000 814 0568",
+      "reservationPagePhone": null,
+      "country": "AT",
+      "city": "Linz",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 2,
+        "children": 2,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 556,
+      "nightlyRate": 139,
+      "taxAmount": 17.79,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 86.18
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-92fda622ad05",
+    "isCurrent": true,
+    "externalId": "94242224",
+    "unitResourceId": "unt-01c572fed84c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "direct",
+    "channelId": 0,
+    "channelReservationId": "DIR-79431",
+    "listingName": "Kanalblick Loft",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-28T00:00:00+01:00",
+    "arrivalDate": "2026-12-06",
+    "departureDate": "2026-12-08",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 462.0,
+    "totalPaid": 462.0,
+    "guest": {
+      "firstName": "Tim",
+      "lastName": "Krüger",
+      "fullName": "Tim Krüger",
+      "email": "tim.kruger@mail.example",
+      "phone": "+49 171 39200 90",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 5,
+        "adults": 5,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 360,
+      "nightlyRate": 180,
+      "taxAmount": 27.0,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 0.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-8219619c0e68",
+    "isCurrent": true,
+    "externalId": "91853797",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMHUEEMCQH",
+    "listingName": "Lindenhof Studio 11",
+    "lifecycleState": "cancelled",
+    "paymentState": "partially_refunded",
+    "reservationCreatedAt": "2026-11-06T15:19:00+01:00",
+    "arrivalDate": "2026-12-06",
+    "departureDate": "2026-12-09",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 506.82,
+    "totalPaid": 354.82,
+    "guest": {
+      "firstName": "Hao",
+      "lastName": "Zhang",
+      "fullName": "Hao Zhang",
+      "email": "hao-593846@guest.airbnb.example",
+      "phone": "+86 000 234 8116",
+      "reservationPagePhone": null,
+      "country": "CN",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 1,
+        "children": 1,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 411,
+      "nightlyRate": 137,
+      "taxAmount": 30.82,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 63.7
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate",
+    "cancelledAt": "2026-11-07T15:19:00+01:00"
+  },
+  {
+    "resourceId": "rsv-312894b86713",
+    "isCurrent": true,
+    "externalId": "98763233",
+    "unitResourceId": "unt-6afae923ccc8",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMFJJK4JUW",
+    "listingName": "Lindenhof Balcony 21",
+    "lifecycleState": "cancelled",
+    "paymentState": "partially_refunded",
+    "reservationCreatedAt": "2026-11-26T23:00:00+01:00",
+    "arrivalDate": "2026-12-06",
+    "departureDate": "2026-12-11",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 710.0,
+    "totalPaid": 497.0,
+    "guest": {
+      "firstName": "Sophie",
+      "lastName": "Lange",
+      "fullName": "Sophie Lange",
+      "email": "sophie-18163e@guest.airbnb.example",
+      "phone": "+49 171 39200 65",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 600,
+      "nightlyRate": 120,
+      "taxAmount": 45.0,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 93.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate",
+    "cancelledAt": "2026-11-28T05:00:00+01:00"
+  },
+  {
+    "resourceId": "rsv-ec543c477b41",
+    "isCurrent": true,
+    "externalId": "93466065",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5197447193",
+    "listingName": "Kanalblick Work and Stay",
+    "lifecycleState": "cancelled",
+    "paymentState": "partially_refunded",
+    "reservationCreatedAt": "2026-11-07T23:57:00+01:00",
+    "arrivalDate": "2026-12-07",
+    "departureDate": "2026-12-12",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 746.88,
+    "totalPaid": 522.88,
+    "guest": {
+      "firstName": "Matteo",
+      "lastName": "Marino",
+      "fullName": "Matteo Marino",
+      "email": "mmarino.902147@guest.booking.example",
+      "phone": "+39 000 106 2444",
+      "reservationPagePhone": null,
+      "country": "IT",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "it"
+    },
+    "pricing": {
+      "accommodation": 625,
+      "nightlyRate": 125,
+      "taxAmount": 46.88,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 93.75
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "non_refundable",
+    "cancelledAt": "2026-11-09T23:57:00+01:00"
+  },
+  {
+    "resourceId": "rsv-8a0b9aeb51fc",
+    "isCurrent": true,
+    "externalId": "97542767",
+    "unitResourceId": "unt-f781c5368a2e",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMG6P57TCM",
+    "listingName": "Lindenhof Garden Flat 02",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-24T19:44:00+01:00",
+    "arrivalDate": "2026-12-08",
+    "departureDate": "2026-12-12",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 619.7,
+    "totalPaid": 619.7,
+    "guest": {
+      "firstName": "Deniz",
+      "lastName": "Yılmaz",
+      "fullName": "Deniz Yılmaz",
+      "email": "deniz-0a6fbc@guest.airbnb.example",
+      "phone": "+49 171 39200 82",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": "Köln",
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 2,
+        "children": 2,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 516,
+      "nightlyRate": 129,
+      "taxAmount": 38.7,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 79.98
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-9328f94549cd",
+    "isCurrent": true,
+    "externalId": "94472265",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "expedia",
+    "channelId": 2007,
+    "channelReservationId": "729105560",
+    "listingName": "Hofgarten Classic 3",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-27T11:00:00+01:00",
+    "arrivalDate": "2026-12-09",
+    "departureDate": "2026-12-11",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 356.9,
+    "totalPaid": 356.9,
+    "guest": {
+      "firstName": "Laura",
+      "lastName": "Wolf",
+      "fullName": "Laura Wolf",
+      "email": "6aafd00aef@m.expediapartnercentral.example",
+      "phone": "+49 171 39200 95",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 278,
+      "nightlyRate": 139,
+      "taxAmount": 8.9,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 50.04
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_3_days"
+  },
+  {
+    "resourceId": "rsv-c8437c88d818",
+    "isCurrent": true,
+    "externalId": "90057037",
+    "unitResourceId": "unt-01c572fed84c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5170216232",
+    "listingName": "Kanalblick Loft",
+    "lifecycleState": "cancelled",
+    "paymentState": "refunded",
+    "reservationCreatedAt": "2026-11-26T22:00:00+01:00",
+    "arrivalDate": "2026-12-09",
+    "departureDate": "2026-12-12",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 694.2,
+    "totalPaid": 0.0,
+    "guest": {
+      "firstName": "Florian",
+      "lastName": "Steiner",
+      "fullName": "Florian Steiner",
+      "email": "fsteiner.027111@guest.booking.example",
+      "phone": "+43 000 657 5096",
+      "reservationPagePhone": null,
+      "country": "AT",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 576,
+      "nightlyRate": 192,
+      "taxAmount": 43.2,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 86.4
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "non_refundable",
+    "cancelledAt": "2026-11-27T22:00:00+01:00"
+  },
+  {
+    "resourceId": "rsv-c3d62cf1f61c",
+    "isCurrent": true,
+    "externalId": "97183185",
+    "unitResourceId": "unt-cab3955b7c25",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMKN5JC8PU",
+    "listingName": "Stadtbahn Studio",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-18T09:52:00+01:00",
+    "arrivalDate": "2026-12-09",
+    "departureDate": "2026-12-11",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 170.9,
+    "totalPaid": 170.9,
+    "guest": {
+      "firstName": "Lea",
+      "lastName": "Richter",
+      "fullName": "Lea Richter",
+      "email": "lea-04051e@guest.airbnb.example",
+      "phone": "+49 171 39200 48",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 122,
+      "nightlyRate": 61,
+      "taxAmount": 3.9,
+      "cleaningFee": 45,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 18.91
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-dbfe880ace61",
+    "isCurrent": true,
+    "externalId": "96374756",
+    "unitResourceId": "unt-f7264edf7620",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5150728740",
+    "listingName": "Hofgarten Penthouse",
+    "lifecycleState": "confirmed",
+    "paymentState": "awaiting_charge",
+    "reservationCreatedAt": "2026-10-27T13:44:00+01:00",
+    "arrivalDate": "2026-12-11",
+    "departureDate": "2026-12-14",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 717.06,
+    "totalPaid": 0.0,
+    "guest": {
+      "firstName": "Natalia",
+      "lastName": "Nowicki",
+      "fullName": "Natalia Nowicki",
+      "email": "nnowicki.355122@guest.booking.example",
+      "phone": "+48 000 285 5843",
+      "reservationPagePhone": null,
+      "country": "PL",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 627,
+      "nightlyRate": 209,
+      "taxAmount": 20.06,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 94.05
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-c1a5a38dd197",
+    "isCurrent": true,
+    "externalId": "92377838",
+    "unitResourceId": "unt-a80ad179fd0b",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5173748399",
+    "listingName": "Lindenhof Loft 31",
+    "lifecycleState": "confirmed",
+    "paymentState": "awaiting_charge",
+    "reservationCreatedAt": "2026-11-11T10:37:00+01:00",
+    "arrivalDate": "2026-12-11",
+    "departureDate": "2026-12-17",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 955.1,
+    "totalPaid": 0.0,
+    "guest": {
+      "firstName": "Erik",
+      "lastName": "Holm",
+      "fullName": "Erik Holm",
+      "email": "eholm.789272@guest.booking.example",
+      "phone": "+46 70 174 06 83",
+      "reservationPagePhone": null,
+      "country": "SE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 2,
+        "children": 2,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "family",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 828,
+      "nightlyRate": 138,
+      "taxAmount": 62.1,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 124.2
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-158b0b64b3f9",
+    "isCurrent": true,
+    "externalId": "93601949",
+    "unitResourceId": "unt-6afae923ccc8",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5108750008",
+    "listingName": "Lindenhof Balcony 21",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-27T02:00:00+01:00",
+    "arrivalDate": "2026-12-11",
+    "departureDate": "2026-12-15",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 581.0,
+    "totalPaid": 581.0,
+    "guest": {
+      "firstName": "Harry",
+      "lastName": "Whitmore",
+      "fullName": "Harry Whitmore",
+      "email": "hwhitmore.793773@guest.booking.example",
+      "phone": "+44 7700 900 603",
+      "reservationPagePhone": null,
+      "country": "GB",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 480,
+      "nightlyRate": 120,
+      "taxAmount": 36.0,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 72.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "non_refundable"
+  },
+  {
+    "resourceId": "rsv-338eb17d146d",
+    "isCurrent": true,
+    "externalId": "97915129",
+    "unitResourceId": "unt-a3bd2dc97b50",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5162589781",
+    "listingName": "Hofgarten Classic 3",
+    "lifecycleState": "confirmed",
+    "paymentState": "awaiting_charge",
+    "reservationCreatedAt": "2026-11-21T23:00:00+01:00",
+    "arrivalDate": "2026-12-12",
+    "departureDate": "2026-12-15",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 580.84,
+    "totalPaid": 0.0,
+    "guest": {
+      "firstName": "Giulia",
+      "lastName": "Conti",
+      "fullName": "Giulia Conti",
+      "email": "gconti.233833@guest.booking.example",
+      "phone": "+39 000 023 8805",
+      "reservationPagePhone": null,
+      "country": "IT",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "it"
+    },
+    "pricing": {
+      "accommodation": 495,
+      "nightlyRate": 165,
+      "taxAmount": 15.84,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 74.25
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-3a84054d8dc9",
+    "isCurrent": true,
+    "externalId": "97036330",
+    "unitResourceId": "unt-7c8c5824772c",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "bookingcom",
+    "channelId": 2005,
+    "channelReservationId": "5177596047",
+    "listingName": "Hofgarten Family 7",
+    "lifecycleState": "confirmed",
+    "paymentState": "awaiting_charge",
+    "reservationCreatedAt": "2026-11-28T02:00:00+01:00",
+    "arrivalDate": "2026-12-12",
+    "departureDate": "2026-12-18",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 1351.74,
+    "totalPaid": 0.0,
+    "guest": {
+      "firstName": "Matthias",
+      "lastName": "Pichlmayr",
+      "fullName": "Matthias Pichlmayr",
+      "email": "mpichlmayr.410245@guest.booking.example",
+      "phone": "+43 000 958 9079",
+      "reservationPagePhone": null,
+      "country": "AT",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 3,
+        "adults": 3,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 1242,
+      "nightlyRate": 207,
+      "taxAmount": 39.74,
+      "cleaningFee": 70,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 186.3
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-98a5e21ea8f2",
+    "isCurrent": true,
+    "externalId": "98308897",
+    "unitResourceId": "unt-467bd4d4d64f",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMQVXGH3RW",
+    "listingName": "Kanalblick Work and Stay",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-26T18:00:00+01:00",
+    "arrivalDate": "2026-12-12",
+    "departureDate": "2026-12-16",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 681.3,
+    "totalPaid": 681.3,
+    "guest": {
+      "firstName": "Andreas",
+      "lastName": "Steiner",
+      "fullName": "Andreas Steiner",
+      "email": "andreas-52c421@guest.airbnb.example",
+      "phone": "+43 000 862 2167",
+      "reservationPagePhone": null,
+      "country": "AT",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 564,
+      "nightlyRate": 141,
+      "taxAmount": 42.3,
+      "cleaningFee": 75,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 87.42
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  },
+  {
+    "resourceId": "rsv-3ec744b23bfc",
+    "isCurrent": true,
+    "externalId": "90672740",
+    "unitResourceId": "unt-f781c5368a2e",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "direct",
+    "channelId": 0,
+    "channelReservationId": "DIR-70775",
+    "listingName": "Lindenhof Garden Flat 02",
+    "lifecycleState": "cancelled",
+    "paymentState": "refunded",
+    "reservationCreatedAt": "2026-10-13T23:37:00+02:00",
+    "arrivalDate": "2026-12-12",
+    "departureDate": "2026-12-16",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 671.3,
+    "totalPaid": 0.0,
+    "guest": {
+      "firstName": "Louis",
+      "lastName": "Bonnet",
+      "fullName": "Louis Bonnet",
+      "email": "louis.bonnet@mail.example",
+      "phone": "+33 6 39 98 40 55",
+      "reservationPagePhone": null,
+      "country": "FR",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 4,
+        "adults": 4,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "fr"
+    },
+    "pricing": {
+      "accommodation": 564,
+      "nightlyRate": 141,
+      "taxAmount": 42.3,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 0.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days",
+    "cancelledAt": "2026-10-15T23:37:00+02:00"
+  },
+  {
+    "resourceId": "rsv-585f5bbf84f4",
+    "isCurrent": true,
+    "externalId": "99398424",
+    "unitResourceId": "unt-04d1cfc2733a",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "direct",
+    "channelId": 0,
+    "channelReservationId": "DIR-91125",
+    "listingName": "Lindenhof Studio 11",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-11-12T08:21:00+01:00",
+    "arrivalDate": "2026-12-12",
+    "departureDate": "2026-12-16",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 636.9,
+    "totalPaid": 636.9,
+    "guest": {
+      "firstName": "Fleur",
+      "lastName": "Visser",
+      "fullName": "Fleur Visser",
+      "email": "fleur.visser@mail.example",
+      "phone": "+31 000 259 2301",
+      "reservationPagePhone": null,
+      "country": "NL",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 2,
+        "adults": 2,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": false,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "business",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "en"
+    },
+    "pricing": {
+      "accommodation": 532,
+      "nightlyRate": 133,
+      "taxAmount": 39.9,
+      "cleaningFee": 65,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 0.0
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "flexible_until_7_days"
+  },
+  {
+    "resourceId": "rsv-4cc872d4f17f",
+    "isCurrent": true,
+    "externalId": "90600932",
+    "unitResourceId": "unt-cab3955b7c25",
+    "organisationId": "7f3c2a10-5b8e-4c61-9d2f-0a1b2c3d4e5f",
+    "userResourceId": null,
+    "sourcePms": "channel_manager",
+    "sourceConnectionId": "cm-main",
+    "channelName": "airbnbOfficial",
+    "channelId": 2018,
+    "channelReservationId": "HMVLEVSWG7",
+    "listingName": "Stadtbahn Studio",
+    "lifecycleState": "confirmed",
+    "paymentState": "paid",
+    "reservationCreatedAt": "2026-10-29T15:00:00+01:00",
+    "arrivalDate": "2026-12-13",
+    "departureDate": "2026-12-16",
+    "checkInTime": "15:00",
+    "checkOutTime": "10:00",
+    "totalPrice": 240.05,
+    "totalPaid": 240.05,
+    "guest": {
+      "firstName": "Lea",
+      "lastName": "Becker",
+      "fullName": "Lea Becker",
+      "email": "lea-a4b7e9@guest.airbnb.example",
+      "phone": "+49 171 39200 85",
+      "reservationPagePhone": null,
+      "country": "DE",
+      "city": null,
+      "address": null,
+      "zipCode": null,
+      "composition": {
+        "numberOfGuests": 1,
+        "adults": 1,
+        "children": 0,
+        "infants": 0,
+        "pets": 0
+      },
+      "identity": {
+        "identityVerified": true,
+        "externalAccountId": null,
+        "customerUserId": null,
+        "checkinEmail": null
+      },
+      "trip": {
+        "purposeOfTravel": "leisure",
+        "estimatedArrivalTime": null,
+        "estimatedDepartureTime": null
+      },
+      "preferredLanguage": "de"
+    },
+    "pricing": {
+      "accommodation": 189,
+      "nightlyRate": 63,
+      "taxAmount": 6.05,
+      "cleaningFee": 45,
+      "securityDepositFee": 0,
+      "currency": "EUR",
+      "couponCode": null,
+      "extras": [],
+      "channelPricing": {
+        "commissionAmount": 29.29
+      }
+    },
+    "operationalData": {
+      "guestNotes": null,
+      "invoiceTo": null
+    },
+    "cancellationPolicy": "moderate"
+  }
+]

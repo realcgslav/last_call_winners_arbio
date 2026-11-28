@@ -1,0 +1,434 @@
+[
+  {
+    "resourceId": "kne-940f5a5a1162",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Berlin: Sundays and public holidays",
+      "summary": null,
+      "tags": [
+        "local",
+        "guest-faq"
+      ],
+      "bodyMarkdown": "Shops are closed on Sundays and public holidays in Berlin.\n\nOpen anyway:\n- supermarkets in Hauptbahnhof, Ostbahnhof, Friedrichstraße station\n- Spätis (small corner shops), most of them until late\n- pharmacies: only the emergency pharmacy (Notdienstapotheke), changes daily\n\nPublic holidays coming up: 25.12., 26.12., 01.01.\n",
+      "createdAt": "2026-09-02T11:20:00+02:00",
+      "createdBy": "919ae209cf23eb045146fd17"
+    },
+    "links": [
+      {
+        "resourceType": "city",
+        "resourceId": "cty-a263a36bd223",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-dc7cbd8025df",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Wien: Sonntag und Feiertage",
+      "summary": null,
+      "tags": [
+        "local",
+        "guest-faq",
+        "de"
+      ],
+      "bodyMarkdown": "Am Sonntag haben Supermärkte zu. Offen: Billa/Spar in Westbahnhof und Hauptbahnhof, Praterstern.\n8. Dezember (Mariä Empfängnis): viele Geschäfte haben trotzdem offen (10 bis 18 Uhr), Supermärkte meistens zu.\nApotheke: Notdienst, siehe apotheker.or.at (nicht verlinken in Gästenachrichten, Gäste finden es nicht).\n",
+      "createdAt": "2026-10-11T09:05:00+02:00",
+      "createdBy": "0f4b0b0bd3d1d4ea1f71edbf"
+    },
+    "links": [
+      {
+        "resourceType": "city",
+        "resourceId": "cty-5ae143367104",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-c8bca49063ac",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Lindenhof house manual",
+      "summary": null,
+      "tags": [
+        "house-manual"
+      ],
+      "bodyMarkdown": "# Lindenhof house manual\n\n**Gate:** big wooden gate next to the bakery. Keypad on the left. Same personal code as the apartment.\n\n**Quiet hours:** 22:00 to 06:00 and Sundays. The neighbours are long term tenants, mostly families.\n\n**Bike room:** courtyard, left side. Unlocked during the day. Backup key boxes are in there too.\n\n**Trash:** courtyard, right side. See house rules for separation.\n\n**No pets** in the whole building (lease of the owner).\n\n**No luggage storage** in the building. Nearest: luggage lockers at Hauptbahnhof or the shop \"Bags & More\" on Kastanienallee (6 EUR per bag per day, open 9 to 20).\n",
+      "createdAt": "2026-08-19T15:40:00+02:00",
+      "createdBy": "8f743b3dd2a2a18bd68c8663"
+    },
+    "links": [
+      {
+        "resourceType": "property",
+        "resourceId": "prp-0efd576848a5",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-354d3eb61abf",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Lindenhof: heating and hot water",
+      "summary": null,
+      "tags": [
+        "technical"
+      ],
+      "bodyMarkdown": "Front building (VH, flats 11 and 21): central gas heating and central hot water for the whole building. Run by HV Brandl, NOT by us. Boiler room in the basement, we have no key.\nHV Brandl emergency line (weekend): 030 23125 299\n\nBack building (HH, flats 02 and 31): every flat has its own Gastherme (gas boiler). See the unit notes. Technician: Haustechnik Kowalczyk.\n\nTip: in the front building it takes about 1 minute until the water gets warm, the pipes are long.\n",
+      "createdAt": "2025-11-04T10:15:00+01:00",
+      "createdBy": "8f743b3dd2a2a18bd68c8663"
+    },
+    "links": [
+      {
+        "resourceType": "property",
+        "resourceId": "prp-0efd576848a5",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-0c2424dac83b",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 3,
+      "title": "Gastherme Vaillant ecoTEC: reset and error codes",
+      "summary": "How to reset the gas boilers in the back building flats",
+      "tags": [
+        "technical",
+        "heating"
+      ],
+      "bodyMarkdown": "Display shows F. and a number.\n\n- **F.28** no ignition. Press the reset button (flame symbol) for about 3 seconds. Wait 2 minutes. If it starts again, ok. If F.28 comes back within the hour: technician.\n- **F.29** flame went out while running. Same as F.28.\n- **F.22** / **F.75** water pressure too low. Pressure gauge should be between 1.0 and 2.0 bar. Guests should NOT refill, technician or Sophie.\n- **No display at all:** check the fuse \"Therme\" in the fuse box.\n\nGuest can do: reset once. Everything else: technician.\n\nBack building 31 boiler is from 2009, back building 02 from 2017.\n",
+      "createdAt": "2026-11-13T17:22:00+01:00",
+      "createdBy": "ee1603d1d91df0af67ac0065"
+    },
+    "links": [
+      {
+        "resourceType": "unit",
+        "resourceId": "unt-f781c5368a2e",
+        "linkMode": "include"
+      },
+      {
+        "resourceType": "unit",
+        "resourceId": "unt-a80ad179fd0b",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-c0ef2ad3446e",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Studio 11: door and keypad",
+      "summary": null,
+      "tags": [
+        "access"
+      ],
+      "bodyMarkdown": "Smart lock inside on the door, keypad outside on the wall.\nKeypad blinks red 3x = lock not reached or code wrong. Very often it is the lock battery (4x AA in the lock, NOT in the keypad).\nBattery changed 29.07.2026 (Sophie).\nBackup key: keybox in the bike room, code 1937.\n",
+      "createdAt": "2026-10-02T14:10:00+02:00",
+      "createdBy": "ee1603d1d91df0af67ac0065"
+    },
+    "links": [
+      {
+        "resourceType": "unit",
+        "resourceId": "unt-04d1cfc2733a",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-703be3faee5d",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 11,
+      "title": "Kanalblick: building door code",
+      "summary": null,
+      "tags": [
+        "access"
+      ],
+      "bodyMarkdown": "Building door keypad (Siedle) next to the bells.\n**Code November 2026: 4471#**\nThe code changes on the 1st of every month. The building management (Hr Sommer) sends the new code by email a few days before.\nKey boxes in the bike room, code per apartment is in the check-in guide.\n",
+      "createdAt": "2026-10-29T10:00:00+01:00",
+      "createdBy": "b98583a0916569eacd8924b7"
+    },
+    "links": [
+      {
+        "resourceType": "property",
+        "resourceId": "prp-2907a8a99479",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-4ce8284acf81",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Kanalblick 1.2 internet",
+      "summary": null,
+      "tags": [
+        "wifi",
+        "guest-faq"
+      ],
+      "bodyMarkdown": "WLAN: **Kanalblick-12**\nPasswort: **Neukoelln2020**\nRouter: Vodafone Station, hallway cupboard, top shelf.\n\nIf the internet is not working: unplug the Vodafone Station (black cable at the back), wait 30 seconds, plug it in again. Takes about 5 minutes until the lights are white.\nProvider: Vodafone Kabel, customer number on the router sticker.\n",
+      "createdAt": "2025-06-12T12:30:00+02:00",
+      "createdBy": "919ae209cf23eb045146fd17"
+    },
+    "links": [
+      {
+        "resourceType": "unit",
+        "resourceId": "unt-467bd4d4d64f",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-68cf4ec7d881",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Kanalblick: garage",
+      "summary": null,
+      "tags": [
+        "parking"
+      ],
+      "bodyMarkdown": "Garage entry from Kanalgasse (side street), NOT from Am Kanalbogen.\nSpace 17 belongs to the loft (4.1). Remote control in the kitchen drawer left of the stove (one remote, black, 2 buttons, the upper one opens).\nIn cold weather the gate sometimes does not react, press 2 or 3 times and wait 10 seconds.\nSpare remote: with the building management (Hr Sommer), only weekdays.\nGarage is only for guests who booked it (15 EUR per night).\nHeight limit 2.00 m.\n",
+      "createdAt": "2026-03-18T09:45:00+01:00",
+      "createdBy": "8f743b3dd2a2a18bd68c8663"
+    },
+    "links": [
+      {
+        "resourceType": "unit",
+        "resourceId": "unt-01c572fed84c",
+        "linkMode": "include"
+      },
+      {
+        "resourceType": "property",
+        "resourceId": "prp-2907a8a99479",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-bd0f087c097f",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Hofgarten Residenz: Hausordnung (Auszug)",
+      "summary": null,
+      "tags": [
+        "house-rules",
+        "de"
+      ],
+      "bodyMarkdown": "Ruhezeiten: 22:00 bis 06:00 Uhr, Sonn und Feiertage ganztägig ruhig.\nKinderwägen nicht im Stiegenhaus abstellen.\nLift: nur für 3 Personen, beide Innentüren schließen.\nDer Innenhof ist kein Aufenthaltsbereich.\nBeschwerden gehen über die Hausverwaltung Pichler an die Eigentümerin, nach der dritten Beschwerde im Jahr ist eine Abmahnung möglich.\n",
+      "createdAt": "2025-02-03T08:30:00+01:00",
+      "createdBy": "0f4b0b0bd3d1d4ea1f71edbf"
+    },
+    "links": [
+      {
+        "resourceType": "property",
+        "resourceId": "prp-2a58d584daf5",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-8ec212f630fe",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Penthouse Top 12: terrace, AC, guests",
+      "summary": null,
+      "tags": [
+        "unit-info"
+      ],
+      "bodyMarkdown": "- Terrace is closed from November to March, furniture is stored in the storage room. The terrace door is NOT locked though.\n- AC: Daikin, remotes in the TV board drawer. Heating mode works down to minus 15.\n- Max 4 guests. The owner (Frau Reiter) does not want visitors after 22:00.\n- 2 Bluetooth speakers. (Owner asked in June if we can remove them, still there.)\n",
+      "createdAt": "2026-11-05T13:12:00+01:00",
+      "createdBy": "01f71cca89fc6c9d72a79c46"
+    },
+    "links": [
+      {
+        "resourceType": "unit",
+        "resourceId": "unt-f7264edf7620",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-9a1115fd02be",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Top 7: dog and baby cot",
+      "summary": null,
+      "tags": [
+        "unit-info",
+        "family"
+      ],
+      "bodyMarkdown": "Dogs: 1 dog allowed, pet fee 40 EUR, guest pays it with the payment link before arrival.\nDog bowl and blanket are in the storage room in the hallway.\nBaby cot: also in the storage room. Cleaner sets it up only if it is in the booking notes.\nBunk bed: top bed only for kids 6+.\n",
+      "createdAt": "2026-07-21T16:40:00+02:00",
+      "createdBy": "0f4b0b0bd3d1d4ea1f71edbf"
+    },
+    "links": [
+      {
+        "resourceType": "unit",
+        "resourceId": "unt-7c8c5824772c",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-43feb2ed2cf0",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Hofgarten: smoke detectors",
+      "summary": null,
+      "tags": [
+        "technical",
+        "safety"
+      ],
+      "bodyMarkdown": "All flats have Ei Electronics battery smoke detectors with a 10 year battery. The battery cannot be changed.\nA short beep every 40 seconds = end of life or fault. Then the whole detector must be replaced.\nSpare detectors: Katharina has 2 in the Vienna office (Mariahilfer Straße).\nGuests may twist the detector off the ceiling mount to stop the beep, then it must be put back (law).\nInstalled: 2016.\n",
+      "createdAt": "2026-01-15T10:00:00+01:00",
+      "createdBy": "0f4b0b0bd3d1d4ea1f71edbf"
+    },
+    "links": [
+      {
+        "resourceType": "property",
+        "resourceId": "prp-2a58d584daf5",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-95725f03ae54",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Stadtbahn Studio: keys and arrival",
+      "summary": null,
+      "tags": [
+        "access"
+      ],
+      "bodyMarkdown": "Keys are in the KeyPoint locker inside the Trafik at the corner. Guest gets a pickup code in the check-in message.\nTrafik: Mon to Sat 6 to 19, Sunday closed!! Sunday arrivals: owner hands over the key (call him the day before) or Stefan.\nCleaning (Sauber & Co) has its own key.\n",
+      "createdAt": "2026-09-30T18:05:00+02:00",
+      "createdBy": "01f71cca89fc6c9d72a79c46"
+    },
+    "links": [
+      {
+        "resourceType": "property",
+        "resourceId": "prp-6ba760f356ae",
+        "linkMode": "include"
+      },
+      {
+        "resourceType": "unit",
+        "resourceId": "unt-cab3955b7c25",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-5a470477d5d1",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Stadtbahn Studio: working with the owner",
+      "summary": null,
+      "tags": [
+        "owner"
+      ],
+      "bodyMarkdown": "Herr Lechner lives in top 9 in the same building. Retired, very helpful but wants to be asked first.\n- Before any technician or company goes into the flat: call him.\n- He had a bad experience with a pest control company in 2023 (they \"poisoned the whole flat\"), he wants to decide himself who comes.\n- He does small things himself (light bulbs, dripping tap).\n- Mattress and bed linen are his. New mattress costs him money, talk to him first.\n",
+      "createdAt": "2026-05-08T11:30:00+02:00",
+      "createdBy": "0f4b0b0bd3d1d4ea1f71edbf"
+    },
+    "links": [
+      {
+        "resourceType": "unit",
+        "resourceId": "unt-cab3955b7c25",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-ad1a1d43d3f8",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Luggage storage Vienna",
+      "summary": null,
+      "tags": [
+        "guest-faq"
+      ],
+      "bodyMarkdown": "None of our Vienna buildings have luggage storage.\n- Hauptbahnhof: lockers (small 3.50, big 5 EUR per 24h) and staffed luggage service, open 6 to 22.\n- Westbahnhof: lockers in the station hall.\n- Bounce or Radical Storage shops near Naschmarkt, about 6 to 8 EUR per bag.\n",
+      "createdAt": "2026-04-02T09:00:00+02:00",
+      "createdBy": "01f71cca89fc6c9d72a79c46"
+    },
+    "links": [
+      {
+        "resourceType": "city",
+        "resourceId": "cty-5ae143367104",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-49ac76f409fb",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "revision": 1,
+      "title": "Garden Flat 02: mould history",
+      "summary": null,
+      "tags": [
+        "history",
+        "technical"
+      ],
+      "bodyMarkdown": "Ground floor back building, old walls, gets damp in winter.\n- 03/2025 first mould complaint, cleaned.\n- 01/2026 again, painter.\n- 10/2026 guest complaint with photos, 15% refund, painter Malermeister Kunz did anti mould paint 16.10., dehumidifier placed 21.10.\nOwner (Frau Weiß): says it is the guests not ventilating, will look at the walls \"in spring 2027\".\n",
+      "createdAt": "2026-10-22T12:00:00+02:00",
+      "createdBy": "8f743b3dd2a2a18bd68c8663"
+    },
+    "links": [
+      {
+        "resourceType": "unit",
+        "resourceId": "unt-f781c5368a2e",
+        "linkMode": "include"
+      }
+    ]
+  },
+  {
+    "resourceId": "kne-8cce5f74aeba",
+    "status": "published",
+    "aiEligible": false,
+    "latestRevision": {
+      "revision": 1,
+      "title": "What the automatic replies answer",
+      "summary": null,
+      "tags": [
+        "internal"
+      ],
+      "bodyMarkdown": "The automatic replies answer guests when the answer is in the unit data or in knowledge entries marked as AI eligible.\nWhen they are not sure, they write \"I have passed this on to my colleagues, they will get back to you shortly\" and hand the chat over to Guest Communication.\n",
+      "createdAt": "2026-09-10T10:00:00+02:00",
+      "createdBy": "919ae209cf23eb045146fd17"
+    },
+    "links": []
+  }
+]
