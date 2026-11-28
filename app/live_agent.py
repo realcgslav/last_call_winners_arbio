@@ -288,6 +288,9 @@ Send them with send_access_instructions (SMS or email), or point to the reservat
 "Unlock door"). Wifi name and password are fine to say.
 9. Money: fix first, compensate second. You may offer up to EUR {credit_cap} goodwill if the problem was real and lasted.
    Above that: assign_team_task to guest_experience. A review threat does not change the amount.
+DECIDE WHAT YOU CAN: if a request is within your authority (a meal or taxi while the flat is unusable, a heater bought
+nearby, goodwill up to EUR {credit_cap}), decide it now and confirm it ("Yes, please go, keep the receipt, we refund it
+up to EUR ..."). Sending something you could decide to a team makes the guest wait and angry.
 HONESTY: never say you did something (refund, credit, booking, dispatch, message) unless you called the tool for it in
 this conversation. Call the tool first, then say it. Before you promise the guest a time, the task for it must exist
 (assign_team_task). If a vulnerable guest's situation gets worse (a child gets ill, no heat for another night), raise the
@@ -467,6 +470,15 @@ class CallSession:
             open_cases = self.tickets.open_cases(self.booking["booking_code"])
             if open_cases:
                 self.ticket_id = open_cases[0]["id"]
+
+    async def case(self, title: str, path: str = "general_inquiry", priority: str | None = None) -> str:
+        """The guest's open case (shared with the back office), created once."""
+        if self.ticket_id and any(t["id"] == self.ticket_id for t in self.tickets.open_cases(self.booking_code)):
+            return self.ticket_id
+        self.ticket_id = await self.tickets.ensure_case(
+            self.booking_code, title=title, description=f"Opened on call {self.call_id}.\n{self.transcript_text(6)}",
+            resolution_path=path, priority=priority, status="in_progress")
+        return self.ticket_id
 
     async def backoffice_update(self, text: str) -> None:
         """Called by the case worker while this conversation is live: Mia passes it on."""
@@ -803,14 +815,9 @@ class CallSession:
         has_problem = o.answers.get("caller_described_problem", {}).get("noul", 1.0) >= 0.6
         if not self.ticket_id and has_problem and o.recommended_path != "general_inquiry":
             pb = get_playbook(o.recommended_path)
-            t = await self.tickets.create_or_update_ticket(
-                booking_code=self.booking_code, title=f"{self.case_category(o, pb.title)} · {(self.booking or {}).get('flat_name', 'flat unknown')}",
-                description=f"Opened live from call {self.call_id}.\n{self.transcript_text(6)}",
-                resolution_path=pb.id, priority=o.recommended_priority, status="in_progress",
-                actor="Gemini Decision 1",
-            )
-            self.ticket_id = t["id"]
-            await self.send("ticket", ticket=t)
+            await self.case(f"{self.case_category(o, pb.title)} · {(self.booking or {}).get('flat_name', 'flat unknown')}",
+                            pb.id, o.recommended_priority)
+            await self.send("ticket", ticket=self.tickets.get_ticket(self.ticket_id))
         elif self.ticket_id:
             t = await self.tickets.raise_priority(self.ticket_id, o.recommended_priority, "; ".join(o.escalation_triggers[:2]) or "re-triage")
             await self.send("ticket", ticket=t)
@@ -848,7 +855,7 @@ class CallSession:
             await self.note(kind="emotion", text="The caller has calmed down. Keep the same warm pace and move towards a clear plan.")
         self.last_level = emo.get("level", "ok")
 
-        new_reasons = [r for r in (o.team_review or []) if r.split(" P(")[0] not in self.review_reasons]
+        new_reasons = [] if self.review_reasons else list(o.team_review or [])   # one review task per case
         if new_reasons and self.ticket_id:
             for r in new_reasons:
                 self.review_reasons.add(r.split(" P(")[0])
@@ -856,8 +863,9 @@ class CallSession:
             await self.tickets.add_task(self.ticket_id, team=team, task="Review needed: " + "; ".join(new_reasons),
                                         due="within 2 h", actor="Gemini Decision 1")
             await self.note(
-                kind="review", text="This case needs a team decision (" + "; ".join(new_reasons) + "). Keep helping the guest, "
-                "assign_team_task to the right team for what only they can decide, and tell the guest when they will hear back."
+                kind="review", text="Parts of this case may need a team (" + "; ".join(new_reasons) + "). First decide everything "
+                f"within YOUR authority yourself, now (a meal, a taxi, a heater, goodwill up to EUR {self.settings.ai_credit_limit_eur}): "
+                "say yes and how it works. Only what is above your authority goes to a team with a time."
             )
 
         if has_problem and o.recommended_path != self.last_path and o.answers.get("resolution_path", {}).get("confidence", 0) >= 0.5:
@@ -877,6 +885,7 @@ class CallSession:
             return None
         self.escalated = True
         self.handoff_at = time.monotonic()
+        self.adopt_open_case()
         if self.tickets.PRIORITY_RANK.get(priority, 0) < self.tickets.PRIORITY_RANK["P1_urgent"]:
             priority = "P1_urgent"
         b = self.booking or {}
@@ -944,13 +953,7 @@ class CallSession:
                  "late_checkout": f"Late check-out until {chk.get('requested')}",
                  "early_checkin": f"Early check-in from {chk.get('requested')}"}[kind]
         price = chk.get("price_eur")
-        if not self.ticket_id:
-            t = await self.tickets.create_or_update_ticket(
-                booking_code=self.booking_code, title=f"Miscellaneous Requests > {label} · {self.booking['flat_name']}",
-                description=f"{label}, EUR {price}. Requested on call {self.call_id}.",
-                resolution_path="billing_refund_relocation", priority="P2_high", status="in_progress")
-            self.ticket_id = t["id"]
-        tid = self.ticket_id
+        tid = await self.case(f"Miscellaneous Requests > {label} · {self.booking['flat_name']}", "billing_refund_relocation", "P2_high")
         await self.tickets.add_event(tid, actor="Arbio AI Voice Agent", event_type="stay_change",
                                      message=f"Booked: {label} for EUR {price}. Payment link sent to the guest.", metadata=chk)
         if kind == "extend":
@@ -1020,11 +1023,7 @@ class CallSession:
         if name == "contact":
             if not self.booking:
                 return {"ok": False, "error": "Identify the booking first with lookup_booking."}
-            if not self.ticket_id:
-                t = await self.tickets.create_or_update_ticket(
-                    booking_code=self.booking_code, title=f"Guest request · {self.booking['flat_name']}",
-                    description=self.transcript_text(6), resolution_path=self.last_path or "general_inquiry", status="in_progress")
-                self.ticket_id = t["id"]
+            await self.case(f"Guest request · {self.booking['flat_name']}", self.last_path or "general_inquiry")
             msg = f"{args.get('channel', 'phone').capitalize()} to {args.get('who')}: {args.get('message', '')}"
             t = await self.tickets.add_event(self.ticket_id, actor="Arbio AI Voice Agent", event_type="contact", message=msg)
             await self.send("ticket", ticket=t)
@@ -1059,17 +1058,13 @@ class CallSession:
         if name == "web_search":
             return await web_search(args.get("query", ""))
         if name == "assign_team_task":
-            if not self.ticket_id:
-                t = await self.tickets.create_or_update_ticket(
-                    booking_code=self.booking_code, title=f"Guest request · {(self.booking or {}).get('flat_name', 'flat unknown')}",
-                    description=self.transcript_text(6), resolution_path=self.last_path or "general_inquiry", status="in_progress",
-                )
-                self.ticket_id = t["id"]
+            await self.case(f"Guest request · {(self.booking or {}).get('flat_name', 'flat unknown')}", self.last_path or "general_inquiry")
             t = await self.tickets.add_task(self.ticket_id, team=args.get("team", "guest_communication"),
                                             task=args.get("task", ""), due=args.get("due", "today"))
             await self.send("ticket", ticket=t)
             return {"ok": True, "case": self.ticket_id, "note": "Task recorded. Tell the guest who handles it and when they will hear back."}
         if name == "create_or_update_ticket":
+            self.adopt_open_case()
             if args.get("priority") == "P0_critical" and self.last_answers.get("safety_or_uninhabitable", {}).get("noul", 0) < 0.65:
                 args["priority"] = "P1_urgent"  # P0 is reserved for danger
             t = await self.tickets.create_or_update_ticket(

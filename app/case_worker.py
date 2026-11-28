@@ -128,6 +128,8 @@ does not change the amount). Owners talk only to Property Management. Nobody fro
 lift or building wiring. A move needs a held flat (central_ops) and Guest Experience approval. Vulnerable guests (children,
 illness) and nights without heat raise the priority. Never put door codes or payment details in a message: point to the
 reservation page. Never claim something happened unless a tool did it. Close a case only when the fix is confirmed.
+DECIDE WHAT YOU CAN: anything within your authority you decide now and confirm to the guest (a meal, a taxi, a
+heater bought nearby, a small goodwill gesture up to EUR {cap}). Only what is above your authority goes to a team.
 Messages to the guest: at most 3 short sentences, no bullet lists, no sign-off, in the guest's language. Say the one thing
 that changed and the next time they will hear from you. Do not message the guest again within 45 minutes unless
 something changed for them or they wrote. At most one message per event.
@@ -280,16 +282,11 @@ class CaseWorker:
             contents.append(types.Content(role="user", parts=parts))
 
     async def _case_id(self, booking_code: str, booking: dict[str, Any], title_hint: str = "") -> str:
-        cases = self.tickets.open_cases(booking_code)
-        if cases:
-            return cases[0]["id"]
         ev = getattr(self, "_event", {}) or {}
-        title_hint = ev.get("title") or title_hint
-        t = await self.tickets.create_or_update_ticket(
-            booking_code=booking_code, title=f"{title_hint or 'Guest case'} · {booking['flat_name']}",
+        return await self.tickets.ensure_case(
+            booking_code, title=f"{ev.get('title') or title_hint or 'Guest case'} · {booking['flat_name']}",
             description="Opened by the case worker.", resolution_path="general_inquiry", status="in_progress",
             actor="Arbio case worker")
-        return t["id"]
 
     async def run_tool(self, booking_code: str, booking: dict[str, Any], name: str, a: dict[str, Any]) -> dict[str, Any]:
         sim = clock.now().isoformat()
@@ -333,7 +330,9 @@ class CaseWorker:
         if name == "update_case":
             cid = await self._case_id(booking_code, booking)
             if a.get("priority"):
-                await self.tickets.raise_priority(cid, a["priority"], a.get("note", ""))
+                # P0 is reserved for acute danger, which only Decision 1's danger check sets.
+                prio = "P1_urgent" if a["priority"] == "P0_critical" else a["priority"]
+                await self.tickets.raise_priority(cid, prio, a.get("note", ""))
             if a.get("status"):
                 await self.tickets.update_ticket_status(cid, status=a["status"], actor="Arbio case worker", note=a.get("note"))
             else:

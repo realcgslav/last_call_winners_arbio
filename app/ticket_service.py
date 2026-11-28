@@ -177,6 +177,13 @@ class TicketSystem:
                 ).fetchone()
 
             if existing:
+                # Updates add to the case: keep a specific title, append the new description.
+                if not str(existing["title"]).startswith(("Guest case", "Guest request")):
+                    title = existing["title"]
+                if description and description not in (existing["description"] or ""):
+                    description = ((existing["description"] or "") + "\n" + description).strip()[-4000:]
+                else:
+                    description = existing["description"]
                 conn.execute(
                     """
                     UPDATE tickets
@@ -630,6 +637,18 @@ class TicketSystem:
             rows = conn.execute("SELECT * FROM guest_messages WHERE booking_code = ? ORDER BY id DESC LIMIT ?",
                                 (booking_code, limit)).fetchall()
         return [dict(r) for r in reversed(rows)]
+
+    async def ensure_case(self, booking_code: str, **create: Any) -> str:
+        """The guest's open case, created once. Everything (call, chat, back office, replay) goes through here,
+        under a per-guest lock, so one problem never ends up in two cases."""
+        locks = self.__dict__.setdefault("_case_locks", {})
+        lock = locks.setdefault(booking_code, asyncio.Lock())
+        async with lock:
+            cases = self.open_cases(booking_code)
+            if cases:
+                return cases[0]["id"]
+            t = await self.create_or_update_ticket(booking_code=booking_code, **create)
+            return t["id"]
 
     def open_cases(self, booking_code: str) -> list[dict[str, Any]]:
         with self._conn() as conn:
