@@ -53,6 +53,10 @@ const NODES = {
     <div class="nl"><span class="nt">Policy</span><span class="nc" id="c-policy"></span></div>
     <div class="ns"><span>deterministic rules</span></div>
     <div class="pv dim" id="pol-v">no decision yet</div>` },
+  promise: { x: B.x, y: 700, w: B.w, h: 96, html: `
+    <div class="nl"><span class="nt">Promise check</span><span class="nc" id="c-promise"></span></div>
+    <div class="ns"><span>ledger · Decision 1 + hydrogen</span></div>
+    <div class="pv2" id="pr-v" style="margin-top:12px">no open promise</div>` },
   handoff: { x: A.x, y: 900, w: A.w, h: 102, html: `
     <div class="nl"><span class="nt">Human handoff</span><span class="nc" id="c-handoff"></span></div>
     <div class="ns"><span>staff queue · summary</span></div>
@@ -107,6 +111,7 @@ Object.assign(EDGES, {
   "live-d1": { d: ortho([[640, 410], [660, 410], [660, 320], [680, 320]]) },
   "d1-policy": { d: ortho([[815, 500], [815, 540]]) },
   "policy-live": { d: ortho([[680, 610], [640, 610]]), dash: 1 },
+  "policy-promise": { d: ortho([[900, 650], [900, 700]]) },
   "policy-handoff": { d: ortho([[815, 650], [815, 668], [660, 668], [660, 951], [640, 951]]) },
   "live-handoff": { d: ortho([[535, 700], [535, 900]]) },
   "msgs-worker": { d: ortho([[1377, 206], [1377, 236]]) },
@@ -479,6 +484,13 @@ function handle(ev) {
       tick(color, who, "Policy → Mia", ` ${p.kind ? p.kind + ": " : ""}${p.text || ""}`);
       break;
     }
+    case "call.promise": {   // the promise ledger settled a claim or promise of Mia's last reply
+      const t = pulse("policy-promise", color);
+      later(t, () => fire("promise", color));
+      $("pr-v").textContent = `${p.status || ""}: ${p.what || ""}`;
+      tick(color, who, "Promise check", ` ${p.status || ""} · ${p.what || ""}${p.outcome ? " → " + p.outcome : ""}`);
+      break;
+    }
     case "decision.evaluated": onDecision(p, c, color, who); break;
     case "call.tool": onTool(p, c, color, who); break;
     case "call.ended": {
@@ -691,6 +703,13 @@ function onWorker(p, c, color, who) {
       break;
     }
     case "contact": workerTool("contact", color, who, "Contact", text, p.ms); show("contacting partner"); break;
+    case "promise": {
+      fire("promise", color);
+      $("pr-v").textContent = text.slice(0, 80);
+      show("promise " + (p.status || "checked"));
+      tick(color, who, "Promise check · back office", " " + text.slice(0, 140));
+      break;
+    }
     case "task": case "task_done": case "case": workerTool("tickets", color, who, kind === "case" ? "Case updated" : kind === "task" ? "Team task" : "Task done", text, p.ms); show(kind.replace("_", " ")); break;
     case "handoff": {
       handedOff(p.booking_code, true);
@@ -802,6 +821,7 @@ function demoScript() {
   at(10.9, "ticket.created", { id: "T-1042", booking_code: code("anna"), priority: "P1_urgent", status: "open" });
   tool(11.0, "anna", "assign_team_task", 52, "property management · due 12:00");
   mia(11.8, "anna", "Ein Techniker ist um 12 Uhr bei Ihnen. Bis dahin bringt Kemal einen zweiten Heizlüfter.", 720);
+  at(12.9, "call.promise", { call_id: cid("anna"), booking_code: code("anna"), status: "reconciled", what: "a second heater brought before 12:00", outcome: "task for property_management" });
   guest(25.0, "anna", "Das ist schon das zweite Mal! Ich will jetzt mit einem Menschen sprechen.");
   d(25.7, "anna", { emo: "angry", pe: .88, pa: .88, fr: 2.8, path: "utilities_maintenance", prio: "P1_urgent", lang: "German", danger: .44, ms: 431, esc: true, trig: ["explicit_human_request", "guest_frustration"] });
   tool(26.1, "anna", "transfer_to_human", 210, "summary + emotion trail");

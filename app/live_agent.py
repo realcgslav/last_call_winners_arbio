@@ -56,6 +56,7 @@ from app.config import Settings
 from app.decision_engine import ArbioDecisionEngine, DecisionOutcome, conduct_action
 from app.playbooks import get_playbook
 from app.process import closing, guide, sla
+from app.process.promises import PromiseLedger, gemini_generate
 from app.security import LIMITS, RateLimiter, clean_guest_text, neutralise_markers
 from app.sim_clock import clock
 from app.ticket_service import TicketSystem
@@ -123,6 +124,8 @@ class CallSession(ToolsMixin, ProcessToolsMixin, ConfirmationMixin, HonestyMixin
         self.emotion_trail: list[dict[str, Any]] = []
         self.last_path: str | None = None
         self.last_template: str | None = None     # the HOW_WE_WORK template of the last routing note
+        # The promise ledger: every unbacked claim or promise of a reply ends in an action, a task or a correction.
+        self.promises = PromiseLedger(tickets, engine, gemini_generate(getattr(settings, "gemini_api_key", "")))
         self.last_level = "ok"
         self.escalated = False
         self.ending_at: float | None = None      # hard stop for the AI side of the call
@@ -705,6 +708,7 @@ class CallSession(ToolsMixin, ProcessToolsMixin, ConfirmationMixin, HonestyMixin
                     self.save_memory()
             except Exception as exc:
                 security.log_exception("save_memory", exc)
+            await self.sweep_promises()
         await self.tickets.event_hub.publish("call.ended", {"call_id": self.call_id, "ticket_id": self.ticket_id,
                                                             "escalated": self.escalated})
 

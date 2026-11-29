@@ -24,7 +24,7 @@ from app import arbio_data
 from app.call.prompt import model_booking
 from app.config import Settings
 from app.decision_engine import CONDUCT_LABELS, ArbioDecisionEngine, conduct_action
-from app.process import access, closing, guide, moves, parking, repairs, sla, stays
+from app.process import access, closing, guide, moves, parking, promises, repairs, sla, stays
 from app.process import tools as process_tools
 from app.process.handover import OWNER_REFUSAL, is_owner
 from app.sim_clock import clock
@@ -208,6 +208,8 @@ class CaseWorker:
         self.needs_answer: dict[str, bool] = {}
         self.templates: dict[str, str] = {}     # the HOW_WE_WORK template Decision 1 picked for the guest's request
         self._chaser: asyncio.Task | None = None
+        self._reconciling: set[asyncio.Task] = set()   # promise checks of sent messages (kept until they finish)
+        self.promises = promises.PromiseLedger(tickets, engine, promises.gemini_generate(settings.gemini_api_key, MODEL_QUICK))
 
     @property
     def client(self) -> genai.Client:
@@ -542,6 +544,9 @@ class CaseWorker:
             cid = await self._case_id(booking_code, booking)
             await self.tickets.add_event(cid, actor="Arbio case worker", event_type="guest_update", message=f"To guest: {a['text'][:200]}")
             await self.log(booking_code, "reply", a["text"])
+            check = asyncio.create_task(self.reconcile_message(booking_code, booking, a["text"]))
+            self._reconciling.add(check)
+            check.add_done_callback(self._reconciling.discard)
             return {"ok": True}
         if name == "contact":
             if is_owner(a.get("who", "")):
@@ -647,6 +652,27 @@ class CaseWorker:
         if name == "web_search":
             return await web_search(str(a.get("query", "")), caller=booking_code, sensitive=security.sensitive_values(booking))
         return {"ok": False, "error": "Unknown tool: use only the tools you were given."}
+
+    async def reconcile_message(self, booking_code: str, booking: dict[str, Any], text: str) -> None:
+        """The promise ledger on a message the case worker sent: an unbacked claim or promise becomes the worker's own
+        action (with its gates), a task, or a short correcting message."""
+        async def ticket_id() -> str:
+            return await self._case_id(booking_code, booking)
+
+        async def run_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
+            return await self.run_tool(booking_code, booking, name, args)
+
+        async def correct(fix: str) -> None:
+            await self.send_fixed(booking_code, fix)
+
+        async def telemetry(payload: dict[str, Any]) -> None:
+            await self.log(booking_code, "promise", f"{payload['status']}: {payload['what']}", **payload)
+
+        ch = promises.Channel(booking_code, ticket_id, run_tool, correct, telemetry,
+                              tools=frozenset({"assign_team_task", "contact"}), actor="Arbio promise ledger (back office)")
+        cases = self._case_view(booking_code)
+        log_text = " | ".join(f"TASK {t['team']} due {t['due']}: {str(t['task'])[:100]}" for c in cases for t in c["tasks"])
+        await self.promises.check(ch, text, log_text)
 
     PARTNER_ONLY = {"answer_stay_change", "partner_cleaning_decision", "repair_report", "key_returned"}
 

@@ -9,6 +9,7 @@ import re
 import time
 
 from app import security
+from app.process import promises
 from app.call.text import telemetry_text
 
 log = logging.getLogger("arbio.live")
@@ -114,7 +115,11 @@ class HonestyMixin:
                     f"Correction needed: the {b['title'].lower()} was moved and is now {b['slot']}-{b['until']} with "
                     f"{b['who']}, not {mo.group(1)}. Tell the guest the current time in one short sentence."))
                 return
-        # 2) Claims and promises the tools of this turn do not back (Decision 1 reads every reply and the tool list: a
+        # 2) The promise ledger (app/process/promises.py): every unbacked claim or promise ends in an action, a task
+        # or a correction, once. If it settled something, that is the answer to this reply.
+        if await self.reconcile_promises(text, turn):
+            return
+        # 3) Claims and promises the tools of this turn do not back (Decision 1 reads every reply and the tool list: a
         # word list misses "Gutschrift angewendet" and every language it was not written for).
         has_task = any(x in ("assign_team_task", "book_service", "book_stay_change", "contact", "cancel_service")
                        or x.startswith("run_flat_action") for x in self.turn_tools_ok)
@@ -133,6 +138,48 @@ class HonestyMixin:
             await self.tickets.add_task(tid, team="guest_communication", due=due, actor="Arbio honesty check",
                                         task=f"Mia promised the guest: \"{text[:220]}\". Make sure it happens and tell the guest.")
             await self.send("ticket", ticket=self.tickets.get_ticket(tid))
+
+    def ledger_log(self) -> str:
+        """What really happened for this guest: this call's successful tools, the case's tasks, the staff bookings and
+        the back office updates Mia passed on."""
+        t = self.tickets.get_ticket(self.ticket_id) if self.ticket_id else None
+        tasks = [f"TASK {e['metadata'].get('team')} due {e['metadata'].get('due')}: {str(e['metadata'].get('task'))[:100]}"
+                 for e in (t or {}).get("events", []) if e["event_type"] == "task"]
+        visits = self.tickets.schedule.guest_bookings(self.booking_code) if self.booking_code.startswith("rsv-") else []
+        return " | ".join([*self.done_log[-12:], *tasks[-8:], *(f"STAFF {v['title']} {v['slot']}" for v in visits),
+                           *(f"BACK OFFICE {b}" for b in self.backoffice_log[-4:])])
+
+    def promise_channel(self, turn: int) -> promises.Channel:
+        async def ticket_id() -> str:
+            return await self.case(f"Guest request · {self.booking.get('flat_name', '')}", self.last_path or "general_inquiry")
+
+        async def correct(text: str) -> None:
+            # The next-turn guidance channel: a short continuation only once the reply ended and the guest is quiet.
+            await self.note(speak_now=self.caller_turns == turn and not self.agent_speaking, kind="correction", text=(
+                f"Correct yourself to the guest in ONE short natural sentence, in their language: {text}"))
+
+        async def telemetry(payload: dict) -> None:
+            await self.telemetry("promise", **payload)
+            await self.send("promise", **payload)
+
+        return promises.Channel(self.booking_code, ticket_id, self.run_tool, correct, telemetry)
+
+    async def reconcile_promises(self, text: str, turn: int) -> bool:
+        if not getattr(self, "promises", None):
+            return False
+        items = await self.promises.check(self.promise_channel(turn), text, self.ledger_log(), bool(CLAIM_RE.search(text)))
+        if items:
+            self._honesty_turn = turn
+        return bool(items)
+
+    async def sweep_promises(self) -> None:
+        """Call end: a promise whose reconciliation did not finish becomes a Guest Communication task."""
+        if not (getattr(self, "promises", None) and self.booking and self.ticket_id):
+            return
+        try:
+            await self.promises.sweep(self.promise_channel(self.caller_turns))
+        except Exception as exc:
+            security.log_exception("promise sweep", exc)
 
     def open_task_exists(self) -> bool:
         t = self.tickets.get_ticket(self.ticket_id) if self.ticket_id else None

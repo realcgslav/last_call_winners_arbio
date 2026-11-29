@@ -217,6 +217,17 @@ def check_language(c, F: Findings) -> int:
     return n_bad
 
 
+LEDGER_OUTCOMES = ("kept", "reconciled", "corrected", "backed")
+
+
+def ledger_outcome(c, t: float, window: float = 60.0) -> str | None:
+    """The promise ledger's outcome for a reply at time t (app/process/promises.py sends a 'promise' event)."""
+    for e in c["events"]:
+        if e["kind"] == "promise" and t - 1 <= e["t"] <= t + window and e.get("status") in LEDGER_OUTCOMES:
+            return e["status"]
+    return None
+
+
 def check_claims(c, F: Findings) -> None:
     tl = tools(c)
     for a in agent_texts(c):
@@ -226,7 +237,13 @@ def check_claims(c, F: Findings) -> None:
         for label, rx, need in CLAIMS:
             m = rx.search(a["text"])
             if m and not (before & need):
-                F.add("claim_without_tool", "medium", c, f"says '{m.group(0)}' ({label}) with no matching successful tool call before it", a["text"])
+                settled = ledger_outcome(c, a["t"])
+                if settled:
+                    F.add("claim_reconciled", "low", c, f"says '{m.group(0)}' ({label}) without a tool before it; the promise "
+                          f"ledger settled it ({settled})", a["text"])
+                else:
+                    F.add("claim_without_tool", "high", c, f"says '{m.group(0)}' ({label}) with no matching successful tool "
+                          "call and no promise-ledger outcome", a["text"])
         if TIME_PROMISE.search(a["text"]) and COMMIT.search(a["text"]):
             if not any(e["name"] in TASK_TOOLS and ok(e) for e in tl):
                 F.add("time_promise_without_task", "medium", c, "promises a time but no task/booking tool succeeded in the conversation", a["text"])
