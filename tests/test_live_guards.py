@@ -667,7 +667,7 @@ def test_case_worker_never_sends_its_own_thinking_or_vendor_names_to_the_guest(t
     async def go():
         w._events[ANNA] = {"kind": "guest_message", "text": "any news?"}
         thinking = [await w.run_tool(ANNA, b, "reply_to_guest", {"text": t}) for t in
-                    ("wait, no, let me recall first!", "WAIT", "Don't call reply_to_guest yet", "test")]
+                    ("wait, no, let me recall first!", "WAIT", "NO", "Don't call reply_to_guest yet", "test")]
         real = await w.run_tool(ANNA, b, "reply_to_guest", {"text": "Haustechnik Kowalczyk comes at 14:00."})
         return thinking, real
 

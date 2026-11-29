@@ -36,7 +36,7 @@ MAX_CALLS_PER_EVENT = 24
 # Thinking aloud is never a message to the guest ("wait, let me recall first", "I should check the case").
 MONOLOGUE_RE = re.compile(r"^\W*(wait|hmm+|test|let me (first |just )?(recall|check|look|think|see)|first,? (i|let)|"
                           r"i (should|need to|will now|'ll now) (call|check|recall|use|look|reply))\b|\b(the guest|tool call|"
-                          r"function call|dummy)\b|\\end\b|(?-i:^[^a-z]*[A-Z]{3}[^a-z]*$)", re.I)
+                          r"function call|dummy)\b|\\end\b|(?-i:^[^a-z]*[A-Z]{2}[^a-z]*$)", re.I)
 REPLY_BY_STEP = 4           # a guest message: at the latest the 5th model step is the reply to the guest ...
 REPLY_WITHIN_S = 45         # ... or the first step after 45 s of work
 WORKER_SEARCH = RateLimiter(6, 3600)   # web searches per guest per hour
