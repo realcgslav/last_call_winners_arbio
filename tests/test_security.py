@@ -319,8 +319,9 @@ def test_web_search_blocks_personal_data_and_marks_untrusted(monkeypatch):
         calls.append(json["query"])
         return Resp()
     monkeypatch.setattr(W.httpx.AsyncClient, "post", fake_post)
+    street = b["flat_address"].split(",")[0]
     for q in (f"cafe near {b['guest_name']}", "Zielińska wifi", f"{b['wifi_password']} router", f"call {b['guest_phone']}",
-              f"{ANNA} status"):
+              f"{ANNA} status", f"power outage {street} today"):
         r = asyncio.run(W.web_search(q, caller="test", sensitive=sens))
         assert r["ok"] is False and "personal data" in r["error"], q
     assert calls == []

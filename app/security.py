@@ -538,11 +538,14 @@ def public_booking(b: dict[str, Any] | None, *, staff: bool = False) -> dict[str
 
 
 def sensitive_values(booking: dict[str, Any] | None) -> list[str]:
-    """Values of this conversation that must never go into a web search query."""
+    """Values of this conversation that must never go into a web search query (the street and house number too:
+    searches use the zip code, district and city)."""
     if not booking:
         return []
+    street = (booking.get("flat_address") or "").split(",")[0].strip()
     vals = [booking.get("booking_code"), booking.get("guest_phone"), booking.get("guest_email"),
-            booking.get("wifi_password"), booking.get("smart_lock_pin"), booking.get("guest_name")]
+            booking.get("wifi_password"), booking.get("smart_lock_pin"), booking.get("guest_name"),
+            street if re.search(r"\d", street) else None]
     vals += [p for p in (booking.get("guest_name") or "").split() if len(p) >= 3]
     return [str(v) for v in vals if v and str(v).strip() and str(v).lower() not in ("n/a", "none", "unverified caller")]
 
