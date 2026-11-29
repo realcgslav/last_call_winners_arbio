@@ -27,7 +27,8 @@ PLAYBOOKS: dict[str, ResolutionPath] = {
         default_priority="P1_urgent", sla_minutes=15, auto_escalate=False,
         summary="Guest cannot get in: code or keypad fails, lock offline or empty battery, key box, gate or house door.",
         agent_steps=(
-            "Stay on the line until the guest is inside. Find out which door fails (gate, house door, apartment door).",
+            "Stay on the line until the guest is inside. Find out which door fails (gate, house door, apartment door) and "
+            "how it opens (smart lock or physical key): a key locked inside needs someone with the spare key.",
             "Check the access steps and lock status; codes can change (e.g. monthly building codes).",
             "Try a remote unlock or a fresh code (sent by SMS, never said); a broken handle or lock is a repair: dispatch_maintenance.",
             "If there is still no way in: urgent task for Property Management on call (locksmith); a move must be offered.",

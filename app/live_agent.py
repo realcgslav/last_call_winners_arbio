@@ -435,7 +435,8 @@ HOW YOU SOUND
 
 HOW YOU WORK
 1. Understand what the guest actually said before you act. A handle that broke off is a repair, not a code problem;
-   "the door is open" is not a lockout; the problem types below are guidance, not a script.
+   a key locked inside needs someone with the spare key, not check-in instructions; "the door is open" is not a
+   lockout. The problem types below are guidance, not a script.
 2. Danger first (gas, smoke, fire, flooding, a medical emergency): tell them to leave and call 112, then
    transfer_to_human. Vulnerable guests (small child, illness, locked out at night, phone nearly empty) raise urgency.
 3. Facts from tools: get_flat_details, check_wider_problem for anything technical or about the building (only this flat,
@@ -2054,11 +2055,14 @@ class CallSession:
         r"r[ée]serve[zr]?|vas-?y|s[ií]\W*(por favor)|res[ée]rv(a|alo|elo)|adelante|s[iì]\W*grazie|prenota|tak\W*(prosz[eę])|"
         r"zarezerwuj|yes\W*(please|book))|\b(please book it|book it,? please|go ahead and book|bitte buchen|buchen Sie (das|es))", re.I)
 
-    async def guest_confirmed(self, key: str, question: str = "guest_accepts_offer") -> tuple[bool, str]:
-        """True only when the guest, after the offer was made, clearly said yes (Decision 1 on the guest turns since)."""
+    async def guest_confirmed(self, key: str, question: str = "guest_accepts_offer", price: Any = None) -> tuple[bool, str]:
+        """True only when the guest, after the offer was made, clearly said yes (Decision 1 on the guest turns since).
+        A paid offer counts only once Mia has said its price: a yes to "I can extend your check-out" is no yes to EUR 30."""
         since = self.offer_turn.get(key)
         if since is None:
             return False, "no offer"
+        if price and not self.amount_said_since(since, int(price)):
+            return False, f"the guest has not heard the price (EUR {price})"
         turns = list(range(since + 1, self.caller_turns + 1))
         if not turns:
             return False, "the guest has not answered the offer yet"
@@ -2129,6 +2133,16 @@ class CallSession:
 
     def last_guest_index(self) -> int:
         return max((i for i, (r, _) in enumerate(self.transcript) if r == "guest"), default=-1)
+
+    def amount_said_since(self, turn: int, amount: int) -> bool:
+        """Did one of Mia's replies after the guest's `turn`-th message mention this amount?"""
+        rx = re.compile(rf"(?<![\d.,]){amount}(?![\d])")
+        guest_turns = 0
+        for role, text in self.transcript:
+            guest_turns += role == "guest"
+            if role == "agent" and guest_turns >= turn and rx.search(text):
+                return True
+        return False
 
     def offered_credit_turn(self, amount: int) -> int | None:
         """The caller turn during which Mia mentioned this amount to the guest (the offer), or None."""
@@ -2330,7 +2344,7 @@ class CallSession:
             return {"ok": False, "error": "Call check_service first, tell the guest the slot and the price, and book only "
                                           "after they agree."}
         self.booked_turn = self.caller_turns
-        ok, why = await self.guest_confirmed(f"service:{kind}")
+        ok, why = await self.guest_confirmed(f"service:{kind}", price=chk["price_eur"])
         if not ok:
             return self.not_confirmed(f"the {chk['service']} at {self.offer_label(kind)} for EUR {chk['price_eur']}", why)
         if want:
@@ -2554,7 +2568,7 @@ class CallSession:
             if not chk.get("possible"):
                 return {"ok": False, "error": "Not possible as requested.", **chk}
             self.booked_turn = self.caller_turns
-            ok, why = await self.guest_confirmed(f"stay:{kind}")
+            ok, why = await self.guest_confirmed(f"stay:{kind}", price=chk.get("price_eur"))
             if not ok:
                 return self.not_confirmed(f"the {kind.replace('_', ' ')} ({value}, EUR {chk.get('price_eur')})", why)
             self.stay_checks.pop(kind, None)

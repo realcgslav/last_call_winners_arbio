@@ -154,14 +154,21 @@ def test_stay_change_needs_a_yes(ts):
         chk = await c.run_tool("check_stay_change", {"kind": "late_checkout", "value": "12:00"})
         if not chk.get("possible"):
             return chk, None, None
+        agent_says(c, "Yes, 12:00 is possible.")
+        guest_says(c, "great, do it", guest_accepts_offer=0.9)
+        unpriced = await c.run_tool("book_stay_change", {"kind": "late_checkout", "value": "12:00"})
         guest_says(c, "how much is it?", guest_accepts_offer=0.1)
         no = await c.run_tool("book_stay_change", {"kind": "late_checkout", "value": "12:00"})
+        agent_says(c, f"It is EUR {chk['price_eur']}. Shall I book it?")
         guest_says(c, "ok do it", guest_accepts_offer=0.9)
         yes = await c.run_tool("book_stay_change", {"kind": "late_checkout", "value": "12:00"})
-        return chk, no, yes
+        return chk, (unpriced, no), yes
 
     chk, no, yes = asyncio.run(go())
     if no is not None:
+        unpriced, no = no
+        # A yes before the guest heard the price books nothing (a paid change is never a surprise on the bill).
+        assert unpriced["ok"] is False and "price" in unpriced["error"]
         assert no["ok"] is False and yes["ok"]
 
 
@@ -204,6 +211,7 @@ def test_cancel_service_needs_the_guest_to_ask_and_frees_the_slot(ts):
     async def go():
         guest_says(c, "express cleaning today please")
         o = await c.run_tool("check_service", {"kind": "express_cleaning"})
+        agent_says(c, f"{o['slot']} for 45 EUR, shall I book it?")
         guest_says(c, "yes", guest_accepts_offer=0.95)
         b = await c.run_tool("book_service", {"kind": "express_cleaning", "slot": o["slot"]})
         guest_says(c, "what time is it again?", guest_asks_cancel=0.05)
