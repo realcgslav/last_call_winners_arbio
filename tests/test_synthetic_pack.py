@@ -82,3 +82,11 @@ def test_without_a_pack_tools_fail_with_a_clear_error(monkeypatch, tmp_path):
     assert not arbio_data.available() and replay.situations_pack() == []
     with pytest.raises(arbio_data.DataPackMissing, match="data pack is not installed"):
         arbio_data.flat_context(MARA)
+
+
+def test_a_shared_email_alone_never_joins_two_guests_histories():
+    res = {r["resourceId"]: r for r in arbio_data._pack()["reservations"]}
+    mara, tobias, ilse = res[MARA], res[TOBIAS], res[ILSE]
+    tobias["guest"]["email"] = mara["guest"]["email"]                       # an agency address, say
+    ilse["guest"].update(fullName="mara  QUIST", phone=mara["guest"]["phone"].replace(" ", ""), email="other@example.test")
+    assert {x["resourceId"] for x in arbio_data._same_guest(mara)} == {MARA, ILSE}   # name + phone: the same person

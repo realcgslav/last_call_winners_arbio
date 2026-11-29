@@ -672,13 +672,17 @@ PROMISE_RE = re.compile(
 
 
 def _same_guest(r: dict[str, Any]) -> list[dict[str, Any]]:
-    g = r["guest"]
-    email, name, phone = (g.get("email") or "").lower(), (g.get("fullName") or "").lower(), g.get("phone")
-    # Same name without a phone number on both sides is not proof of the same person.
+    """This reservation and the other stays of the same person: the same full name AND the same email or phone.
+    A shared email (an agency, a family address) or a common name alone never joins two guests' histories."""
+    def key(x: dict[str, Any]) -> tuple[str, str, str]:
+        g = x["guest"]
+        return (" ".join((g.get("fullName") or "").lower().split()), (g.get("email") or "").strip().lower(),
+                re.sub(r"\D", "", g.get("phone") or "")[-9:])
+
+    name, email, phone = key(r)
     return [x for x in _pack()["reservations"]
             if x["resourceId"] == r["resourceId"]
-            or (email and (x["guest"].get("email") or "").lower() == email)
-            or (name and phone and (x["guest"].get("fullName") or "").lower() == name and x["guest"].get("phone") == phone)]
+            or (name and key(x)[0] == name and ((email and key(x)[1] == email) or (phone and key(x)[2] == phone)))]
 
 
 def guest_history(booking_code: str, limit: int = 40) -> dict[str, Any]:
@@ -708,7 +712,7 @@ def guest_history(booking_code: str, limit: int = 40) -> dict[str, Any]:
         promises.append({"at": m["at"], "by": m["from"], "said": m["text"][:300],
                          "followed_up_by_a_colleague_since": later_colleague})
     unanswered = msgs and msgs[-1]["from"] in ("guest", "Auto-reply")
-    return {
+    return redact_other_guests({
         "ok": True,
         "stays": [{"flat": pack["units_by_id"][s["unitResourceId"]]["profile"]["name"], "from": s["arrivalDate"],
                    "to": s["departureDate"], "state": s["lifecycleState"], "is_this_booking": s["resourceId"] == booking_code}
@@ -716,7 +720,7 @@ def guest_history(booking_code: str, limit: int = 40) -> dict[str, Any]:
         "messages": msgs[-limit:],
         "colleague_promises": promises,
         "waiting_for_a_real_answer": bool(unanswered),
-    }
+    }, booking_code)
 
 
 def history_brief(booking_code: str) -> str:
