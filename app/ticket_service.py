@@ -257,7 +257,7 @@ class TicketSystem:
         description: str,
         resolution_path: str = "general_inquiry",
         priority: str | None = None,
-        status: str = "open",
+        status: str | None = None,
         ticket_id: str | None = None,
         assigned_agent: str | None = "Arbio AI Voice Agent",
         actor: str = "Arbio AI Voice Agent",
@@ -273,7 +273,7 @@ class TicketSystem:
         if priority not in VALID_PRIORITIES:
             priority = None
         if status not in VALID_STATUSES:
-            status = "open"
+            status = None   # an update keeps the case's status (a resolved case is never re-opened by a note)
         title, description = (title or "Guest case")[:200], (description or "")[:4000]
 
         eff_priority = priority or playbook.default_priority
@@ -287,6 +287,7 @@ class TicketSystem:
                 ).fetchone()
 
             if existing:
+                status = status or existing["status"]
                 # Updates add to the case: keep a specific title, append the new description.
                 if not str(existing["title"]).startswith(("Guest case", "Guest request")):
                     title = existing["title"]
@@ -333,6 +334,7 @@ class TicketSystem:
                 final_id = ticket_id
                 event_name = "ticket.updated"
             else:
+                status = status or "open"
                 final_id = self._next_ticket_id(conn)
                 conn.execute(
                     """
@@ -396,11 +398,13 @@ class TicketSystem:
             raise ValueError(f"status must be one of {sorted(VALID_STATUSES)}")
         note = (note or "")[:1000] or None
         assigned_agent = (assigned_agent or "")[:120] or None
+        current = self.get_ticket(ticket_id)
+        if not current:
+            return None
+        if status == "resolved" and current["status"] != "resolved":
+            await self._close_open_work(current, actor, note or "case closed")
         now = utc_now_iso()
         with self._conn() as conn:
-            row = conn.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
-            if not row:
-                return None
             conn.execute(
                 """
                 UPDATE tickets
@@ -428,6 +432,19 @@ class TicketSystem:
         if ticket:
             await self.event_hub.publish("ticket.updated", ticket)
         return ticket
+
+    async def _close_open_work(self, ticket: dict[str, Any], actor: str, why: str) -> None:
+        """A closed case owes nothing any more: its staff bookings are cancelled (the person is free again) and its open
+        tasks are marked done, so neither the schedule, the chaser nor the next call treats it as pending."""
+        with self._conn() as conn:
+            booked = [r["id"] for r in conn.execute(
+                "SELECT id FROM staff_bookings WHERE ticket_id = ? AND status = 'booked'", (ticket["id"],))]
+        for booking_id in booked:
+            await self.schedule.cancel(ticket["booking_code"], booking_id=booking_id, reason=f"case closed: {why}"[:200],
+                                       actor=actor)
+        for e in (self.get_ticket(ticket["id"]) or {}).get("events", []):
+            if e["event_type"] == "task" and not (e["metadata"] or {}).get("done"):
+                await self.set_task_done(ticket["id"], e["id"], f"not needed: case closed ({why[:120]})", actor=actor)
 
     # ---------- Operational Flat Actions ----------
 
@@ -469,7 +486,6 @@ class TicketSystem:
         if action in ("reset_smart_lock_pin", "remote_unlock_door") and booking["smart_lock_id"] == "none":
             return {
                 "ok": False,
-                "requires_human_escalation": False,
                 "error": (
                     f"{booking['flat_name']} has no smart lock ({booking['smart_lock_model']}). "
                     "Walk the guest through the key box steps, or open a ticket for Property Management."
@@ -480,11 +496,10 @@ class TicketSystem:
             if "offline" in booking["smart_lock_status"].lower():
                 return {
                     "ok": False,
-                    "requires_human_escalation": True,
+                    "needs_field_ops": True,
                     "error": (
                         f"Smart lock {booking['smart_lock_id']} is currently reporting "
-                        f"'{booking['smart_lock_status']}' and cannot sync a new PIN remotely. "
-                        "Escalate to Human Field Ops / Emergency Locksmith immediately."
+                        f"'{booking['smart_lock_status']}' and cannot sync a new PIN remotely: someone must open on site."
                     ),
                 }
             import secrets as _secrets
@@ -510,10 +525,10 @@ class TicketSystem:
             if "offline" in booking["smart_lock_status"].lower():
                 return {
                     "ok": False,
-                    "requires_human_escalation": True,
+                    "needs_field_ops": True,
                     "error": (
-                        f"Remote unlock failed: {booking['smart_lock_id']} reports '{booking['smart_lock_status']}'. "
-                        "Escalate to Human Field Ops immediately."
+                        f"Remote unlock failed: {booking['smart_lock_id']} reports '{booking['smart_lock_status']}': "
+                        "someone must open on site."
                     ),
                 }
             result = {
@@ -1250,6 +1265,26 @@ GUEST_TL = {
            "colleague": "Un collega se ne sta occupando", "waiting": "In attesa del nostro team", "resolved": "Risolto",
            "done": "Fatto", "noise": "Abbiamo chiesto silenzio ai vicini"},
 }
+GUEST_TEAM = {
+    "en": ("{t} picked it up", {"property_management": "Our maintenance team", "cleaning_partner": "Our cleaning team",
+           "guest_experience": "Our guest experience team", "guest_communication": "Our support team", "central_ops": "Our booking team",
+           "finops": "Our payments team"}),
+    "de": ("{t} hat übernommen", {"property_management": "Unser Technik-Team", "cleaning_partner": "Unser Reinigungsteam",
+           "guest_experience": "Unser Guest-Experience-Team", "guest_communication": "Unser Support-Team", "central_ops": "Unser Buchungsteam",
+           "finops": "Unser Zahlungsteam"}),
+    "pl": ("{t} zajmuje się sprawą", {"property_management": "Nasz zespół techniczny", "cleaning_partner": "Nasz zespół sprzątający",
+           "guest_experience": "Nasz zespół obsługi gości", "guest_communication": "Nasz zespół wsparcia", "central_ops": "Nasz zespół rezerwacji",
+           "finops": "Nasz dział płatności"}),
+    "fr": ("{t} a pris le relais", {"property_management": "Notre équipe technique", "cleaning_partner": "Notre équipe de ménage",
+           "guest_experience": "Notre équipe expérience client", "guest_communication": "Notre équipe support", "central_ops": "Notre équipe réservations",
+           "finops": "Notre service paiements"}),
+    "es": ("{t} se ha hecho cargo", {"property_management": "Nuestro equipo técnico", "cleaning_partner": "Nuestro equipo de limpieza",
+           "guest_experience": "Nuestro equipo de atención al huésped", "guest_communication": "Nuestro equipo de soporte",
+           "central_ops": "Nuestro equipo de reservas", "finops": "Nuestro equipo de pagos"}),
+    "it": ("{t} se ne sta occupando", {"property_management": "Il nostro team tecnico", "cleaning_partner": "Il nostro team di pulizie",
+           "guest_experience": "Il nostro team assistenza ospiti", "guest_communication": "Il nostro team di supporto",
+           "central_ops": "Il nostro team prenotazioni", "finops": "Il nostro ufficio pagamenti"}),
+}
 GUEST_LANGS = tuple(GUEST_TL)
 _SERVICE_KIND = {"express cleaning": "express_cleaning", "towel change": "towel_change"}
 
@@ -1294,7 +1329,8 @@ def _step_text(step: dict[str, Any], code: str) -> str:
     w = GUEST_STEP[code]
     if re.search(r"\d{1,2}\.\d{1,2}\.\s*\d{1,2}:\d{2}", due) and step.get("team") in w:
         hm, day = _when(due, code)
-        return f"{w[step['team']]} · {day} {w['by']} {hm}".replace("  ", " ")
+        when = f"{day} {w['by']} {hm}" if day in (w["today"], w["tomorrow"]) else f"{w['by']} {day} {hm}"
+        return f"{w[step['team']]} · {when}".replace("  ", " ")
     return step["task"]
 
 
@@ -1321,7 +1357,8 @@ def guest_timeline(events: list[dict[str, Any]], language: str | None = "en") ->
         elif et == "task":
             s = safe_tasks.get(e.get("id"))
             if s:
-                add(e, "team", _step_text(s, code))
+                line, names = GUEST_TEAM[code]
+                add(e, "team", line.format(t=names.get(s["team"], names["guest_communication"])))
         elif et == "task_done":
             t = tasks.get(m.get("task_event_id"))
             team = ((t or {}).get("metadata") or {}).get("team")
@@ -1343,8 +1380,10 @@ def guest_timeline(events: list[dict[str, Any]], language: str | None = "en") ->
             label = w["tech_booked"] if tech else w["clean_booked"]
             if m.get("status") == "booked" and m.get("slot"):
                 hm, day = _when(m.get("slot"), code)
+                until = str(m.get("until") or "")[:5]
+                window = f"{hm}–{until}" if re.fullmatch(r"\d{1,2}:\d{2}", until) else ""
                 add(e, "visit", f"{label} · {day} {hm}".strip(),
-                    {"label": label, "value": hm, "detail": " · ".join(x for x in (day, w["free"]) if x)})
+                    {"label": label, "value": hm, "detail": " · ".join(x for x in (day, window, w["free"]) if x)})
             else:
                 add(e, "visit", f"{label} · {w['requested']}", {"label": label, "value": "", "detail": w["requested"]})
         elif et == "schedule_bumped":
