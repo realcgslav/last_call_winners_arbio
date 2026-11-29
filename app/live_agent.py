@@ -2223,9 +2223,10 @@ class CallSession:
             f"result): {tools}\n"
             "(book_service / book_stay_change results also mean the payment link was sent; send_access_instructions "
             "means the instructions were sent; assign_team_task means the team was informed.)",
-            {"unbacked_done": "Does the agent's reply say that an action IS ALREADY DONE (booked, reserved, cancelled, sent, "
-                              "refunded, credited, approved a credit or refund, contacted, called, dispatched, closed a case "
-                              "or request) that none of the listed successful tool calls did? Saying what is being checked, "
+            {"unbacked_done": "Does the agent's reply say that something IS ALREADY DONE (booked, entered, arranged, reserved, "
+                              "cancelled, sent, refunded, credited, approved, contacted, called, dispatched, closed) for which "
+                              "none of the listed successful tool calls did exactly that? Each claim needs its own tool: a "
+                              "credit does not book a stay change, and check_ tools only check. Saying what is being checked, "
                               "offering, or asking does not count.",
              "time_promise": "Does the agent's reply promise the guest that something will happen or that they will hear "
                              "back by a specific time or within a time span (e.g. 'by 14:00', 'within 2 hours', 'someone "
