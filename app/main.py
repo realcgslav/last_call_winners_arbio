@@ -780,6 +780,43 @@ async def task_done(ticket_id: str, task_id: int, body: TaskDone) -> dict:
     return security.redact_deep(t)
 
 
+class PartnerAnswer(BaseModel):
+    """What a team or partner reports for a process step (HOW_WE_WORK.md): a partner's yes/no, a payment, a job."""
+    approved: bool | None = None
+    decision: str | None = Field(None, max_length=20)
+    ready_at: str | None = Field(None, max_length=20)
+    outcome: str | None = Field(None, max_length=20)
+    cost_eur: int | None = Field(None, ge=0, le=100000)
+    note: str | None = Field(None, max_length=300)
+    agent: str | None = Field(None, max_length=120)
+
+
+PARTNER_STEPS = {"stay-change": "answer_stay_change", "cleaning-decision": "partner_cleaning_decision",
+                 "repair": "repair_report", "key-returned": "key_returned", "parking-paid": "parking_paid"}
+
+
+@app.post("/api/process/{booking_code}/{step}", dependencies=[Depends(require_staff)])
+async def partner_answer(booking_code: str, step: str, body: PartnerAnswer) -> dict:
+    """A team or partner answers a process step (staff only). The case worker then tells the guest."""
+    from app.process import parking
+    from app.process import tools as process_tools
+    from app.sim_clock import clock
+    booking = tickets.lookup_booking(booking_code[:64])
+    if not booking or step not in PARTNER_STEPS:
+        raise HTTPException(404, "Unknown booking or step")
+    actor = (body.agent or "Human Support Agent")[:120]
+    if step == "parking-paid":
+        res = await parking.paid(tickets, booking["booking_code"], clock.now(), actor)
+    else:
+        cid = await tickets.ensure_case(booking["booking_code"], title=f"Guest request · {booking['flat_name']}",
+                                        description=step, resolution_path="general_inquiry", status="in_progress")
+        res = await process_tools.run(tickets, booking, cid, PARTNER_STEPS[step], body.model_dump(exclude_none=True), actor)
+    if res.get("ok"):
+        await worker.submit(booking["booking_code"], {"kind": "partner_answer", "by": actor,
+                                                      "text": f"{step}: {res.get('note') or res}"[:500]})
+    return security.redact_deep(res)
+
+
 def _live_calls() -> list:
     from app.live_agent import ACTIVE_CALLS
     return [c for c in list(ACTIVE_CALLS) if c.started.is_set() and not c.closed.is_set()]

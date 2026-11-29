@@ -1290,7 +1290,7 @@ GUEST_TL = {
            "express_cleaning": "Express cleaning booked", "towel_change": "Towel change booked", "cancelled": "Booking cancelled",
            "moved": "Moved to {to}", "moved_why": "An urgent job came first",
            "extend": "Stay extended", "extend_until": "Until {d}", "late_checkout": "Late check-out", "early_checkin": "Early check-in",
-           "payment": "Payment link sent", "code": "New door code sent", "code_where": "By SMS · also on this page",
+           "stay_requested": "Requested · answer today", "stay_declined": "Not possible", "payment": "Payment link sent", "code": "New door code sent", "code_where": "By SMS · also on this page",
            "access": "Check-in instructions sent", "unlock": "Door opened remotely", "unlock_detail": "Open for 15 seconds",
            "credit": "Credit approved", "credit_detail": "Back on your card in 3–5 business days",
            "handoff": "{name} from our support team took over", "handoff_team": "A colleague from our support team took over", "handoff_detail": "They already know everything",
@@ -1302,7 +1302,7 @@ GUEST_TL = {
            "express_cleaning": "Express-Reinigung gebucht", "towel_change": "Handtuchwechsel gebucht", "cancelled": "Buchung storniert",
            "moved": "Verschoben auf {to}", "moved_why": "Ein dringender Einsatz ging vor",
            "extend": "Aufenthalt verlängert", "extend_until": "Bis {d}", "late_checkout": "Später Check-out", "early_checkin": "Früher Check-in",
-           "payment": "Zahlungslink gesendet", "code": "Neuer Türcode gesendet", "code_where": "Per SMS · auch auf dieser Seite",
+           "stay_requested": "Angefragt · Antwort heute", "stay_declined": "Nicht möglich", "payment": "Zahlungslink gesendet", "code": "Neuer Türcode gesendet", "code_where": "Per SMS · auch auf dieser Seite",
            "access": "Check-in-Anleitung gesendet", "unlock": "Tür aus der Ferne geöffnet", "unlock_detail": "15 Sekunden offen",
            "credit": "Gutschrift bestätigt", "credit_detail": "In 3–5 Werktagen auf Ihrer Karte",
            "handoff": "{name} aus unserem Support-Team hat übernommen", "handoff_team": "Eine Kollegin aus unserem Support-Team hat übernommen", "handoff_detail": "Weiß bereits alles",
@@ -1314,7 +1314,7 @@ GUEST_TL = {
            "express_cleaning": "Ekspresowe sprzątanie zarezerwowane", "towel_change": "Wymiana ręczników zarezerwowana", "cancelled": "Rezerwacja anulowana",
            "moved": "Przeniesione na {to}", "moved_why": "Najpierw pilne zgłoszenie",
            "extend": "Pobyt przedłużony", "extend_until": "Do {d}", "late_checkout": "Późne wymeldowanie", "early_checkin": "Wcześniejsze zameldowanie",
-           "payment": "Link do płatności wysłany", "code": "Nowy kod do drzwi wysłany", "code_where": "SMS-em · także na tej stronie",
+           "stay_requested": "Zgłoszone · odpowiedź dzisiaj", "stay_declined": "Niemożliwe", "payment": "Link do płatności wysłany", "code": "Nowy kod do drzwi wysłany", "code_where": "SMS-em · także na tej stronie",
            "access": "Instrukcje zameldowania wysłane", "unlock": "Drzwi otwarte zdalnie", "unlock_detail": "Otwarte przez 15 sekund",
            "credit": "Rekompensata przyznana", "credit_detail": "Zwrot na kartę w 3–5 dni roboczych",
            "handoff": "{name} z naszego zespołu wsparcia przejmuje sprawę", "handoff_team": "Osoba z naszego zespołu wsparcia przejmuje sprawę", "handoff_detail": "Zna już wszystkie szczegóły",
@@ -1326,7 +1326,7 @@ GUEST_TL = {
            "express_cleaning": "Ménage express réservé", "towel_change": "Changement de serviettes réservé", "cancelled": "Réservation annulée",
            "moved": "Déplacé à {to}", "moved_why": "Une urgence est passée avant",
            "extend": "Séjour prolongé", "extend_until": "Jusqu'au {d}", "late_checkout": "Départ tardif", "early_checkin": "Arrivée anticipée",
-           "payment": "Lien de paiement envoyé", "code": "Nouveau code de porte envoyé", "code_where": "Par SMS · aussi sur cette page",
+           "stay_requested": "Demandé · réponse aujourd'hui", "stay_declined": "Pas possible", "payment": "Lien de paiement envoyé", "code": "Nouveau code de porte envoyé", "code_where": "Par SMS · aussi sur cette page",
            "access": "Instructions d'arrivée envoyées", "unlock": "Porte ouverte à distance", "unlock_detail": "Ouverte 15 secondes",
            "credit": "Geste commercial accordé", "credit_detail": "Sur votre carte sous 3 à 5 jours ouvrés",
            "handoff": "{name} de notre équipe support a pris le relais", "handoff_team": "Un collègue de notre équipe support a pris le relais", "handoff_detail": "Connaît déjà tout le dossier",
@@ -1338,7 +1338,7 @@ GUEST_TL = {
            "express_cleaning": "Limpieza exprés reservada", "towel_change": "Cambio de toallas reservado", "cancelled": "Reserva cancelada",
            "moved": "Cambiado a las {to}", "moved_why": "Primero hubo una urgencia",
            "extend": "Estancia ampliada", "extend_until": "Hasta el {d}", "late_checkout": "Salida tardía", "early_checkin": "Entrada anticipada",
-           "payment": "Enlace de pago enviado", "code": "Nuevo código de puerta enviado", "code_where": "Por SMS · también en esta página",
+           "stay_requested": "Solicitado · respuesta hoy", "stay_declined": "No es posible", "payment": "Enlace de pago enviado", "code": "Nuevo código de puerta enviado", "code_where": "Por SMS · también en esta página",
            "access": "Instrucciones de llegada enviadas", "unlock": "Puerta abierta a distancia", "unlock_detail": "Abierta 15 segundos",
            "credit": "Compensación aprobada", "credit_detail": "En su tarjeta en 3–5 días hábiles",
            "handoff": "{name}, de nuestro equipo de soporte, se ha hecho cargo", "handoff_team": "Un compañero de nuestro equipo de soporte se ha hecho cargo", "handoff_detail": "Ya conoce todos los detalles",
@@ -1350,7 +1350,7 @@ GUEST_TL = {
            "express_cleaning": "Pulizia express prenotata", "towel_change": "Cambio asciugamani prenotato", "cancelled": "Prenotazione annullata",
            "moved": "Spostato alle {to}", "moved_why": "Prima c'era un intervento urgente",
            "extend": "Soggiorno prolungato", "extend_until": "Fino al {d}", "late_checkout": "Check-out posticipato", "early_checkin": "Check-in anticipato",
-           "payment": "Link di pagamento inviato", "code": "Nuovo codice della porta inviato", "code_where": "Via SMS · anche su questa pagina",
+           "stay_requested": "Richiesto · risposta oggi", "stay_declined": "Non possibile", "payment": "Link di pagamento inviato", "code": "Nuovo codice della porta inviato", "code_where": "Via SMS · anche su questa pagina",
            "access": "Istruzioni di arrivo inviate", "unlock": "Porta aperta da remoto", "unlock_detail": "Aperta per 15 secondi",
            "credit": "Rimborso approvato", "credit_detail": "Sulla sua carta in 3–5 giorni lavorativi",
            "handoff": "{name} del nostro team di assistenza ha preso in carico", "handoff_team": "Un collega del nostro team di assistenza ha preso in carico", "handoff_detail": "Conosce già tutti i dettagli",
@@ -1487,16 +1487,19 @@ def guest_timeline(events: list[dict[str, Any]], language: str | None = "en") ->
         elif et == "stay_change":
             kind = m.get("kind")
             price = m.get("price_eur")
+            state = m.get("state", "confirmed")   # templates 1-3: requested until the cleaning partner answers
             money = f"€{price}" if isinstance(price, (int, float)) and price else ""
+            if state != "confirmed":
+                money = w["stay_requested"] if state == "requested" else w["stay_declined"]
             if kind == "extend":
                 d = str(m.get("new_departure_day") or m.get("new_departure") or "")[:24]
                 d = re.sub(r"^(\d{4})-(\d{2})-(\d{2}).*$", r"\3.\2.", d)
                 add(e, "stay", f"{w['extend']} · {w['extend_until'].format(d=d)}",
-                    {"label": w["extend"], "value": d, "detail": " · ".join(x for x in (money, w["payment"] if money else "") if x)})
+                    {"label": w["extend"], "value": d, "detail": " · ".join(x for x in (money, w["payment"] if state == "confirmed" and money else "") if x)})
             elif kind in ("late_checkout", "early_checkin"):
                 hm = str(m.get("requested") or "")[:5]
                 add(e, "stay", f"{w[kind]} · {hm}",
-                    {"label": w[kind], "value": hm, "detail": " · ".join(x for x in (money, w["payment"] if money else "") if x)})
+                    {"label": w[kind], "value": hm, "detail": " · ".join(x for x in (money, w["payment"] if state == "confirmed" and money else "") if x)})
         elif et == "access_sent":
             add(e, "access", w["access"], {"label": w["access"], "value": "", "detail": w["code_where"]})
         elif et == "action:reset_smart_lock_pin":

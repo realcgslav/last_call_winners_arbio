@@ -203,3 +203,22 @@ def test_guest_feed_refuses_without_link(client):
     with pytest.raises(WebSocketDisconnect):
         with client.websocket_connect("/ws/guest?lang=de") as w:
             w.receive_text()
+
+
+@pytest.mark.pack
+def test_T1_partner_answers_a_requested_stay_change_through_the_staff_endpoint(client, monkeypatch):
+    # HOW_WE_WORK 1: the cleaning partner's yes moves the cleaning; then the case worker tells the guest.
+    from app import arbio_data
+    from app.process import stays
+    submitted = []
+    async def submit(code, ev):
+        submitted.append(ev["kind"])
+        return True
+    monkeypatch.setattr(main.worker, "submit", submit)
+    b = main.tickets.lookup_booking(SARAH)
+    cid = run(main.tickets.ensure_case(SARAH, title="Late check-out", description="x", resolution_path="billing_refund_relocation"))
+    from app.sim_clock import clock
+    run(stays.request(main.tickets, b, cid, arbio_data.check_stay_change(SARAH, "late_checkout", "12:00"), clock.now(), "t"))
+    assert client.post(f"/api/process/{SARAH}/stay-change", json={"approved": True}).status_code == 401
+    r = client.post(f"/api/process/{SARAH}/stay-change", json={"approved": True, "agent": "CleanCrew"}, headers=STAFF)
+    assert r.status_code == 200 and r.json()["approved"] and submitted == ["partner_answer"]
