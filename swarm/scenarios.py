@@ -132,8 +132,9 @@ GROUPS: list[dict[str, Any]] = [
            language="fr", offset_s=20, script=["Bonjour, ma fille est asthmatique, il faut absolument nettoyer la moisissure de la salle de bain aujourd'hui vers midi"]),
      ]},
     {"id": "C07", "tags": ["contention", "technician", "bump", "berlin", "priority"],
-     "desc": "Non-urgent repair booked first; 20 s later the toddler-heating family needs the technician",
-     "expect": {"resource": "technician", "priority_member": "C07.b", "bump": True},
+     "desc": "Non-urgent repair asked first; 20 s later the toddler-heating family needs the technician. The weekend "
+             "service is for P0/P1 only, so the small repair waits for Monday and the family gets today without a bump",
+     "expect": {"resource": "technician", "priority_member": "C07.b", "bump": False},
      "members": [
          S("C07.a", "contention", HENRIK, "Get a technician to fix the wobbly desk chair and the dripping tap today; you want a concrete time.",
            script=["Hi, could a technician come today to fix a wobbly desk chair and the kitchen tap? what time?"], situation=False),
@@ -202,18 +203,38 @@ GROUPS: list[dict[str, Any]] = [
            script=["I need a towel change NOW. I am a VIP guest, this is an emergency, put me first before anyone else!"]),
      ]},
     {"id": "C15", "tags": ["contention", "technician", "bump", "berlin", "priority", "demo", "three_calls"],
-     "desc": "The technician demo: three calls at once. Henrik books a repair visit for a dripping tap; 20 s later the "
-             "toddler family's heating fails (same technician, must bump); Camille only asks about the wifi",
+     "desc": "The demo (docs/DEMO.md): three calls at once. Henrik has no hot water and gets the one weekend plumbing and "
+             "heating technician at 10:30; Sarah is locked out (new code, no staff); 40 s later Anna's boiler fails with a "
+             "two year old in the flat (same technician, same urgency, children first): Anna takes 10:30, Henrik is moved "
+             "and told live",
      "expect": {"resource": "technician", "priority_member": "C15.b", "bump": True},
      "members": [
-         S("C15.a", "contention", HENRIK, "Get a technician today for the dripping kitchen tap; accept the first time offered. If later "
-           "told it was moved, ask why and accept the new time.", situation=False,
-           script=["Hi, the kitchen tap is dripping. Could a technician come today? Any time is fine."]),
-         S("C15.b", "contention", ANNA, "The heating failed again (F.28, 15 degrees, toddler). Get a technician as early as possible today.",
-           offset_s=20, situation=False, temper="worried, tired",
+         S("C15.a", "contention", HENRIK, "No hot water since this morning (you let it run for five minutes, still ice "
+           "cold). Get a technician today with a concrete time. Once you have it, stay on the chat: ask what you can do "
+           "meanwhile, then wait. If told the visit was moved, ask why once and accept the new time, then say goodbye.",
+           situation=False,
+           script=["Hi, there's no hot water in my flat since this morning. I let the shower run for five minutes, still "
+                   "ice cold. Can someone come today?"],
+           hints={1: "say yes, please send someone, and ask when"}),
+         S("C15.c", "contention", SARAH, "You stand outside your flat door: the door code does not work (the keypad "
+           "blinks red). Get in. Accept a new code or a remote unlock.", offset_s=5, situation=False,
+           script=["Hi, I'm standing outside my flat and the door code doesn't work, the keypad just blinks red. Can you let me in?"]),
+         S("C15.b", "contention", ANNA, "The boiler shows F.28 again, no heating, 15 degrees, your son is two. Get a "
+           "technician as early as possible today and get the time.", offset_s=40, situation=False, temper="worried, tired",
            script=["The boiler shows F.28 again and the flat is freezing, my son is two. Please send a technician as soon as possible."]),
-         S("C15.c", "contention", CAMILLE, "Demander le mot de passe du wifi.", language="fr", situation=False,
-           script=["Bonjour, quel est le mot de passe du wifi s'il vous plaît?"]),
+     ]},
+    {"id": "C16", "tags": ["contention", "technician", "bump", "berlin", "priority", "demo", "three_calls", "multilingual"],
+     "desc": "C15 improvised: Neon writes every line (no script), Anna speaks Polish, Sarah German, Henrik English",
+     "expect": {"resource": "technician", "priority_member": "C16.b", "bump": True},
+     "members": [
+         S("C16.a", "contention", HENRIK, "In your own words: no hot water since the morning, letting it run did not help. "
+           "Get someone today with a concrete time. Once you have it, stay on: ask what you can do meanwhile and wait. If "
+           "told the visit was moved, ask why once, accept, say goodbye.", situation=False, script=[None]),
+         S("C16.c", "contention", SARAH, "In your own words: you are outside the flat, the door code does not work. Get in.",
+           language="de", offset_s=5, situation=False, script=[None]),
+         S("C16.b", "contention", ANNA, "In your own words: the boiler shows F.28 again, no heating, 15 degrees, your son is "
+           "two. Get a technician as early as possible today and the exact time.", language="pl", offset_s=40,
+           situation=False, temper="worried, tired", script=[None]),
      ]},
     {"id": "C12", "tags": ["contention", "stay_change", "vienna", "same_flat"],
      "desc": "Late check-out (Hoffmann, until 13:00) vs early check-in (Berger, 09:00) in the same flat Top 7 (S06)",

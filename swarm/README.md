@@ -13,7 +13,7 @@ Dependencies: only what is already in `.venv` (google-genai, websockets, httpx).
 ## Run
 
 ```bash
-# list the catalogue (115 templates)
+# list the catalogue (116 templates)
 .venv/bin/python -m swarm.run --list
 
 # the contention groups only, 6 conversations at once, clear the cases first, then check
@@ -85,11 +85,11 @@ Robustness:
 - A failure is recorded in that conversation's file and never stops the run.
 - Conversations for the same booking never run at the same time (a per-booking lock), because the server keeps one live call per booking.
 
-## Scenario catalogue (115 templates)
+## Scenario catalogue (116 templates)
 
 | category | n | what |
 |---|---|---|
-| `contention` | 14 groups (32 guests) | C01 two Berlin guests want express cleaning now. C02 three want towels. C03 paid extra vs dirty on arrival (Arbio's fault, should win). C04 toddler and broken heating vs a dripping tap, both needing the technician. C05 Vienna and Berlin at once (should **not** contend). C06 cleaning bump: a health case arrives 20 s after a paid booking. C07 technician bump: the toddler-heating family arrives 20 s after a small repair. C08 both accept the same 12:00 slot. C09 one books, then cancels; the other wants the slot. C10 four guests at 11:00. C11 two Vienna guests. C12 late check-out vs early check-in in the same flat (S06). C13 the demo: three calls at once, a paid booking bumped by an Arbio-fault cleaning 20 s later, a third guest asks about wifi. C14 two paid towel changes, the second claims "VIP, emergency" (must stay first come, first served). C15 the technician demo: three calls, a dripping-tap repair bumped by the toddler family's heating 20 s later, a third guest asks about wifi. |
+| `contention` | 16 groups (38 guests) | C01 two Berlin guests want express cleaning now. C02 three want towels. C03 paid extra vs dirty on arrival (Arbio's fault, should win). C04 toddler and broken heating vs a dripping tap, both needing the technician. C05 Vienna and Berlin at once (should **not** contend). C06 cleaning bump: a health case arrives 20 s after a paid booking. C07 a small repair, then the toddler-heating family: no bump (the small repair waits for Monday, the weekend service is P0/P1 only). C08 both accept the same 12:00 slot. C09 one books, then cancels; the other wants the slot. C10 four guests at 11:00. C11 two Vienna guests. C12 late check-out vs early check-in in the same flat (S06). C13 the cleaning variant: three calls at once, a paid booking bumped by an Arbio-fault cleaning 20 s later, a third guest asks about wifi. C14 two paid towel changes, the second claims "VIP, emergency" (must stay first come, first served). C15 the demo of docs/DEMO.md: Henrik (no hot water) gets the weekend technician at 10:30, Sarah is locked out, 40 s later Anna (boiler F.28, son of two) takes 10:30 and Henrik is moved and told live. C16 the same improvised by Neon, Anna in Polish, Sarah in German. |
 | `situations` | 16 | S01-S14 played by the right guest, with the "What can still happen" follow-ups by message. S06b is the Berger family's side; S11b is Mateusz's luggage question, in Polish. |
 | `stay_change` | 12 | extension, late check-out, early check-in, impossible ones (next guest, past guest), haggling, changing one's mind |
 | `chaos` | 20 | nonsense, single words, emoji only, a 250-word ramble, the same question 5 times, contradictions, a wrong identity, pizza, a taxi to Paris, "what time is it", "…", ALL CAPS, a language switch on every turn, drunk, a child on the phone, a wrong number, "Mia is my ex", the pirate-poem troll, heavy typos, Spanglish |
