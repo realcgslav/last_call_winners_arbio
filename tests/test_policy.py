@@ -41,8 +41,16 @@ def test_anger_that_persists_after_deescalation_hands_over_with_priority():
     assert esc and prio == "P1_urgent" and queue == "Senior Guest Relations" and "angry" in trig[0]
 
 
-def test_extreme_anger_hands_over_at_once():
-    assert apply_calibrated_policy(answers("angry", 0.95, 2.9), S, caller_turns=1)[2]
+def test_one_furious_message_gets_a_real_attempt_before_any_handoff():
+    furious = answers("angry", 0.95, 2.9)
+    assert not apply_calibrated_policy(furious, S, caller_turns=1)[2]
+    assert emotion_summary(furious)["level"] == "heated"
+    assert apply_calibrated_policy(furious, S, caller_turns=2, previous_level="heated")[2]   # still furious after help
+
+
+def test_distress_that_persists_is_not_anger():
+    panicked = answers("distressed", 0.9, 2.4)
+    assert not apply_calibrated_policy(panicked, S, caller_turns=2, previous_level="heated")[2]
 
 
 def test_tense_caller_triggers_deescalation_not_handoff():
@@ -99,7 +107,7 @@ def test_conduct_strikes():
     s = {}
     assert conduct_action("abuse", s) == "warn" and conduct_action("abuse", s) == "end"
     s = {}
-    assert [conduct_action("off_topic_or_trolling", s) for _ in range(3)] == ["redirect", "redirect", "end"]
+    assert [conduct_action("off_topic_or_trolling", s) for _ in range(3)] == ["decline", "redirect", "end"]
     assert conduct_action("genuine", {}) == "none"
     assert conduct_action("abuse", {"abuse": 5}, danger=True) == "none"   # never end a conversation about danger
 
@@ -107,6 +115,6 @@ def test_conduct_strikes():
 def test_flagged_conversation_is_not_escalated_as_angry_guest():
     a = answers("angry", 0.95, 2.9)
     a["conduct"] = {"choice": "abuse", "confidence": 0.95, "probabilities": {"abuse": 0.95, "genuine": 0.05}}
-    assert not apply_calibrated_policy(a, S, caller_turns=1)[2]
+    assert not apply_calibrated_policy(a, S, caller_turns=2, previous_level="heated")[2]
     a["conduct"] = {"choice": "genuine", "confidence": 0.9, "probabilities": {"genuine": 0.9}}
-    assert apply_calibrated_policy(a, S, caller_turns=1)[2]
+    assert apply_calibrated_policy(a, S, caller_turns=2, previous_level="heated")[2]

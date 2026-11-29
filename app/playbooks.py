@@ -29,7 +29,7 @@ PLAYBOOKS: dict[str, ResolutionPath] = {
         agent_steps=(
             "Stay on the line until the guest is inside. Find out which door fails (gate, house door, apartment door).",
             "Check the access steps and lock status; codes can change (e.g. monthly building codes).",
-            "Try a remote unlock or a fresh code; otherwise guide to the backup key and give the exact code.",
+            "Try a remote unlock or a fresh code (sent by SMS, never said); a broken handle or lock is a repair: dispatch_maintenance.",
             "If there is still no way in: urgent task for Property Management on call (locksmith); a move must be offered.",
             "Child locked inside or medical need: emergency services first.",
         ),
@@ -40,7 +40,7 @@ PLAYBOOKS: dict[str, ResolutionPath] = {
         default_priority="P2_high", sla_minutes=120, auto_escalate=False,
         summary="Flat not clean, beds not made, too few towels, missing or broken items, items requested (cot, high chair).",
         agent_steps=(
-            "Ask exactly what is missing or dirty and ask for photos.",
+            "Ask exactly what is missing or dirty (guests cannot send photos on this channel: never ask for them).",
             "Request the cleaning partner; never ask the guest to wait without saying until when.",
             "Give a time when it will be fixed, a place to wait if needed, and check the next guest is not affected.",
             "If it cannot be fixed: Guest Experience decides about a move or refund (task).",
@@ -56,7 +56,7 @@ PLAYBOOKS: dict[str, ResolutionPath] = {
             "Check if it is only this flat or the building/provider (check_wider_problem, web_search).",
             "Try one documented safe fix together; never let guests touch central heating, gas or building wiring.",
             "Give interim relief now (heater, hotspot, café, laundromat, hot water elsewhere) and a time for the next update.",
-            "Create the repair job; Property Management books the technician and confirms the time.",
+            "Book the technician with dispatch_maintenance: the shared schedule returns who comes and when.",
         ),
         allowed_actions=("dispatch_maintenance", "apply_goodwill_credit"),
     ),

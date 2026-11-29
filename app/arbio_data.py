@@ -22,6 +22,40 @@ def available() -> bool:
     return (DATA_DIR / "reservations.json").exists()
 
 
+# Vendor companies are internal: a guest hears "our technician at 14:00", never the contractor's name.
+VENDOR_ROLE = {"Technician": "our technician", "Team": "our cleaning team"}
+
+
+@lru_cache(maxsize=1)
+def vendor_aliases() -> list[tuple[re.Pattern[str], str]]:
+    """(pattern, guest wording) for every contractor and cleaning-partner company in the pack, longest name first."""
+    if not available():
+        return []
+    names: dict[str, str] = {}
+    for p in _pack()["people"]:
+        role = VENDOR_ROLE.get(p.get("type"))
+        if role == "our cleaning team" and p["name"] not in CLEANING_PARTNER.values():
+            continue   # Arbio's own teams keep their names
+        if role:
+            for n in (p["name"], (p.get("attributes") or {}).get("company")):
+                if n:
+                    names[n] = role
+    return [(re.compile(re.escape(n), re.I), role) for n, role in sorted(names.items(), key=lambda x: -len(x[0]))]
+
+
+def without_vendor_names(obj: Any) -> Any:
+    """obj (text, dict, list) with contractor company names replaced by the guest wording."""
+    if isinstance(obj, str):
+        for rx, role in vendor_aliases():
+            obj = rx.sub(role, obj)
+        return obj
+    if isinstance(obj, dict):
+        return {k: without_vendor_names(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [without_vendor_names(v) for v in obj]
+    return obj
+
+
 @lru_cache(maxsize=1)
 def _pack() -> dict[str, Any]:
     load = lambda name: json.loads((DATA_DIR / f"{name}.json").read_text(encoding="utf-8"))

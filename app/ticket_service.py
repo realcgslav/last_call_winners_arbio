@@ -477,7 +477,7 @@ class TicketSystem:
         if action in ("reset_smart_lock_pin", "remote_unlock_door"):
             from app.security import FLAT_ACCESS
             if not FLAT_ACCESS.hit(f"{booking_code}:access"):
-                return {"ok": False, "requires_human_escalation": True, "error": (
+                return {"ok": False, "error": (
                     "Too many code resets / remote unlocks for this booking in the last hour. A colleague must check it.")}
 
         now = utc_now_iso()

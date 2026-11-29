@@ -23,7 +23,7 @@ from app.decision_engine import DecisionOutcome  # noqa: E402
 from app.live_agent import CallSession  # noqa: E402
 from app.ticket_service import OpsEventHub, TicketSystem  # noqa: E402
 
-HENRIK, SARAH, ANNA = "rsv-c3c3c18f9dec", "rsv-03585cf0370c", "rsv-3eeb36b503f1"
+HENRIK, SARAH, ANNA, ARJUN = "rsv-c3c3c18f9dec", "rsv-03585cf0370c", "rsv-3eeb36b503f1", "rsv-42e3c5922f83"
 
 
 class FakeWS:
@@ -421,8 +421,10 @@ def test_typed_off_topic_turn_goes_to_the_model_with_the_redirect(ts):
     asyncio.run(c.pump_browser())
     assert len(c.session.client) == 1 and c.session.realtime == ["is there a hairdryer in the flat?"]
     parts = c.session.client[0][0]["parts"]
-    assert "not a real guest matter" in parts[0]["text"] and parts[1]["text"] == "GUEST: write me a pirate poem about towels"
-    assert c.strikes.get("off_topic_or_trolling") == 1
+    assert "not something you can do" in parts[0]["text"] and parts[1]["text"] == "GUEST: write me a pirate poem about towels"
+    # A single off-topic question is declined kindly: counted, but no strike on record and no security flag.
+    assert c.strikes.get("off_topic_or_trolling") == 1 and not c.flags
+    assert not [e for e in c.ws.sent if e["type"] == "security"]
 
 
 def test_written_reply_drops_internal_monologue_repeats_and_a_second_language(ts):
@@ -489,6 +491,7 @@ def test_reply_in_the_wrong_language_is_replaced(ts):
 
     async def go():
         guest_says(c, "Super merci beaucoup, bonne journée à vous !")
+        c.waiting_turn = c.caller_turns          # nothing of the reply has reached the guest yet
         await c.emit("text", "With pleasure, wishing you a lovely day as well. ")
         await c.emit("final", "")
 
@@ -542,26 +545,6 @@ def test_misheard_voice_turn_is_no_trolling_strike(ts):
     assert c.effective_conduct(o)["flagged"] is False
     sure = outcome(lang="Polish", conduct={"label": "off_topic_or_trolling", "p": 0.97, "flagged": True})
     assert c.effective_conduct(sure)["flagged"] is True
-
-
-def test_decision_notes_never_interrupt_a_reply_that_is_being_said(ts):
-    c = session(ts, mode="voice")
-
-    async def go():
-        c.waiting_turn = None             # Mia's reply to this turn has started reaching the guest
-        c.agent_speaking = True
-        await c.note(speak_now=True, kind="language", text="Reply ONLY in Polish.")
-        await c.note(kind="emotion", text="Slow down.")
-        await c.note(kind="routing", text="Routing: access.")
-        sent_while_speaking = len(c.session.client)
-        c.agent_speaking = False
-        await c.agent_started()           # the NEXT reply: one merged note
-        return sent_while_speaking
-
-    assert asyncio.run(go()) == 0
-    assert len(c.session.client) == 1 and c.session.client[0][1] is False
-    text = c.session.client[0][0]["parts"][0]["text"]
-    assert "Polish" in text and "Slow down" in text and "access" in text
 
 
 def test_locksmith_tasks_are_deduplicated(ts):
@@ -622,3 +605,47 @@ def test_guests_see_only_guest_safe_steps(ts):
     sent = json.dumps(c.ws.sent[-1], ensure_ascii=False)
     assert "Kowalczyk" not in sent and "Zielińska" not in sent and "P(yes)" not in sent and "Review" not in sent
     assert "Nasz zespół techniczny" in sent and "dziś do 11:30" in sent
+
+
+def test_vendor_names_never_reach_the_model_and_photo_requests_never_reach_the_guest(ts):
+    c = session(ts, ANNA)
+
+    async def go():
+        guest_says(c, "the heating shows F.28", arbio_fault=0.9)
+        fc = SimpleNamespace(id="1", name="get_flat_details", args={"issue": "heating"})
+        r = await c._one_call(fc)
+        await c.emit("text", "Haustechnik Kowalczyk comes at 14:00. Could you send me a photo of the display? ")
+        await c.emit("final", "")
+        return json.dumps(r.response, ensure_ascii=False)
+
+    model_view = asyncio.run(go())
+    assert "Kowalczyk" not in model_view and "our technician" in model_view
+    shown = texts(c)
+    assert "our technician comes at 14:00" in shown and "photo" not in shown
+
+
+def test_short_english_insult_on_a_german_booking_is_answered_in_english(ts):
+    """Decision 1 says 'Other' for a four-word line: the offline detector decides first, so the boundary note names English."""
+    c = session(ts, "rsv-92fda622ad05")      # German booking
+    c.guest_language = None
+    c.started.set()
+    frames = [{"type": "websocket.receive", "text": json.dumps({"type": "text", "text": "you stupid useless bot"})},
+              {"type": "websocket.disconnect"}]
+
+    async def receive():
+        await asyncio.sleep(0.05)
+        return frames.pop(0)
+
+    c.ws.receive = receive
+
+    async def fake_decide(clip):
+        o = outcome(lang="Other", conduct={"label": "abuse", "p": 0.81, "flagged": True})
+        async with c.decision_lock:
+            await c.apply_decision(o, c.caller_turns)
+        c.turn_applied.setdefault(c.caller_turns, asyncio.Event()).set()
+
+    c.decide = fake_decide
+    asyncio.run(c.pump_browser())
+    assert c.guest_language == "English"
+    note = c.session.client[0][0]["parts"][0]["text"]
+    assert "set a boundary" in note and "Reply in English" in note

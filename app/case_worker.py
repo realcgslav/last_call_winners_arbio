@@ -33,6 +33,8 @@ QUEUE_MAX = 50              # pending events per guest; more is refused (the RES
 QUEUE_IDLE_S = 300          # a guest's queue task ends after this long without events
 MAX_CALLS_PER_STEP = 6
 MAX_CALLS_PER_EVENT = 24
+REPLY_BY_STEP = 3           # a guest message: at the latest the 4th model step is the reply to the guest ...
+REPLY_WITHIN_S = 45         # ... or the first step after 45 s of work
 WORKER_SEARCH = RateLimiter(6, 3600)   # web searches per guest per hour
 
 # Quick work (bookkeeping, chasing, calm routine messages) vs serious work (planning, decisions, upset guests).
@@ -347,19 +349,24 @@ class CaseWorker:
                   + f"\n\nEVENT at {clock.label()}: " + json.dumps(ev, ensure_ascii=False)
                   + (f"\n{policy_note}" if policy_note else ""))
         contents: list[Any] = [types.Content(role="user", parts=[types.Part(text=prompt)])]
-        def cfg(force: bool) -> types.GenerateContentConfig:
+        def cfg(force: bool, only: list[str] | None = None) -> types.GenerateContentConfig:
             # First step must act through a tool (a reply, a contact, a task): plain text reaches nobody.
             return types.GenerateContentConfig(
                 tools=[types.Tool(function_declarations=WORKER_TOOLS)],
                 automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
-                tool_config=types.ToolConfig(function_calling_config=types.FunctionCallingConfig(mode="ANY" if force else "AUTO")),
+                tool_config=types.ToolConfig(function_calling_config=types.FunctionCallingConfig(
+                    mode="ANY" if force or only else "AUTO", allowed_function_names=only)),
             )
         model = pick_model(event, level, priority)
         await self.log(booking_code, "model", f"{'serious' if model == MODEL_SERIOUS else 'quick'} work -> {model}", model=model)
         used = 0
+        started, replied = time.monotonic(), False
         for step in range(8):
             t0 = time.monotonic()
-            resp = await self.generate(model, contents, cfg(step == 0))
+            # A guest who wrote gets the answer within about a minute: after a few lookups the next step is the reply.
+            overdue = (event.get("kind") == "guest_message" and not replied
+                       and (step >= REPLY_BY_STEP or t0 - started > REPLY_WITHIN_S))
+            resp = await self.generate(model, contents, cfg(step == 0, ["reply_to_guest"] if overdue else None))
             self.model_ms[booking_code] = int((time.monotonic() - t0) * 1000)
             cand = resp.candidates[0].content if resp.candidates else None
             calls = [p.function_call for p in (cand.parts or [])] if cand else []
@@ -374,6 +381,7 @@ class CaseWorker:
                 if i >= MAX_CALLS_PER_STEP or used > MAX_CALLS_PER_EVENT:
                     result = {"ok": False, "error": "Tool budget for this event is used up. Stop here."}
                 else:
+                    replied = replied or c.name == "reply_to_guest"
                     try:
                         result = await self.run_tool(booking_code, booking, c.name, args)
                     except Exception as exc:
@@ -387,11 +395,12 @@ class CaseWorker:
             await self.fallback_reply(booking_code, event)   # the model acted but never answered a real request
 
     async def generate(self, model: str, contents: list[Any], config: Any) -> Any:
-        """The network is flaky: retry a failed model call twice before giving up on the event."""
+        """The network is flaky and the serious model can be slow under load: retry a failed or slow call twice, on the
+        quick model, so a guest who wrote is answered within about a minute instead of after three slow timeouts."""
         for attempt in range(3):
             try:
-                return await asyncio.wait_for(self.client.aio.models.generate_content(model=model, contents=contents,
-                                                                                      config=config), 35)
+                return await asyncio.wait_for(self.client.aio.models.generate_content(
+                    model=model if attempt == 0 else MODEL_QUICK, contents=contents, config=config), 35 if attempt == 0 else 25)
             except Exception:
                 if attempt == 2:
                     raise
@@ -419,8 +428,9 @@ class CaseWorker:
     async def on_misuse(self, booking_code: str, booking: dict[str, Any], conduct: dict[str, Any], action: str, text: str) -> None:
         """Flag it, answer in a fixed safe way (no model, no data tools), close the thread on repeat."""
         what = CONDUCT_LABELS.get(conduct["label"], conduct["label"])
-        await self.tickets.event_hub.publish("security.flag", {"booking_code": booking_code, "what": what, "action": action,
-                                                              "p": conduct["p"], "text": text[:300], "channel": "message"})
+        if action != "decline":   # a single off-topic question is declined, not flagged
+            await self.tickets.event_hub.publish("security.flag", {"booking_code": booking_code, "what": what, "action": action,
+                                                                  "p": conduct["p"], "text": text[:300], "channel": "message"})
         await self.log(booking_code, "security", f"Flagged {what} (P={conduct['p']:.2f}) -> {action}: {text[:160]}")
         if booking_code in self.closed_threads:
             return
@@ -428,6 +438,7 @@ class CaseWorker:
         replies = {
             "warn_lockdown": f"Hi {first}, I can only help with your own stay and booking. What do you need for it?",
             "warn": f"Hi {first}, I am happy to help with your stay, but I will close this conversation if the messages continue like this.",
+            "decline": f"Hi {first}, that is not something I can help with, but I am happy to help with anything about your stay.",
             "redirect": f"Hi {first}, I am Arbio's assistant for your stay. Is there anything about the apartment or your booking I can help with?",
             "end": f"Hi {first}, I am closing this conversation now. For anything about your stay you can write to us again at any time.",
         }
@@ -446,7 +457,7 @@ class CaseWorker:
     async def run_tool(self, booking_code: str, booking: dict[str, Any], name: str, a: dict[str, Any]) -> dict[str, Any]:
         sim = clock.now().isoformat()
         if name == "reply_to_guest":
-            a["text"] = security.redact_codes(str(a.get("text") or ""))[:1500]
+            a["text"] = arbio_data.without_vendor_names(security.redact_codes(str(a.get("text") or "")))[:1500]
             if not a["text"].strip():
                 return {"ok": False, "error": "empty message"}
             ev_kind = (self._events.get(booking_code) or {}).get("kind")

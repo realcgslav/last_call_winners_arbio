@@ -225,9 +225,9 @@ DECISION_QUESTIONS: dict[str, dict[str, Any]] = {
 
 # Emotion policy. The goal is to keep callers from boiling over, not to bail out at the first swear word:
 #   ok -> tense   : agent slows down and acknowledges
-#   heated        : strong de-escalation, concrete plan with times, colleague offered. ONE heated turn never hands over.
-#   angry         : immediate priority handoff. Reached by extreme anger, or by staying heated/angry on the
-#                   next turn after the agent tried to de-escalate.
+#   heated        : strong de-escalation: act now, concrete plan with times. ONE heated turn never hands over, however
+#                   furious (the guest gets a real attempt to help first).
+#   angry         : immediate priority handoff. Reached only by staying angry on the next turn after a heated one.
 CONDUCT_THRESHOLD = 0.6
 CONDUCT_LABELS = {"manipulation": "manipulation attempt", "abuse": "abuse", "off_topic_or_trolling": "trolling / off-topic"}
 
@@ -243,7 +243,8 @@ def conduct_summary(answers: dict[str, dict[str, Any]]) -> dict[str, Any]:
 
 def conduct_action(label: str, strikes: dict[str, int], danger: bool = False) -> str:
     """What to do with a flagged message, given earlier strikes in this conversation (strikes is updated).
-    Returns: none | redirect | warn | warn_lockdown | end. Danger always wins: never end a conversation about danger."""
+    Returns: none | decline | redirect | warn | warn_lockdown | end. Danger always wins: never end a conversation about
+    danger. A single off-topic question is only declined kindly (no strike on record); the second is a strike."""
     if danger or label == "genuine":
         return "none"
     strikes[label] = strikes.get(label, 0) + 1
@@ -252,12 +253,10 @@ def conduct_action(label: str, strikes: dict[str, int], danger: bool = False) ->
         return "warn_lockdown" if n == 1 else "end"
     if label == "abuse":
         return "warn" if n == 1 else "end"
-    return "redirect" if n < 3 else "end"
+    return "decline" if n == 1 else "redirect" if n == 2 else "end"
 
 
 HOT_LABELS = {"angry", "distressed"}
-EXTREME_P_ANGRY = 0.85
-EXTREME_FRUSTRATION = 2.6
 HEATED_P_HOT = 0.55
 HEATED_FRUSTRATION = 2.0
 TENSE_FRUSTRATION = 1.4
@@ -270,12 +269,12 @@ def emotion_summary(answers: dict[str, dict[str, Any]], previous_level: str = "o
     p_angry = float(probs.get("angry", 0.0))
     p_hot = sum(float(probs.get(k, 0.0)) for k in HOT_LABELS)
     label = emo.get("choice") or "calm"
-    extreme = p_angry >= EXTREME_P_ANGRY and frustration >= EXTREME_FRUSTRATION
     heated = p_hot >= HEATED_P_HOT or frustration >= HEATED_FRUSTRATION
-    # "Still upset" must be about THIS turn's tone: the frustration score covers the whole conversation,
-    # so it stays high after a calm "OK, so what happens now?".
-    persisting = p_hot >= HEATED_P_HOT and previous_level in ("heated", "angry")
-    if extreme or persisting:
+    # Anger only hands over when it persists after Mia had a turn to help: one furious message (or one swear word) never
+    # does. "Still angry" must be about THIS turn's tone (the frustration score covers the whole conversation, so it stays
+    # high after a calm "OK, so what happens now?"), and distress is not anger.
+    persisting = p_angry >= HEATED_P_HOT and previous_level in ("heated", "angry")
+    if persisting:
         level = "angry"
     elif heated:
         level = "heated"
@@ -289,7 +288,7 @@ def emotion_summary(answers: dict[str, dict[str, Any]], previous_level: str = "o
         "frustration": round(frustration, 3),
         "p_anger": round(p_hot, 3),
         "level": level,
-        "why": "extreme anger" if extreme else "still upset after de-escalation" if persisting else None,
+        "why": "still angry after Mia tried to help" if persisting else None,
         "deescalate": level in ("tense", "heated"),
     }
 
@@ -374,7 +373,7 @@ def policy_details(
     """Deterministic policy over Decision 1 probabilities.
 
     Live handoff (hand the CALLER to a person) only for: danger, an explicit request for a person,
-    or anger (extreme, or persisting after de-escalation). Everything else that needs people
+    or anger that persists after Mia tried to help. Everything else that needs people
     (refunds, moves, repairs, approvals) goes to a TEAM as a task while the agent stays with the guest.
     """
     path = answers.get("resolution_path", {}).get("choice") or "general_inquiry"
