@@ -49,21 +49,27 @@ def _norm_id(code: str) -> str:
 class OpsEventHub:
     """In-process pub/sub hub broadcasting live ticket, decision, and call updates to ops clients.
 
-    Every subscriber queue is bounded. A subscriber that falls behind is dropped (its socket notices via active())."""
+    Every subscriber queue is bounded. A subscriber that falls behind is dropped (its socket notices via active()),
+    except a lasting one (the ClickHouse sink): it loses its oldest events instead, so a burst (a fast replay, a slow
+    database) never disconnects it for good."""
 
     def __init__(self, max_subscribers: int = 64) -> None:
         self._subscribers: set[asyncio.Queue[dict[str, Any]]] = set()
+        self._lasting: set[asyncio.Queue[dict[str, Any]]] = set()
         self.max_subscribers = max_subscribers
 
-    def subscribe(self, maxsize: int = 200) -> asyncio.Queue[dict[str, Any]]:
+    def subscribe(self, maxsize: int = 200, *, lasting: bool = False) -> asyncio.Queue[dict[str, Any]]:
         if len(self._subscribers) >= self.max_subscribers:
             raise RuntimeError("too many event subscribers")
         queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue(maxsize=maxsize)
         self._subscribers.add(queue)
+        if lasting:
+            self._lasting.add(queue)
         return queue
 
     def unsubscribe(self, queue: asyncio.Queue[dict[str, Any]]) -> None:
         self._subscribers.discard(queue)
+        self._lasting.discard(queue)
 
     def active(self, queue: asyncio.Queue[dict[str, Any]]) -> bool:
         return queue in self._subscribers
@@ -84,7 +90,11 @@ class OpsEventHub:
             try:
                 q.put_nowait(event)
             except asyncio.QueueFull:
-                stale.append(q)
+                if q in self._lasting:
+                    q.get_nowait()          # the oldest event goes, the subscriber stays
+                    q.put_nowait(event)
+                else:
+                    stale.append(q)
         for q in stale:
             self._subscribers.discard(q)
 

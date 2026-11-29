@@ -503,7 +503,7 @@ class ClickHouseEventSink:
 
     def __init__(self, store: ClickHouseStore, hub, batch_seconds: float = 1.0) -> None:
         self.store, self.hub = store, hub
-        self.queue = hub.subscribe(maxsize=10_000)
+        self.queue = hub.subscribe(maxsize=10_000, lasting=True)   # a burst costs old events, never the sink
         self.batch_seconds = batch_seconds
 
     async def run(self) -> None:

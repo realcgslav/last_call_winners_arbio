@@ -614,6 +614,22 @@ def test_hub_drops_slow_subscribers():
         h.subscribe()
 
 
+def test_a_burst_never_disconnects_the_clickhouse_sink():
+    """The sink is a lasting subscriber: a full queue loses its oldest events, the sink stays subscribed."""
+    from app.analytics import ClickHouseEventSink
+    from app.ticket_service import OpsEventHub
+    h = OpsEventHub()
+    sink = ClickHouseEventSink(store=None, hub=h)
+
+    async def burst():
+        for i in range(sink.queue.maxsize + 5):
+            await h.publish("replay.event", {"n": i})
+
+    asyncio.run(burst())
+    assert h.active(sink.queue) and sink.queue.full()
+    assert sink.queue.get_nowait()["payload"]["n"] == 5      # the five oldest went
+
+
 # ---------------------------------------------------------------- 9: generic error bodies
 
 def test_errors_are_generic_with_a_reference(client, monkeypatch):
