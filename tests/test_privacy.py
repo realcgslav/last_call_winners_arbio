@@ -2,11 +2,14 @@
 
 import asyncio
 import json
+from types import SimpleNamespace
 
 import pytest
 
 from app import arbio_data as a
 from app import security
+from app.config import get_settings
+from app.decision_engine import ArbioDecisionEngine
 from app.live_agent import MAX_LOOKUPS, CallSession
 from app.ticket_service import OpsEventHub, TicketSystem
 
@@ -171,3 +174,20 @@ def test_issue_topics_across_languages():
     assert a.issue_topics("Die Heizung ist kalt") == {"heating"}
     assert "internet" in a.issue_topics("the Wi-Fi is down")
     assert a.issue_topics("thank you") == set()
+
+
+def test_decision_one_gets_no_contact_details_or_secrets(ts):
+    sent = []
+
+    async def create(model, input, questions):
+        sent.append(input)
+        return SimpleNamespace(answers={}, usage=None)
+
+    engine = ArbioDecisionEngine(get_settings())
+    engine._get_client = lambda: SimpleNamespace(aio=SimpleNamespace(decisions=SimpleNamespace(create=create)))
+    b = a_guest(ts)
+    asyncio.run(engine.evaluate(transcript="GUEST: the heating is off", booking=b))
+    context = sent[0][0]["text"]
+    assert b["booking_code"] in context and b["flat_name"] in context
+    for key in ("guest_name", "guest_phone", "guest_email", "flat_address", "wifi_password", "smart_lock_pin"):
+        assert key not in context and str(b[key]) not in context, key

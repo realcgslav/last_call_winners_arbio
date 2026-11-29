@@ -89,8 +89,8 @@ def _pseudo(v: Any) -> str:
 
 def scrub_record(obj: Any, pii: bool = False, _depth: int = 0) -> Any:
     """Door codes and passwords always masked; guest names/emails/phones pseudonymised unless pii=True.
-    Free text keeps its meaning but codes (and, without pii, emails and phone numbers) are withheld."""
-    from app.security import EMAIL_RE, PHONE_RE, redact_codes
+    Free text keeps its meaning but codes (and, without pii, guests' names, emails and phone numbers) are withheld."""
+    from app.security import EMAIL_RE, PHONE_RE, redact_codes, scrub_text
     if _depth > 40:
         return None
     if isinstance(obj, dict):
@@ -109,7 +109,8 @@ def scrub_record(obj: Any, pii: bool = False, _depth: int = 0) -> Any:
     if isinstance(obj, str):
         t = redact_codes(obj)
         if not pii:
-            t = PHONE_RE.sub("[phone]", EMAIL_RE.sub("[email]", t))
+            # Free text (messages, case descriptions, handoff summaries) names guests too: they go, with contacts.
+            t = PHONE_RE.sub("[phone]", EMAIL_RE.sub("[email]", scrub_text(t)))
         return t
     return obj
 

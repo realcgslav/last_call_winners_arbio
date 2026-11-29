@@ -303,6 +303,12 @@ def pcm16_to_wav_b64(pcm: bytes, sample_rate: int = 16000) -> str:
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+# The only booking facts Decision 1 (a third-party model) is given: what bears on triage. Never the guest's name,
+# phone, email, address, Wi-Fi password or door code.
+DECISION_BOOKING_FIELDS = ("booking_code", "guest_tier", "flat_name", "city", "check_in", "check_out",
+                           "smart_lock_model", "smart_lock_status", "heating_system", "notes")
+
+
 @dataclass
 class DecisionOutcome:
     model: str
@@ -497,7 +503,7 @@ class ArbioDecisionEngine:
     ) -> DecisionOutcome:
         from app.security import redact_codes, scrub
         started = time.perf_counter()
-        booking = scrub({k: v for k, v in (booking or {}).items() if k not in ("smart_lock_pin", "open_tickets")}, booking) or None
+        booking = scrub({k: booking[k] for k in DECISION_BOOKING_FIELDS if k in booking}, booking) if booking else None
         transcript = redact_codes(transcript or "")[-30000:]
         context_obj = {
             "company": "Arbio Serviced Apartments",

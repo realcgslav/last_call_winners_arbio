@@ -684,6 +684,10 @@ def test_clickhouse_tables_are_masked():
     row = event_row({"type": "call.started", "timestamp": "2026-11-28T10:00:00+00:00",
                      "payload": {"booking": {"smart_lock_pin": "446749", "guest_email": "a@b.example"}, "text": "code 446749"}})
     assert "446749" not in row[-1] and "a@b.example" not in row[-1]
+    name = arbio_data._pack()["reservations"][0]["guest"]["fullName"]
+    row = event_row({"type": "ticket.escalated", "timestamp": "2026-11-28T10:00:00+00:00",
+                     "payload": {"handoff_summary": f"Caller: {name} · heating off"}})
+    assert name not in row[-1] and "heating off" in row[-1]
 
 
 def test_env_example_has_no_real_secrets():
