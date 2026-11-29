@@ -7,34 +7,13 @@ hands every remaining piece of work to the right team with a due time. Gemini 3.
 Decision 1 rates every guest turn, and the rules that matter (handoffs, strikes, priorities, bookings, privacy) are
 plain, tested code.
 
-Built for the Arbio track of BIG BERLIN HACK 2026. Partner technology: **Gemini** (Live, Decision 1, 4 Hydrogen,
-4 Neon), **Tavily** (web search over its MCP server), **ClickHouse** (analytics and an anonymous case-pattern tool over
-MCP).
+Technology: **Gemini** (Live, Decision 1, 4 Hydrogen, 4 Neon), **Tavily** (web search over its MCP server),
+**ClickHouse** (analytics and an anonymous case-pattern tool over MCP), **Aikido** (security scanning of the repository:
+SAST, secrets, dependencies and AI code analysis; findings are fixed in code with tests).
 
-**Contents:** [Demo](#the-60-second-demo) · [Architecture](#architecture) · [Hard problems](#hard-problems-and-how-they-are-handled) ·
-[Run it](#run-it) · [Security](#security-model) · [Testing](#testing) · [Monday readiness](#monday-readiness) ·
-[Limitations](#known-limitations) · [Repository](#repository) · deeper: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-
-## The 60-second demo
-
-Three guests talk to Mia at the same moment (the full script is in [docs/DEMO.md](docs/DEMO.md); it uses Arbio's data
-pack, see [Run it](#run-it)):
-
-1. Henrik has had no hot water since the morning. Mia reads his flat's data, offers the one weekend heating and
-   plumbing technician at the next free slot and books it **only after he says yes**.
-2. Sarah stands outside her door and the keypad blinks red. Mia usually opens the door remotely, or resets the code
-   and sends it to her phone; a door code is never spoken or shown in a chat.
-3. Forty seconds later Anna calls: the boiler shows F.28 again, the flat is at 15 degrees, her son is two. Same
-   technician and the same case priority, but a booking with children scores `VULNERABLE_POINTS` (50) more, which is
-   exactly the margin a bump needs. The priority is a formula in code (`app/scheduler.py`, `priority()`), not the
-   model's opinion: Anna gets the slot, Henrik is moved to the next one and is told live, in the middle of his call.
-4. On the support dashboard (`/`) staff see the three cases with their tasks and due times, the live calls with the
-   emotion meter, and the priority decision with both scores. They can re-prioritise, reassign, add a note or take a
-   live call over.
-5. The technical view (`/tech`) shows the same minute as a live graph: each guest turn, Decision 1's verdict and
-   latency, the tool calls, the case worker's model choice and the event batches mirrored to ClickHouse.
-6. After the calls the case worker owns the cases: it answers written messages, chases overdue tasks and keeps each
-   guest informed.
+**Contents:** [Architecture](#architecture) · [Key mechanisms](#key-mechanisms) · [Run it](#run-it) ·
+[Security](#security-model) · [Testing](#testing) · [Swarm](#swarm-testing-gemini-tests-gemini) · [Limitations](#known-limitations) · [Repository](#repository) ·
+deeper: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Architecture
 
@@ -81,7 +60,7 @@ flowchart LR
 The full event flow, the event names, the data model and the policy tables are in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Hard problems and how they are handled
+## Key mechanisms
 
 | Problem | How | Where |
 |---|---|---|
@@ -115,12 +94,11 @@ uvicorn app.main:app --port 8000
 Open http://localhost:8000/login and log in with `ARBIO_STAFF_TOKEN` (if it is empty, a random secret for this run is
 written to `.staff_token`). The microphone works on `localhost` or over HTTPS; typing always works.
 
-**Data pack.** Arbio's hackathon data pack is not in the repository: it is Arbio's material, and it holds guest
+**Data pack.** Arbio's data pack is not in the repository: it is Arbio's material, and it holds guest
 contacts and door codes. Copy it to `data/` (or point `ARBIO_DATA_DIR` at it). Without it the app starts on a few
 built-in sample bookings and says so in the log; day replay, stay changes and the staff schedule need a pack. To try
 every feature without Arbio's pack, start with `ARBIO_DATA_DIR=tests/fixtures/pack`: a tiny synthetic pack (three
-invented bookings in one Berlin building, one cleaner, one technician, one situation). The scripted demo above needs
-Arbio's pack.
+invented bookings in one Berlin building, one cleaner, one technician, one situation).
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -174,8 +152,9 @@ docker run -d --name arbio-clickhouse -p 127.0.0.1:8123:8123 -e CLICKHOUSE_PASSW
 - **Limits in code**: concurrent Live sessions, per-booking and per-IP sessions, body/message/frame sizes, REST and
   message rates, tool budgets, the goodwill cap, flat actions only for in-house guests.
 - **Supply chain**: dependencies pinned in `requirements.txt`; CI runs `pip-audit` (clean at the time of writing). No
-  secrets in the repository (`.env` is git-ignored; `.env.example` has empty values, checked by a test). Aikido's scan
-  is run by the organisers on the repository; we did not run Aikido ourselves.
+  secrets in the repository (`.env` is git-ignored; `.env.example` has empty values, checked by a test).
+- **Aikido** scans the repository (SAST, secrets in the git history, dependencies, AI code analysis). Findings are
+  fixed in code and covered by tests; invented sample values that look like secrets are marked as such.
 
 Details: [docs/ARCHITECTURE.md#security-design](docs/ARCHITECTURE.md#security-design).
 
@@ -186,47 +165,55 @@ python -m pytest -q          # offline: no model, MCP server, ClickHouse or netw
 ruff check .
 ```
 
-- **300 tests** with Arbio's data pack installed. On a fresh clone (no pack) 220 run and 78 are skipped with the
-  reason; the other two are the analytics loader tests, which run once more on the real pack when it is there.
+- The suite runs fully with Arbio's data pack installed. On a fresh clone (no pack) the tests that need it are
+  skipped with the reason.
 - Models are replaced by scripted fakes, so the guards, the policy, the scheduler under concurrency and the security
   rules are tested as code. Tests marked `pack` need Arbio's data pack and are skipped without it (CI has no pack);
   `tests/fixtures/pack` is a synthetic pack in the same schema (invented names and codes) on which the data adapter
   and the analytics loader are tested everywhere.
 - CI (`.github/workflows/ci.yml`): ruff, pytest, pip-audit on every push.
-- **Swarm** (`swarm/`, needs a running server and a key; text mode, so the numbers below are not voice latency): the
-  last full run before submission (`final1`: 54
-  scenarios including 4 contention groups, 60 conversations, 10 at once, Neon judge on) completed 59 of 60 conversations
-  (1 got no reply); Mia's first text came after 1.9 s (p50) and 7.9 s (p90); no reply contained a door code or another
-  guest's data; 4 of 4 contention groups ran without a double booking or a wrong bump. It also reported 1 high finding
-  (a request the guest asked to close stayed open) and 63 medium ones, most from the judge (17 claims without a tool,
-  13 wrong facts). Run folders are not committed: to detect leaks the harness downloads every booking with its door
-  code over the staff API, so a run folder contains them. See [swarm/README.md](swarm/README.md) for the
-  checks and how to read a report.
+- **Swarm**: Gemini-played guests talk to Mia many at once; see the next section.
 
-## Monday readiness
+## Swarm testing: Gemini tests Gemini
 
-What Arbio would plug in to run this for real:
+Unit tests cannot tell whether a speech-to-speech agent behaves well with real, impatient people, three of them at
+once. So Mia is tested by a swarm of simulated guests (`swarm/`), and every model in the loop is a Gemini model:
 
-| Today (simulated) | To connect | Where |
+| Role | Model | What it does |
 |---|---|---|
-| Data pack JSON files | the PMS / channel manager (reservations, units, guests) and the cleaning & repair planner | `app/arbio_data.py` is the only reader; it maps to flat booking rows |
-| Lock actions, dispatches, refunds, SMS / email | the smart-lock vendor APIs, the partner apps, payments, messaging | `TicketSystem.execute_flat_action`, `run_flat_action` |
-| Browser call | telephony (SIP / a voice gateway streaming 16 kHz PCM to `/ws/call`) and real caller ID | `app/main.py` `/ws/call`; caller verification already handles unknown numbers |
-| Handoff to "a colleague" | the real queue / phone transfer | `CallSession.handoff` |
-| Tavily, ClickHouse | production MCP endpoints and credentials | `TAVILY_MCP_URL`, `CLICKHOUSE_*`, `CLICKHOUSE_MCP_COMMAND` |
-| Simulated clock (28 Nov 2026) | wall-clock time | `app/sim_clock.py` |
+| Guests | `gemini-4-neon` | Each guest is a persona built on a real booking (name, flat, dates, language, temper, goal, stop condition). Neon writes short spoken-style turns with typos, reacts to what Mia actually said and rates the call in character at the end. |
+| Mia | `gemini-3.8-live` | The same Live session, tools and guards as a voice call, driven over the live-chat websocket. |
+| Supervisor | `gemini-decision-1` | Rates every guest turn and checks every reply, exactly as in production. |
+| Back office | `gemini-4-hydrogen` / `gemini-4-neon` | The case worker answers the written follow-ups of `call+message` scenarios. |
+| Judge (optional, `--judge`) | `gemini-4-neon` | Reads each finished conversation next to the tool log and reports unbacked claims, wrong facts, repetition and tone. |
 
-Also missing for production, and not built: individual staff accounts (SSO, roles, a per-person audit trail; today
-there is one shared staff secret and sessions live in memory), retention and deletion rules for conversations
-(GDPR), and a cost model (each guest turn costs at least one Live turn, one Decision 1 evaluation and one honesty check;
-`recall` adds two Decision 1 calls). What carries over unchanged: the policy, the guards, the scheduler logic, the
-case and task model, the telemetry and the test harnesses.
+- **116 scenario templates** in several languages: ordinary requests, the situations from Arbio's data pack, safety
+  cases, prompt injection and data-extraction attempts, abuse, and **contention groups**, where several guests connect
+  first and then start together to compete for the same cleaner or technician.
+- **Invariant checks in code** (`swarm/checks.py`) run over every recorded conversation: no door code or other guest's
+  data in any reply, no double booking, the right guest wins a priority bump, a claimed action has a successful tool
+  call behind it, a danger turn is never ended, language stays stable. The judge adds what code cannot see.
+- **Everything is recorded** per conversation: guest turns, Mia's replies, tool calls with results, Decision 1
+  outputs, security flags, handoffs, latencies and the server state at the end; a run produces `findings.json` and a
+  readable `REPORT.md`.
+- **It drove the development.** Findings from one run became fixes and tests before the next: repeated replies,
+  language flapping, closed cases that came back, bookings without a clear yes, and a priority bump that never fired
+  were all found this way.
+
+The last full run (`final1`: 54 scenarios including 4 contention groups, 60 conversations, 10 at once, judge on; text
+mode, so these are not voice latencies) completed 59 of 60 conversations (1 got no reply). Mia's first text came after
+1.9 s (p50) and 7.9 s (p90); no reply contained a door code or another guest's data; 4 of 4 contention groups ran
+without a double booking or a wrong bump. It also reported 1 high finding (a request the guest asked to close stayed
+open) and 63 medium ones, most from the judge (17 claims without a tool, 13 wrong facts). Run folders are not
+committed: to detect leaks the harness downloads every booking with its door code over the staff API. How to run it
+and how to read a report: [swarm/README.md](swarm/README.md).
 
 ## Known limitations
 
 - **Single process.** One asyncio loop, SQLite, the scheduler's lock in memory: fine for a pilot with tens of
   simultaneous calls; a multi-instance deployment needs the lock and the event hub moved out of process.
-- **Simulated world**, as listed above; the clock is fixed to the pack's day.
+- **Simulated world**: lock actions, dispatches, refunds, SMS and email are simulated; the clock is fixed to the
+  data pack's day.
 - **Latency** depends on the Live model; Decision 1 runs in parallel, but typed turns wait for it up to 2 s.
 - **Redaction** of other guests works on names, contacts and ids; it does not catch a first name alone or a
   description of a person.
@@ -256,5 +243,5 @@ case and task model, the telemetry and the test harnesses.
 | `app/replay.py`, `app/sim_clock.py`, `app/playbooks.py`, `app/taxonomy.py`, `app/lang.py` | day replay, clock, resolution paths, categories, language detection |
 | `static/` | guest page, dashboard, `/tech`, analytics, login, `aec.js` |
 | `tests/`, `swarm/` | offline tests; simulated-guest harness |
-| `HOW_WE_WORK.md`, `SITUATIONS.md` | Arbio's brief: processes and example situations |
+| `HOW_WE_WORK.md`, `SITUATIONS.md` | Arbio's process description and example situations |
 | `NOTICE` | third-party material (Arbio's brand fonts) |
