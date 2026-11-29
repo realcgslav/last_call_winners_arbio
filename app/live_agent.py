@@ -609,6 +609,7 @@ class CallSession:
         self.last_tool_done = 0.0
         self.unsent_tool_results: list[str] = []
         self.turn_tool_log: list[str] = []          # tools since the last guest turn (for a re-prompt after a drop)
+        self.done_log: list[str] = []               # every successful tool call of this conversation (honesty check)
         self.turn_tools_ok: list[str] = []
         self.brief_at_connect = ""
         self.claim_checked_upto = 0
@@ -2012,6 +2013,7 @@ class CallSession:
                  if isinstance(result, dict) and result.get(k)}
         self.turn_tool_log.append(f"{fc.name}({'ok' if ok else 'failed'}): {json.dumps(brief, ensure_ascii=False, default=str)[:240]}")
         if ok:
+            self.done_log.append(self.turn_tool_log[-1])
             self.turn_tools_ok.append(fc.name if fc.name != "run_flat_action" else f"run_flat_action:{args.get('action')}")
         await self.send("tool", name=fc.name, args=scrub(args, self.booking), result=result)
         if t0 is not None:
@@ -2197,11 +2199,12 @@ class CallSession:
                 return
         # 2) Claims and promises the tools of this turn do not back (Decision 1 reads every reply and the tool list: a
         # word list misses "Gutschrift angewendet" and every language it was not written for).
-        tools = "; ".join(x for x in self.turn_tool_log if "(ok)" in x) or "none"
+        tools = "; ".join(self.done_log[-12:]) or "none"   # "it is booked" may refer to an earlier turn's booking
         has_task = any(x in ("assign_team_task", "book_service", "book_stay_change", "contact", "cancel_service")
                        or x.startswith("run_flat_action") for x in self.turn_tools_ok)
         r = await self.engine.ask(
-            f"AGENT REPLY TO THE GUEST: {text}\n\nSUCCESSFUL TOOL CALLS IN THIS TURN (name and result): {tools}\n"
+            f"AGENT REPLY TO THE GUEST: {text}\n\nSUCCESSFUL TOOL CALLS IN THIS CONVERSATION (oldest first, name and "
+            f"result): {tools}\n"
             "(book_service / book_stay_change results also mean the payment link was sent; send_access_instructions "
             "means the instructions were sent; assign_team_task means the team was informed.)",
             {"unbacked_done": "Does the agent's reply say that an action IS ALREADY DONE (booked, reserved, cancelled, sent, "
