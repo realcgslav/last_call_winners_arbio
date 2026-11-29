@@ -100,7 +100,7 @@ question; **every decision taken on them is code**:
 
 | Rule | Threshold | Where |
 |---|---|---|
-| Acute danger → handoff to the Emergency Duty Desk, P0 | P(safety) ≥ 0.65 | `policy_details`, `Settings.threshold_safety_emergency` |
+| Acute danger → P0, the Property Management lead on duty is called (task + logged call) and the guest is connected to that role | P(safety) ≥ 0.65 | `policy_details`, `Settings.threshold_safety_emergency` |
 | Guest asks for a person → handoff | P(explicit request) ≥ 0.70 | `Settings.threshold_explicit_human` |
 | Needs a human decision → a team task (no live handoff) | P ≥ 0.72 | `Settings.threshold_needs_human` |
 | Complex case → team review | complexity ≥ 2.30 / 3 | `Settings.threshold_complexity_score` |
@@ -181,6 +181,30 @@ a task that is overdue on the simulated clock. `pick_model` sends routine work (
 arrival events) to `ARBIO_MODEL_QUICK` and planning, partner answers, alarms, emails and upset or high-priority guests
 to `ARBIO_MODEL_SERIOUS`; a slow or failed serious call is retried on the quick model. Its tool calls are capped per
 step and per event, and its replies pass the same filters (no internal monologue, no vendor names, no thinking aloud).
+
+## Arbio's processes (app/process)
+
+`HOW_WE_WORK.md` is data (`guide.py`): the 7 rules go into the live system prompt and the case worker prompt, and the
+template for the routed problem (Decision 1's `process_template` question, otherwise the first template of the path)
+goes into the routing note and into the worker's `process_note`. Each template is a flow module shared by both
+channels (`tools.py` declares the process tools once; `app/call/process_tools.py` and `CaseWorker.run_process_tool`
+add each channel's gates: the playbook allow-list, the guest's own yes or no, partner reports never coming from a
+guest's message). Process state lives in one table, `process_records` (`records.py`). The clocks (building emergencies,
+parking holds, stay changes answered the same day, key jobs, the daily double-booking check) run in the case worker's
+scan (`CaseWorker.process_clock`). Case speed follows the priority (`sla.py`: P0/P1 urgent, P2 high, P3 medium, P4 low)
+and the teams' hours. Mon–Fri teams never get weekend due times, and tasks are chased again at the priority's
+interval. Live handover goes to an on-duty team role (`handover.py`), and Guest Communication stays the owner. Every item, with
+its code and its test, is in [HOW_WE_WORK_MAPPING.md](HOW_WE_WORK_MAPPING.md).
+
+**Promise ledger** (`promises.py`). After a reply has finished (as a task, never blocking audio), at call end and for every
+case-worker message, Decision 1 answers two closed questions over the reply and the log (successful tools, the
+case's tasks, staff bookings, back-office updates): is there an unbacked done-claim, or an unbacked promise? Only
+then does `gemini-4-hydrogen` extract the commitments and a plan for each. `action` goes through the channel's own `run_tool`
+(all gates apply; a refusal becomes a correction). `task` becomes a team task with the guest's words and an SLA due time.
+`correct` becomes one sentence through the next-turn guidance channel (live) or a message (back office). A ledger key per
+booking and commitment makes it idempotent. If Decision 1 is down and a claim pattern matched, or the extraction fails,
+the result is a Guest Communication task. The case events are `promise_recorded/kept/reconciled/corrected`, telemetry
+`call.promise` feeds the /tech "Promise check" node, and the swarm downgrades `claim_without_tool` when the ledger settled it.
 
 ## Shared staff schedule
 
