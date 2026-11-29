@@ -410,6 +410,22 @@ def test_offered_credit_turn(ts):
     assert c.offered_credit_turn(30) == 1 and c.offered_credit_turn(300) is None
 
 
+def test_a_guest_link_gets_only_allowlisted_events_and_fields(ts):
+    c = session(ts, booking=None)
+    c.staff_view = False
+
+    async def go():
+        await c.send("supervisor_note", text="internal")
+        await c.send("some_new_internal_event", secret="x")
+        await c.send("ended", ticket_id="TKT-1", reason="bye", summary="internal summary")
+        await c.send("error", message="Mia is busy", detail="Traceback ...")
+        await c.send("transcript", role="agent", text="Hello", final=True, debug={"turn": 3})
+
+    asyncio.run(go())
+    assert c.ws.sent == [{"type": "ended", "reason": "bye"}, {"type": "error", "message": "Mia is busy"},
+                         {"type": "transcript", "role": "agent", "text": "Hello", "final": True, "lang": "en"}]
+
+
 def test_a_flood_of_typed_turns_is_cut_off(ts):
     """Every typed turn costs a Decision 1 call: past the per-minute limit a turn is refused, not queued."""
     c = session(ts)

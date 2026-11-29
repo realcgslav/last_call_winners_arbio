@@ -210,31 +210,44 @@ class CallSession(ToolsMixin, ConfirmationMixin, HonestyMixin, LanguageMixin, Co
 
     # ---------- plumbing ----------
 
-    GUEST_HIDDEN = {"supervisor_note", "decision", "security"}
+    # What a guest link's browser may receive: event kind -> the fields it keeps. Any other kind (supervisor notes,
+    # Decision 1, security flags, ...) and any other field never leaves the server.
+    GUEST_EVENTS: dict[str, tuple[str, ...]] = {
+        "status": ("state", "booking"), "transcript": ("role", "text", "final"), "audio_rate": ("rate",),
+        "interrupted": (), "ignored": (), "tool": ("name",), "ticket": ("ticket",), "handoff": ("agent", "ticket"),
+        "ended": ("reason",), "transferred": (), "error": ("message",),
+    }
+
+    def guest_view(self, kind: str, payload: dict[str, Any]) -> dict[str, Any] | None:
+        """The guest's version of an event, or None when the guest does not get it at all."""
+        fields = self.GUEST_EVENTS.get(kind)
+        if fields is None:
+            return None
+        out = {k: payload[k] for k in fields if k in payload}
+        if "booking" in out:
+            out["booking"] = security.public_booking(out["booking"])
+        if kind == "transcript" and self.guest_language:
+            out["lang"] = {v: k for k, v in LANG_NAMES.items()}.get(self.guest_language, "en")   # the page follows Mia's language
+        if kind == "handoff":
+            out["ticket"] = {"id": (out.get("ticket") or {}).get("id")}
+        if kind == "ticket" and out.get("ticket"):
+            # The guest sees what their reservation page shows: the case and the teams' tasks, not the timeline.
+            # Guest wording in the guest's language: never internal task text, review tasks or vendor names.
+            from app.ticket_service import guest_steps, guest_title
+            t, lang = out["ticket"], self.guest_language or "English"
+            out["ticket"] = {"id": t.get("id"), "status": t.get("status"), "title": guest_title(t.get("title"), lang),
+                             "events": [{"id": x["id"], "event_type": "task",
+                                         "metadata": {k: x[k] for k in ("team", "task", "due", "done")}}
+                                        for x in guest_steps(t.get("events", []), lang)]}
+        return out
 
     async def send(self, kind: str, **payload: Any) -> None:
-        """Events to this conversation's browser. A guest link only gets what a guest may see."""
+        """Events to this conversation's browser. A guest link only gets what GUEST_EVENTS allows."""
         if not self.staff_view:
-            if kind in self.GUEST_HIDDEN:
+            guest_payload = self.guest_view(kind, payload)
+            if guest_payload is None:
                 return
-            if kind == "tool":
-                payload = {"name": payload.get("name")}
-            if kind == "transcript" and self.guest_language:
-                payload["lang"] = {v: k for k, v in LANG_NAMES.items()}.get(self.guest_language, "en")   # the guest page follows Mia's language
-            if kind in ("status",) and "booking" in payload:
-                payload["booking"] = security.public_booking(payload["booking"])
-            if kind == "handoff":
-                payload = {"agent": payload.get("agent"), "ticket": {"id": (payload.get("ticket") or {}).get("id")}}
-            if kind == "ticket" and payload.get("ticket"):
-                # The guest sees what their reservation page shows: the case and the teams' tasks, not the timeline.
-                t = payload["ticket"]
-                from app.ticket_service import guest_steps, guest_title
-                # Guest wording in the guest's language: never internal task text, review tasks or vendor names.
-                payload = {"ticket": {"id": t.get("id"), "status": t.get("status"),
-                                      "title": guest_title(t.get("title"), self.guest_language or "English"),
-                                      "events": [{"id": x["id"], "event_type": "task",
-                                                  "metadata": {k: x[k] for k in ("team", "task", "due", "done")}}
-                                                 for x in guest_steps(t.get("events", []), self.guest_language or "English")]}}
+            payload = guest_payload
         elif "booking" in payload:
             payload["booking"] = security.public_booking(payload["booking"], staff=True)
         try:
