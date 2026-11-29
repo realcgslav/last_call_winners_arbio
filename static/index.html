@@ -579,7 +579,7 @@ async function act(url, body, okMsg) {
 }
 $('cases').addEventListener('click', e => {
   const done = e.target.closest('[data-done]');
-  if (done) return act(`/api/tickets/${encodeURIComponent(done.dataset.case)}/tasks/${done.dataset.done}/done`, { outcome: `done (${ME})` });
+  if (done) return act(`/api/tickets/${encodeURIComponent(done.dataset.case)}/tasks/${encodeURIComponent(done.dataset.done)}/done`, { outcome: `done (${ME})` });
   const b = e.target.closest('[data-act]'); if (!b) return;
   const id = b.dataset.id, u = `/api/tickets/${encodeURIComponent(id)}`;
   if (b.dataset.act === 'take') act(u + '/status', { status: 'in_progress', note: `${ME} took over the case.` }, `${id} is yours`);

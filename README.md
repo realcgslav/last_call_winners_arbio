@@ -22,8 +22,8 @@ pack, see [Run it](#run-it)):
 
 1. Henrik has had no hot water since the morning. Mia reads his flat's data, offers the one weekend heating and
    plumbing technician at the next free slot and books it **only after he says yes**.
-2. Sarah stands outside her door and the keypad blinks red. Mia resets the code and sends it to her phone; a door
-   code is never spoken or shown in a chat.
+2. Sarah stands outside her door and the keypad blinks red. Mia usually opens the door remotely, or resets the code
+   and sends it to her phone; a door code is never spoken or shown in a chat.
 3. Forty seconds later Anna calls: the boiler shows F.28 again, the flat is at 15 degrees, her son is two. Same
    technician and the same case priority, but a booking with children scores `VULNERABLE_POINTS` (50) more, which is
    exactly the margin a bump needs. The priority is a formula in code (`app/scheduler.py`, `priority()`), not the
@@ -41,7 +41,7 @@ pack, see [Run it](#run-it)):
 ```mermaid
 flowchart LR
     G["Guest<br/>voice · chat · messages<br/>static/guest.html"]
-    subgraph Call["One conversation · app/live_agent.py"]
+    subgraph Call["One conversation · app/live_agent.py + app/call/"]
         L["Gemini 3.8 Live<br/>speech in, speech out"]
         D1["Gemini Decision 1<br/>emotion · conduct · language<br/>category · priority · danger"]
         P["Deterministic policy<br/>app/decision_engine.py"]
@@ -86,7 +86,7 @@ The full event flow, the event names, the data model and the policy tables are i
 | Problem | How | Where |
 |---|---|---|
 | One guest turn, one spoken reply, with a streaming speech-to-speech model | Gemini Live interrupts its answer on any client content, so guidance is never sent while Mia speaks: Decision 1's notes are merged and ride on the next message or tool response; a note may replace a reply only before any of it reached the guest | `CallSession.note`, `take_notes`, `flush_continuation`, `pump_gemini`; `tests/test_voice_turns.py` |
-| Honesty: claims bound to tool results | After each reply Decision 1 reads the reply with the successful tool calls; "I booked / sent / refunded" without the tool makes Mia correct herself, a promised time without a task creates one, claim sentences are held until a tool backs them | `check_reply`, `honesty_context`, `CLAIM_TOOLS`, `claim_unbacked` in `app/live_agent.py` |
+| Honesty: claims bound to tool results | After each reply Decision 1 reads the reply with the successful tool calls; "I booked / sent / refunded" without the tool makes Mia correct herself, a promised time without a task creates one, claim sentences are held until a tool backs them | `check_reply`, `honesty_context`, `CLAIM_TOOLS` in `app/call/honesty.py`; the claim hold (`claim_unbacked`, `settle_claim`) in `app/live_agent.py` |
 | Booking only on a confirmed yes | Bookings, credits and cancellations run only when a guest turn after the offer is a clear yes (Decision 1); a yes that the turn did not act on is acted on | `guest_confirmed`, `check_unbooked_yes`; `tests/test_live_guards.py` |
 | Atomic staff scheduling with priority bumps under concurrency | One asyncio lock plus one `BEGIN IMMEDIATE` transaction per offer/book; a stale offer is re-checked; priority is a formula over facts; bumps need a margin, a real gain and a free later slot | `app/scheduler.py` (`priority`, `StaffScheduler.offer/book`); `tests/test_scheduler.py` |
 | Tenant isolation for an LLM agent with tools | Default-deny routes; signed guest links bound to one booking; one booking per call; caller verification; two redaction layers on everything the model reads; door codes never leave the server | `app/security.py`, `app/main.py`, `arbio_data.redact_other_guests`; `tests/test_route_auth.py`, `test_security.py`, `test_privacy.py` |
@@ -186,7 +186,7 @@ python -m pytest -q          # offline: no model, MCP server, ClickHouse or netw
 ruff check .
 ```
 
-- **269 tests** with Arbio's data pack installed. On a fresh clone (no pack) 195 run and 72 are skipped with the
+- **300 tests** with Arbio's data pack installed. On a fresh clone (no pack) 220 run and 78 are skipped with the
   reason; the other two are the analytics loader tests, which run once more on the real pack when it is there.
 - Models are replaced by scripted fakes, so the guards, the policy, the scheduler under concurrency and the security
   rules are tested as code. Tests marked `pack` need Arbio's data pack and are skipped without it (CI has no pack);
@@ -232,8 +232,9 @@ case and task model, the telemetry and the test harnesses.
   description of a person.
 - **The LLM can still be wrong.** The honesty check and the swarm judge catch many unbacked claims and wrong facts, not
   all; the last swarm run still had medium findings (see Testing).
-- **`app/live_agent.py` is large** (about 2,700 lines; one class owns a conversation). It is the next thing to split:
-  tool execution, the reply guards and the language logic are separable from the session pump.
+- **`CallSession` is still the largest unit** (about 1,500 lines in `app/live_agent.py` after moving the prompt, tools,
+  language, conduct, confirmation and honesty parts to `app/call/`). The session pump, the output gate and the claim
+  hold stay together on purpose: they share timing state that voice calls depend on.
 - Gemini Live quirks found while building: client content sent before the model answers can freeze a session, and on
   loudspeakers the model hears itself without echo cancellation (hence `static/aec.js`).
 
@@ -242,7 +243,8 @@ case and task model, the telemetry and the test harnesses.
 | Path | Purpose |
 |---|---|
 | `app/main.py` | FastAPI app: pages, REST, websockets, security middleware |
-| `app/live_agent.py` | one conversation: Live session, tools, guards, handoff, memory |
+| `app/live_agent.py` | `CallSession`, one conversation: Live session pump, reconnects, output gate, claim hold, Decision 1 handling, handoff, watchdog, memory |
+| `app/call/` | the parts `CallSession` combines: prompt and tool declarations, text filters, language, conduct, confirmation, honesty check, tool execution |
 | `app/decision_engine.py` | Decision 1 questions and the deterministic policy |
 | `app/case_worker.py` | back office: messages, partners, overdue tasks |
 | `app/scheduler.py` | shared staff schedule, priorities, bumps |

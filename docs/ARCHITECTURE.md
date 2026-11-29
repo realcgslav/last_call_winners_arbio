@@ -26,7 +26,7 @@ way. File and function names are given so every statement can be checked in the 
 | Component | Module | Model | Role |
 |---|---|---|---|
 | Web server | `app/main.py` | | FastAPI app: pages, REST, three websockets (`/ws/call`, `/ws/guest`, `/ws/ops`), the security middleware, startup tasks |
-| Live session | `app/live_agent.py` (`CallSession`) | `gemini-3.8-live` | One conversation (voice or typed): browser ↔ Live model, tools, guards, handoff, memory |
+| Live session | `app/live_agent.py` (`CallSession`) + `app/call/` | `gemini-3.8-live` | One conversation (voice or typed): browser ↔ Live model, tools, guards, handoff, memory. `CallSession` is the orchestrator; `app/call/` holds the prompt and tool declarations (`prompt.py`), text filters (`text.py`) and the mixins for language, conduct, confirmation, the honesty check and tool execution |
 | Decision 1 | `app/decision_engine.py` (`ArbioDecisionEngine`) | `gemini-decision-1` | Calibrated answers to a fixed set of questions on every guest turn; the policy over them is plain code |
 | Case worker | `app/case_worker.py` (`CaseWorker`) | `gemini-4-hydrogen` (quick) / `gemini-4-neon` (serious) | The back office: guest messages, partner updates, overdue tasks, replay events |
 | Tickets | `app/ticket_service.py` (`TicketSystem`, `OpsEventHub`) | | Cases, timelines, tasks, messages, caller verification, the in-process event hub |
@@ -122,7 +122,8 @@ ended:
 
 ## Conversation guards
 
-Rules the model cannot talk its way around, all in `app/live_agent.py`:
+Rules the model cannot talk its way around, in `app/live_agent.py` and `app/call/` (`confirm.py`, `honesty.py`,
+`language.py`, `conduct.py`, `tools.py`):
 
 - **Booking only on a confirmed yes.** `book_service`, `book_stay_change`, goodwill credits and `cancel_service` run
   only when a guest turn *after* the offer is a clear yes (Decision 1's `guest_accepts_offer` / `guest_asks_cancel`,
@@ -149,7 +150,7 @@ Rules the model cannot talk its way around, all in `app/live_agent.py`:
 
 ## Tools
 
-Mia's 23 tools are declared in `TOOLS` in `app/live_agent.py` and executed by `CallSession.run_tool`. Read-only
+Mia's 23 tools are declared in `TOOLS` in `app/call/prompt.py` and executed by `run_tool` (`app/call/tools.py`). Read-only
 tools asked for together run in parallel (`PARALLEL_TOOLS`, `_run_calls`); anything that changes state runs in order.
 Every result passes `security.scrub` (door codes, other guests' names and contacts, other booking ids) and
 `arbio_data.without_vendor_names` before the model sees it.
