@@ -22,8 +22,3 @@ extend-exclude = [".venv", "swarm/runs"]
 select = ["E", "F", "W", "B", "UP"]
 ignore = ["E501", "E731", "B008"]
 
-[tool.ruff.lint.per-file-ignores]
-# Being edited for the demo rehearsal in parallel; cleaned up when that work is merged.
-"app/live_agent.py" = ["UP037", "B905"]
-"app/case_worker.py" = ["F401"]
-"app/scheduler.py" = ["F401"]

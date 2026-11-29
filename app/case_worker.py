@@ -27,7 +27,7 @@ from app.sim_clock import clock
 from app.ticket_service import TicketSystem
 from app.web_search import web_search
 from app import security
-from app.security import LIMITS, RateLimiter, neutralise_markers, scrub
+from app.security import RateLimiter, neutralise_markers, scrub
 
 QUEUE_MAX = 50              # pending events per guest; more is refused (the REST layer rate-limits guests first)
 QUEUE_IDLE_S = 300          # a guest's queue task ends after this long without events
@@ -172,7 +172,7 @@ Only ever act for this one guest and booking; never share anything about other g
 class CaseWorker:
     def __init__(self, settings: Settings, tickets: TicketSystem, engine: ArbioDecisionEngine) -> None:
         self.settings, self.tickets, self.engine = settings, tickets, engine
-        self.client = genai.Client(api_key=settings.gemini_api_key)
+        self._client: genai.Client | None = None
         self.queues: dict[str, asyncio.Queue] = {}
         self._tasks: dict[str, asyncio.Task] = {}
         self.busy: set[str] = set()
@@ -189,6 +189,13 @@ class CaseWorker:
         self.cancel_p: dict[str, float] = {}    # P(the guest asks to cancel) on the message being handled
         self.needs_answer: dict[str, bool] = {}
         self._chaser: asyncio.Task | None = None
+
+    @property
+    def client(self) -> genai.Client:
+        """Created on first use, so the server (and the tests) can start without contacting Gemini."""
+        if self._client is None:
+            self._client = genai.Client(api_key=self.settings.gemini_api_key)
+        return self._client
 
     # ---------- public ----------
 

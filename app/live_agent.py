@@ -73,8 +73,8 @@ def valid_issue(issue: str | None) -> str:
             allowed.update({i.lower(), f"{c['name']} > {i}".lower(), f"{c['name']}: {i}".lower(), f"{c['name']} - {i}".lower()})
     return t if t.lower() in allowed else ""
 
-LIVE_CALLS: dict[str, "CallSession"] = {}   # booking_code -> the conversation currently live (the newest one)
-ACTIVE_CALLS: list["CallSession"] = []        # every live conversation, to re-point LIVE_CALLS when one of two ends
+LIVE_CALLS: dict[str, CallSession] = {}   # booking_code -> the conversation currently live (the newest one)
+ACTIVE_CALLS: list[CallSession] = []        # every live conversation, to re-point LIVE_CALLS when one of two ends
 LANG_NAMES = {'en': 'English', 'de': 'German', 'pl': 'Polish', 'fr': 'French', 'es': 'Spanish', 'it': 'Italian'}
 FLAT_ACTIONS = {"run_flat_action", "book_service", "book_stay_change", "send_access_instructions", "cancel_service"}
 # Read-only tools: run in parallel when the model asks for several at once.
@@ -1419,7 +1419,7 @@ class CallSession:
                     await self.deliver("text", head)
                 self.claim_prefix, self.claim_buf, self.claim_scan = self.passed_text, [("text", tail)], ""
                 self.claim_tool_pending = self.tools_running > 0
-                log.info("holding a claim on %s until a tool backs it: %s", self.call_id, text[m.start():][:120])
+                log.info("holding a claim on %s until a tool backs it: %s", self.call_id, telemetry_text(text[m.start():][:120], self.booking))
                 return
             ends = list(self.BOUNDARY_RE.finditer(text))
             self.claim_scan = text[ends[-1].end():] if ends else text
@@ -2185,7 +2185,7 @@ class CallSession:
         par = [(i, fc) for i, fc in enumerate(calls) if fc.name in PARALLEL_TOOLS]
         if len(par) > 1:
             res = await asyncio.gather(*[self._one_call(fc) for _, fc in par])
-            out.update({i: r for (i, _), r in zip(par, res)})
+            out.update({i: r for (i, _), r in zip(par, res, strict=True)})
         for i, fc in enumerate(calls):
             if i not in out:
                 out[i] = await self._one_call(fc)
@@ -2392,7 +2392,7 @@ class CallSession:
                              "back by a specific time or within a time span (e.g. 'by 14:00', 'within 2 hours', 'someone "
                              "will call you at 11')?"})
         if r.get("unbacked_done", 0) >= 0.8:
-            log.info("unbacked claim on %s: %s", self.call_id, text[:160])
+            log.info("unbacked claim on %s: %s", self.call_id, telemetry_text(text[:160], self.booking))
             await self.flag_honesty(turn)
         elif r.get("time_promise", 0) >= 0.7 and not has_task and not self.open_task_exists():
             m = self.TIME_RE.search(text)
