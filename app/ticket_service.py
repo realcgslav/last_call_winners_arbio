@@ -246,6 +246,16 @@ class TicketSystem:
             ]
             return t
 
+    def owned_ticket(self, ticket_id: str | None, booking_code: str) -> str | None:
+        """ticket_id if that case belongs to this booking, else None. Every write that names a case goes through
+        here, so one guest's conversation can never add to, escalate or credit another guest's case."""
+        if not ticket_id:
+            return None
+        with self._conn() as conn:
+            row = conn.execute("SELECT id FROM tickets WHERE id = ? AND lower(booking_code) = lower(?)",
+                               (ticket_id, booking_code or "")).fetchone()
+        return row["id"] if row else None
+
     def _next_ticket_id(self, conn: sqlite3.Connection) -> str:
         row = conn.execute("SELECT id FROM tickets ORDER BY id DESC LIMIT 1").fetchone()
         if not row:
@@ -286,6 +296,7 @@ class TicketSystem:
         eff_priority = priority or playbook.default_priority
         now = utc_now_iso()
 
+        ticket_id = self.owned_ticket(ticket_id, booking["booking_code"])   # another booking's case: a new one
         with self._conn() as conn:
             existing = None
             if ticket_id:
@@ -470,6 +481,7 @@ class TicketSystem:
         if not booking or booking["booking_code"] == "UNVERIFIED-CALLER":
             return {"ok": False, "error": "Booking not found or caller not verified."}
         booking_code = booking["booking_code"]
+        ticket_id = self.owned_ticket(ticket_id, booking_code)
         details = (details or "")[:500]
 
         # Enforced here, for every path (live call, case worker, scheduler): nothing is done to a flat for a guest
@@ -624,7 +636,7 @@ class TicketSystem:
             # The cap is cumulative per booking (all its cases), checked and booked under one per-booking lock.
             locks = self.__dict__.setdefault("_credit_locks", {})
             async with locks.setdefault(booking_code, asyncio.Lock()):
-                if not ticket_id or not (self.get_ticket(ticket_id) or {}).get("booking_code") == booking_code:
+                if not ticket_id:
                     ticket_id = await self.ensure_case(
                         booking_code, title=f"Goodwill · {booking['flat_name']}", description="Goodwill credit.",
                         resolution_path="billing_refund_relocation", status="in_progress")
@@ -701,6 +713,7 @@ class TicketSystem:
         priority: str = "P1_urgent",
         resolution_path: str = "billing_refund_relocation",
     ) -> dict[str, Any]:
+        ticket_id = self.owned_ticket(ticket_id, booking_code)
         if not ticket_id:
             created = await self.create_or_update_ticket(
                 booking_code=booking_code,
