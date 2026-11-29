@@ -451,11 +451,12 @@ def test_bookings_only_after_a_server_side_check():
 
 
 def test_resolve_refuses_escalated_cases():
-    c = call_session(ANNA)
+    code = ANNA if arbio_data.available() else "ARB-2026-4812"   # a real booking with or without the data pack
+    c = call_session(code)
 
     async def go():
         tid = await c.case("Heating · Lindenhof Loft 31")
-        await main.tickets.escalate_ticket_to_human(booking_code=ANNA, ticket_id=tid, reason="test", handoff_summary="s")
+        await main.tickets.escalate_ticket_to_human(booking_code=code, ticket_id=tid, reason="test", handoff_summary="s")
         return await c.run_tool("resolve_ticket", {"summary": "fixed"}), tid
     r, tid = asyncio.run(go())
     assert r["ok"] is False and main.tickets.get_ticket(tid)["status"] == "escalated_human"

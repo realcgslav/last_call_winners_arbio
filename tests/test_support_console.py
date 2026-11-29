@@ -87,11 +87,13 @@ def test_guest_case_in_the_guests_language_with_a_readable_title():
 
 
 def test_handoff_and_stay_change_cards():
+    code = ANNA if main.tickets.lookup_booking(ANNA) else "ARB-2026-4812"   # with or without the data pack
+
     async def go():
-        t = await main.tickets.create_or_update_ticket(booking_code=ANNA, title="Stay", description="x")
+        t = await main.tickets.create_or_update_ticket(booking_code=code, title="Stay", description="x")
         await main.tickets.add_event(t["id"], actor="Arbio AI Voice Agent", event_type="stay_change", message="Booked",
                                      metadata={"kind": "extend", "new_departure": "2026-12-05 11:00", "price_eur": 240})
-        e = await main.tickets.escalate_ticket_to_human(booking_code=ANNA, ticket_id=t["id"], reason="angry guest",
+        e = await main.tickets.escalate_ticket_to_human(booking_code=code, ticket_id=t["id"], reason="angry guest",
                                                         handoff_summary="Caller: Anna, angry", priority="P1_urgent")
         return e
     e = run(go())

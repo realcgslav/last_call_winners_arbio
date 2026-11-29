@@ -76,7 +76,8 @@ def test_a_case_for_an_unknown_booking_never_lands_on_a_real_booking(tmp_path):
     """create_or_update_ticket: a booking code that does not exist opens the case on the UNVERIFIED-CALLER placeholder,
     never on the first (or any) real booking."""
     ts = TicketSystem(tmp_path / "unknown.db", OpsEventHub())
+    real = [b["booking_code"] for b in ts.list_bookings() if b["booking_code"] != "UNVERIFIED-CALLER"]
+    before = {code: {t["id"] for t in ts.booking_tickets(code)} for code in real}   # the sample data seeds a few cases
     t = asyncio.run(ts.create_or_update_ticket(booking_code="rsv-000000000000", title="Locked out", description="x"))
     assert t["booking_code"] == "UNVERIFIED-CALLER"
-    real = [b["booking_code"] for b in ts.list_bookings() if b["booking_code"] != "UNVERIFIED-CALLER"]
-    assert all(not ts.booking_tickets(code) for code in real)
+    assert all({x["id"] for x in ts.booking_tickets(code)} == before[code] for code in real)
