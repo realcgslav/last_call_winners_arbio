@@ -63,7 +63,7 @@ class Endpoint:
     @classmethod
     def from_args(cls, base_url: str, staff_token: str | None = None, guest_token_cmd: str | None = None,
                   guest_token_param: str | None = None, staff_header: str | None = None,
-                  call_auth: str | None = None) -> "Endpoint":
+                  call_auth: str | None = None) -> Endpoint:
         return cls(base_url=base_url.rstrip("/"),
                    staff_token=staff_token or os.getenv("SWARM_STAFF_TOKEN") or None,
                    staff_header=staff_header or os.getenv("SWARM_STAFF_HEADER") or "Authorization",

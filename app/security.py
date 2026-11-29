@@ -33,7 +33,8 @@ import threading
 import time
 import uuid
 from collections import deque
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 from app.config import BASE_DIR  # noqa: F401  (loads .env)
 

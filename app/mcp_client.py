@@ -25,7 +25,8 @@ import os
 import shlex
 import sys
 import time
-from typing import Any, AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable
+from typing import Any
 
 import httpx
 
@@ -303,7 +304,7 @@ async def _run_query(conn: McpConnection, sql: str) -> list[dict[str, Any]]:
     data = await conn.call("run_query", {"query": sql})
     if not isinstance(data, dict) or "columns" not in data:
         raise McpToolError(f"Unexpected run_query result: {str(data)[:200]}")
-    return [dict(zip(data["columns"], row)) for row in data["rows"]]
+    return [dict(zip(data["columns"], row, strict=True)) for row in data["rows"]]
 
 
 async def warm_up(conn: McpConnection) -> None:

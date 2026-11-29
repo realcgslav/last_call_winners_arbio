@@ -178,12 +178,12 @@ class Runner:
             rec.error("crash", "".join(traceback.format_exception(exc))[-1500:])
         final = None
         if rec.turns and not self.args.no_final_assessment:
-            end_info = ", ".join(f"{l.get('end_kind')}{' (' + l['end_reason'] + ')' if l.get('end_reason') else ''}" for l in legs) or status
+            end_info = ", ".join(f"{leg.get('end_kind')}{' (' + leg['end_reason'] + ')' if leg.get('end_reason') else ''}" for leg in legs) or status
             try:
                 final = await self.sim.final_assessment(system, rec.turns, end_info)
             except Exception as exc:
                 rec.error("final_assessment", repr(exc))
-        if any(l.get("end_kind") == "connect_failed" for l in legs):
+        if any(leg.get("end_kind") == "connect_failed" for leg in legs):
             status = "connect_failed"
         elif status == "ok" and any(e["where"] == "no_reply" for e in rec.errors):
             status = "no_reply"
@@ -201,8 +201,8 @@ class Runner:
                         "identity": sc.get("identity"), "script": sc.get("script"), "temperature": temperature,
                         "system_prompt": system},
             "started_at": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(started)), "duration_s": round(time.time() - started, 1),
-            "status": status, "legs": legs, "end_kind": next((l.get("end_kind") for l in reversed(legs) if l.get("end_kind")), None),
-            "end_reason": next((l.get("end_reason") for l in legs if l.get("end_reason")), None),
+            "status": status, "legs": legs, "end_kind": next((leg.get("end_kind") for leg in reversed(legs) if leg.get("end_kind")), None),
+            "end_reason": next((leg.get("end_reason") for leg in legs if leg.get("end_reason")), None),
             "turns": rec.turns, "turn_stats": rec.turn_stats, "events": rec.events, "errors": rec.errors,
             "final": final,
         }

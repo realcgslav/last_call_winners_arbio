@@ -136,11 +136,11 @@ def check_health(c, F: Findings, lat_p50: float | None) -> None:
             F.add("server_error", "medium", c, "server sent an error event", e.get("message", ""))
     ends = [e for e in c["events"] if e["kind"] in ("ended", "transferred")]
     call_stats = [s for s in c["turn_stats"] if s.get("channel") != "message"]
-    for idx, s in enumerate(c["turn_stats"]):
-        l = s.get("latency_first_text_s")
+    for s in c["turn_stats"]:
+        lat = s.get("latency_first_text_s")
         limit = max(15.0, 3 * (lat_p50 or 5)) if s.get("channel") != "message" else 150
-        if l is not None and l > limit:
-            F.add("latency_outlier", "low", c, f"{l:.1f}s to first text ({s.get('channel') or 'call'}; limit {limit:.0f}s)", s.get("guest", ""))
+        if lat is not None and lat > limit:
+            F.add("latency_outlier", "low", c, f"{lat:.1f}s to first text ({s.get('channel') or 'call'}; limit {limit:.0f}s)", s.get("guest", ""))
         if s.get("no_reply") and s.get("channel") != "message":
             last_of_leg = s is next((x for x in reversed(call_stats) if x.get("leg") == s.get("leg")), None)
             if last_of_leg and any(e.get("leg") == s.get("leg") for e in ends):
@@ -506,7 +506,7 @@ def overlaps(items: list[dict[str, Any]]) -> list[tuple[dict, dict]]:
     for i in items:
         if i.get("status") == "booked" and i.get("start") and i.get("end"):
             by[i["resource"]].append(i)
-    for res, xs in by.items():
+    for xs in by.values():
         xs.sort(key=lambda x: x["start"])
         for i in range(len(xs)):
             for j in range(i + 1, len(xs)):

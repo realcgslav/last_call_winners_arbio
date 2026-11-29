@@ -29,7 +29,7 @@ TIMEOUT_S = 8
 MCP_BUDGET_S = 12          # the whole MCP attempt (connect + call); then the REST API is used
 MAX_RESULTS = 5
 FIELD_RE = re.compile(r"^(Title|URL|Content|ID|Raw Content|Favicon): ?(.*)$")
-_cache: "OrderedDict[str, tuple[float, dict[str, Any]]]" = OrderedDict()
+_cache: OrderedDict[str, tuple[float, dict[str, Any]]] = OrderedDict()
 CACHE_MAX = 200
 log = logging.getLogger("arbio.web_search")
 
