@@ -686,3 +686,16 @@ def test_a_bare_empathy_formula_is_dropped_from_written_replies(ts):
 
     asyncio.run(go())
     assert texts(c).strip() == "Our technician comes at 10:30."
+
+
+def test_evacuation_advice_only_on_a_danger_verdict(ts):
+    c = session(ts, ANNA)
+
+    async def go():
+        guest_says(c, "what did we agree on the phone just now?")
+        c.last_answers = c.turn_answers[c.caller_turns]
+        await c.emit("text", "Please leave the apartment immediately and call 112 from outside. Our technician comes at 10:30. ")
+        await c.emit("final", "")
+
+    asyncio.run(go())
+    assert texts(c).strip() == "Our technician comes at 10:30."

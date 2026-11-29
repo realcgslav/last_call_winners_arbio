@@ -774,7 +774,8 @@ class CallSession:
         past = [c for c in self.tickets.recent_conversations(self.booking_code, 6) if c.get("call_id") != self.call_id][:3]
         if past:
             parts.append("Your EARLIER conversations with this guest (the past, newest first; facts in them may be outdated "
-                         "or resolved: never present them as happening now, check the case or ask if it still matters):\n"
+                         "or resolved: never present them as happening now, never repeat an earlier emergency's advice, "
+                         "check the case or ask if it still matters):\n"
                          + "\n".join(f"- {self.age(c['started_at'])} ({c['mode']}): {self.case_status_now(self.safe_summary(c['summary']))}"
                                      for c in past))
         mine = self.tickets.schedule.guest_bookings(self.booking_code) if self.booking_code.startswith("rsv-") else []
@@ -1423,6 +1424,10 @@ class CallSession:
         if len(words) <= 12 and self.FORMULA_RE.search(sent):
             log.info("dropped an empathy formula on %s: %s", self.call_id, sent[:120])
             return False
+        if "112" in sent and not self.danger and self.danger_p() < 0.3:
+            # Evacuation advice only on Decision 1's danger verdict (an earlier call's emergency is not this call's).
+            log.info("dropped emergency advice without danger on %s: %s", self.call_id, sent[:120])
+            return False
         if self.CHANNEL_CANNOT_RE.search(sent):
             log.info("dropped a request the channel cannot do on %s: %s", self.call_id, sent[:120])
             return False
@@ -1450,6 +1455,9 @@ class CallSession:
             self.turn_lang = self.turn_lang or got
         self.turn_seen.add(key)
         return True
+
+    def danger_p(self) -> float:
+        return float(self.last_answers.get("safety_or_uninhabitable", {}).get("noul", 0) or 0)
 
     def reply_started(self) -> None:
         done = getattr(self, "guest_turn_done_at", None)
@@ -1939,8 +1947,7 @@ class CallSession:
             return None
         self.escalated = True
         self.handoff_at = time.monotonic()
-        self.danger = self.danger or priority == "P0_critical" or self.last_answers.get(
-            "safety_or_uninhabitable", {}).get("noul", 0) >= 0.65
+        self.danger = self.danger or priority == "P0_critical" or self.danger_p() >= 0.65
         self.adopt_open_case()
         if self.tickets.PRIORITY_RANK.get(priority, 0) < self.tickets.PRIORITY_RANK["P1_urgent"]:
             priority = "P1_urgent"
@@ -2276,7 +2283,7 @@ class CallSession:
             return True, "guest accepted a colleague"
         if a.get("explicit_human_request", {}).get("noul", 0) >= 0.7:
             return True, "Decision 1: guest asked for a person"
-        if a.get("safety_or_uninhabitable", {}).get("noul", 0) >= 0.65:
+        if self.danger_p() >= 0.65:
             return True, "danger"
         if self.last_level == "angry":
             return True, "guest stays very upset"
@@ -2596,7 +2603,7 @@ class CallSession:
             self.adopt_open_case()
             if not self.ticket_id and self.closed_at_turn == self.caller_turns:
                 return {"ok": True, "note": "The guest's requests were just closed: there is no case to update."}
-            if args.get("priority") == "P0_critical" and self.last_answers.get("safety_or_uninhabitable", {}).get("noul", 0) < 0.65:
+            if args.get("priority") == "P0_critical" and self.danger_p() < 0.65:
                 args["priority"] = "P1_urgent"  # P0 is reserved for danger
             t = await self.tickets.create_or_update_ticket(
                 booking_code=self.booking_code, title=args.get("title", "Guest issue"),
