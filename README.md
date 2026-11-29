@@ -206,13 +206,14 @@ Several guests talk to Mia at once, and a cleaner or a technician can only be in
 |---|---|
 | Calm | Mia continues. |
 | Tense (e.g. worried, frustrated, or frustration ≥ 1.4) | Private note to Mia: slow down, be concrete, give the next step with a time. |
-| **Heated** (P(angry or distressed) ≥ 0.55, or frustration ≥ 2.0) | Strong de-escalation note. Mia acts and offers a colleague. **No handoff.** |
-| **Angry**: extreme (P(angry) ≥ 0.85 and frustration ≥ 2.6), or still upset on the next turn | **Immediate** handoff, at least P1, with a full summary. |
+| **Heated** (P(angry or distressed) ≥ 0.55, or frustration ≥ 2.0) | Strong de-escalation note: Mia acts now and gives times. **No handoff**, however furious one message is (one swear word never hands over). |
+| **Angry**: P(angry) ≥ 0.55 again on the turn after a heated one (anger that stays after Mia really tried) | Handoff, at least P1, with a full summary. Distress alone is not anger. |
 | The guest asks for a person, or there is acute danger | Immediate handoff. Danger is P0 and goes to the duty lead. |
 | Complex case, refund or move | **No live handoff.** A team gets a task and Mia keeps the guest informed. |
-| A lock action fails because the lock is offline | Immediate handoff. |
+| A lock action fails because the lock is offline | **No live handoff.** An urgent Property Management task (open on site within 45 min); Mia stays and offers a place to wait. |
 
-`transfer_to_human` is guarded in code: Mia can't hand over just because a problem is hard.
+`transfer_to_human` is guarded in code: Mia can't hand over just because a problem is hard. A handoff is said once,
+after her current sentence, with who takes over.
 
 ### Conversation guards (code, not prompts)
 
@@ -221,7 +222,7 @@ Several guests talk to Mia at once, and a cleaner or a technician can only be in
 - **Book only on a clear yes.** `book_service`, `book_stay_change`, goodwill credits and `cancel_service` run only when a
   guest turn AFTER the offer (slot and price, or the credit amount) is a clear yes, as rated by Decision 1
   (`guest_accepts_offer`, `guest_asks_cancel`); "is everything set?", "how much?" or "wait" are not. The other way round:
-  if the guest said yes and Mia's turn ends without the booking, she gets a note to book it now.
+  if the guest said yes and Mia's turn ends without the booking (and without a question back), she books it now.
 - **Typed turns wait for Decision 1 (≤ 2 s, usually 0.3 s)** before they go to the model, so a redirect (trolling), a
   security warning or a language switch travels with the guest's message: one reply, already right. A pirate poem is
   never written. Mia's reply is also held (≤ 4.5 s) until the verdict; a reply in the wrong language is replaced before
@@ -232,10 +233,19 @@ Several guests talk to Mia at once, and a cleaner or a technician can only be in
   a turn is no trolling strike (Mia asks to repeat). Written replies go out sentence by sentence: a sentence in a second
   language, a repeated sentence, a second "one moment", internal monologue ("I should inform the guest") or a foreign
   script is dropped before the guest sees it.
-- **Notes never interrupt.** Decision 1's guidance (language, emotion, routing, review, conduct once Mia's reply is
-  being said) is merged into one note and delivered with the next typed message, or in voice at the start of Mia's
-  next reply. Only a handoff, an end, danger and code-level corrections (an unbooked yes, an unbacked claim, a moved
-  time) may cut in. No note asks Mia to "answer again".
+- **One guest turn, one reply.** Gemini Live interrupts a reply on any client content, so guidance is never sent while
+  Mia speaks: Decision 1's notes (language, emotion, routing, review, conduct) are merged into one note that rides on the
+  next typed message or inside the next tool result. A note may replace a reply only while nothing of it has reached
+  the guest (the off-topic gate, a wrong-language reply). Only a handoff, an end, a correction of a false claim or a
+  missed booking, a reply after a dropped connection and back-office news may add speech, as a short continuation
+  after her current reply has ended and (voice) the guest has paused. Abusive or off-topic voice turns are held until
+  Decision 1's verdict (≤ 3 s). A single off-topic question is declined kindly, with no strike on record.
+- **Requests:** `list_cases` shows the guest's open cases, tasks and staff visits as they are now; `close_cases` closes
+  exactly the ones the guest says are fixed or no longer needed (or all), only after Decision 1 confirms the guest said
+  so, and only the caller's own. Closing cancels the case's open tasks and staff visits; a later note never re-opens a
+  closed case (a new report gets a new case), and the next call's memory shows it as closed.
+- **Vendor names stay internal:** tool results, memory and back-office updates reach the model with contractor names
+  replaced ("our technician"); written replies never ask for photos (no channel can take them).
 - **Endings:** `end_conversation` only after the guest said goodbye (or Mia ends for misuse).
 - **Past stays:** a caller whose booking is over hears once which booking Mia sees (no arguing about today's date) and
   can switch to their own current booking (same name and email or phone).
@@ -259,7 +269,7 @@ Decision 1 also flags manipulation, abuse and trolling. Swearing about a problem
 |---|---|---|
 | Manipulation | Warning. On a live call, also no caller lookup, history, web search or case patterns | Conversation ends |
 | Abuse | Warning | Conversation ends |
-| Trolling or off-topic | Redirect | Conversation ends at the third time |
+| Trolling or off-topic | First time: declined kindly, no strike on record. Second: redirect (flagged) | Conversation ends at the third time |
 
 Every flag is shown to staff on the console.
 
