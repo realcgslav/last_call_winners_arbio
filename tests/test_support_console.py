@@ -73,11 +73,11 @@ def test_guest_timeline_is_guest_safe_and_has_confirmation_cards():
     kinds = [i["kind"] for i in tl]
     assert kinds[0] == "opened" and "visit" in kinds and "moved" in kinds and "team" in kinds
     visit = next(i for i in tl if i["kind"] == "visit")
-    assert visit["card"] == {"label": "Technician booked", "value": "16:00", "detail": "today · Free of charge"}
+    assert visit["card"] == {"label": "Technician booked", "value": "16:00", "detail": "today · 16:00–17:00 · Free of charge"}
     moved = next(i for i in tl if i["kind"] == "moved")
     assert moved["card"]["value"] == "17:15" and "urgent" in moved["card"]["detail"]
     team = next(i for i in tl if i["kind"] == "team")
-    assert team["text"] == "Our maintenance team takes care of it · today by 16:00"
+    assert team["text"] == "Our maintenance team picked it up"
 
 
 def test_guest_case_in_the_guests_language_with_a_readable_title():
