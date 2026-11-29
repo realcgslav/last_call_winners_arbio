@@ -136,3 +136,13 @@ def night_promise(now: datetime) -> str:
         return ("Weekend: Property Management on call for emergencies only, Guest Experience and FinOps back on Monday; "
                 "non-urgent repairs and approvals wait until Monday.")
     return ""
+
+
+CHASE_EVERY = {"P0_critical": 15, "P1_urgent": 15, "P2_high": 30, "P3_normal": 120, "P4_low": 24 * 60}
+MAX_CHASES = 4
+
+
+def chase_interval(priority: str | None) -> timedelta:
+    """How long after a task is due (and after each chase) it is chased again: no answer within 15 minutes means
+    call again on an urgent case (template 11, step 5)."""
+    return timedelta(minutes=CHASE_EVERY[normalise(priority)])

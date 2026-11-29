@@ -100,7 +100,8 @@ def test_handoff_and_stay_change_cards():
     assert stay["card"]["value"] == "05.12." and "€240" in stay["card"]["detail"]
     assert guest_case(e, "de")["title"] == "Änderung Ihres Aufenthalts"
     hand = next(i for i in tl if i["kind"] == "handoff")
-    assert hand["text"] == "Marcus from our support team took over" and "angry" not in json.dumps(tl)
+    assert hand["text"] == "A colleague from our support team took over" and "angry" not in json.dumps(tl)   # a team, not a name
+    assert e["assigned_team"] == "Guest Communication" and "Guest Communication" in e["assigned_agent"]   # rule 2
 
 
 # ---------------------------------------------------------------- staff actions

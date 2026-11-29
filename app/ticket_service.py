@@ -143,6 +143,9 @@ def same_task(a: str, b: str) -> bool:
     return bool(wa and wb) and len(wa & wb) / len(wa | wb) >= 0.6
 
 
+# Tasks a closed case still owes (HOW_WE_WORK rules 4-5 and template 6): money owed to the guest, its approval, and
+# the backup key job, which stays open until the key is back.
+KEEP_AFTER_CLOSE = re.compile(r"refund|compensation|goodwill|approve|erstatt|backup key|key is back|key back", re.I)
 VALID_STATUSES = {"open", "in_progress", "waiting_team", "escalated_human", "resolved"}
 VALID_PRIORITIES = sla.PRIORITIES
 
@@ -162,6 +165,8 @@ class TicketSystem:
         from app.scheduler import StaffScheduler
         self.schedule = StaffScheduler(self)   # every staff-consuming action goes through here
         self.records = Records(db_path)        # process state of HOW_WE_WORK.md (app/process)
+        from app.process.emergency import Emergencies
+        self.emergencies = Emergencies(self)   # danger and building emergencies with the guide's clocks
 
     @staticmethod
     def sla_for(priority: str, created_at: str | None = None) -> int:
@@ -503,7 +508,8 @@ class TicketSystem:
             await self.schedule.cancel(ticket["booking_code"], booking_id=booking_id, reason=f"case closed: {why}"[:200],
                                        actor=actor)
         for e in (self.get_ticket(ticket["id"]) or {}).get("events", []):
-            if e["event_type"] == "task" and not (e["metadata"] or {}).get("done"):
+            m = e["metadata"] or {}
+            if e["event_type"] == "task" and not m.get("done") and not KEEP_AFTER_CLOSE.search(m.get("task", "")):
                 await self.set_task_done(ticket["id"], e["id"], f"not needed: case closed ({why[:120]})", actor=actor)
 
     # ---------- Operational Flat Actions ----------
@@ -517,6 +523,8 @@ class TicketSystem:
         amount_eur: int | None = None,
         details: str = "",
         case_priority: str | None = None,   # Decision 1's priority for the staff schedule (else the case's)
+        tried: str = "",                    # template 7: the remote fix tried first (logged on the case)
+        guest_agrees_visit: bool | None = None,   # template 7: visits announced; False = nobody enters
     ) -> dict[str, Any]:
         booking = self.lookup_booking(booking_code)
         if not booking or booking["booking_code"] == "UNVERIFIED-CALLER":
@@ -601,40 +609,14 @@ class TicketSystem:
             }
 
         elif action in ("dispatch_housekeeping", "dispatch_maintenance") and booking_code.startswith("rsv-"):
-            # Free fixes of Arbio's fault: booked on the shared staff schedule with a concrete person and slot.
-            from app.scheduler import Request
-            d = (details or "").lower()
-            from app.scheduler import detect_skill
-            cleaning_words = re.search(r"clean|dirty|schmutz|putz|stain|smell|towel|linen|handt|bettw|sheet|mould|mold|schimmel|"
-                                       r"dust|hair|trash|müll|nettoy|ménage|limpi|sprząt", d)
-            if action == "dispatch_maintenance" or (detect_skill(d) != "general" and not cleaning_words):
-                job = "repair"   # a battery, a lock or a radiator is a technician's job, whatever the model picked
-            elif re.search(r"towel|linen|handt|bettw|sheet", d) and not re.search(r"clean|dirty|schmutz|putz|stain|smell", d):
-                job = "linen_drop"
-            else:
-                job = "housekeeping"
-            case = self.get_ticket(ticket_id) if ticket_id else None
-            sched = await self.schedule.book(Request(
-                booking_code=booking_code, job=job, ticket_id=ticket_id, paid=False,
-                case_priority=case_priority or (case or {}).get("priority") or "P2_high", details=details or ""))
-            if not sched.get("ok"):
-                team = "cleaning partner" if job != "repair" else "Property Management"
-                result = {"ok": True, "action": action, "status": "requested", "schedule": sched,
-                          "message": (f"No free person on the staff schedule for {booking['flat_name']} before check-out. "
-                                      f"Request sent to the {team}; they confirm a time. Do not promise an exact time.")}
-            else:
-                what = "Cleaning" if job != "repair" else "Repair visit"
-                surcharge = (" Weekend emergency call-out: a surcharge applies (Arbio pays)."
-                             if job == "repair" and datetime.fromisoformat(sched["slot_iso"]).weekday() >= 5
-                             and sched.get("resource_kind") == "technician" else "")
-                result = {"ok": True, "action": action, "status": "booked", "slot": sched["slot"], "until": sched["until"],
-                          "who": sched["who"], "priority": sched["priority"], "case": ticket_id,
-                          "message": (f"{what} booked for {booking['flat_name']} ({details or 'refresh, linen and towels'}): "
-                                      f"{sched['who']}, {sched['slot']}-{sched['until']}. Free for the guest (Arbio's fault). "
-                                      f"Tell the guest this exact time and who comes.{surcharge}")}
-                for k in ("priority_decision", "without_priority_it_would_have_been"):
-                    if k in sched:
-                        result[k] = sched[k]
+            result = await self._dispatch(booking, action, ticket_id, details, case_priority, tried, guest_agrees_visit)
+            if not result.get("ok"):
+                return result
+
+        elif action in ("use_backup_key", "no_way_in", "request_item"):
+            result = await self._process_action(booking, action, ticket_id, details)
+            if not result.get("ok") and not result.get("needs_field_ops"):
+                return result
 
         elif action == "dispatch_housekeeping":
             result = {
@@ -734,6 +716,79 @@ class TicketSystem:
         await self.event_hub.publish("ops.action_executed", {**result, "booking_code": booking["booking_code"], "ticket_id": ticket_id})
         return result
 
+    async def _dispatch(self, booking: dict[str, Any], action: str, ticket_id: str | None, details: str,
+                        case_priority: str | None, tried: str, guest_agrees: bool | None) -> dict[str, Any]:
+        """A free fix of Arbio's fault, booked on the shared staff schedule with a concrete person and slot. Repairs
+        follow template 7 (visit consent, due date, the building's systems) and template 8 (wifi urgency)."""
+        from app.process import cleaning, emergency, repairs
+        from app.scheduler import Request, detect_skill
+        code, d = booking["booking_code"], (details or "").lower()
+        cleaning_words = re.search(r"clean|dirty|schmutz|putz|stain|smell|towel|linen|handt|bettw|sheet|mould|mold|schimmel|"
+                                   r"dust|hair|trash|müll|nettoy|ménage|limpi|sprząt", d)
+        if action == "dispatch_maintenance" or (detect_skill(d) != "general" and not cleaning_words):
+            job = "repair"   # a battery, a lock or a radiator is a technician's job, whatever the model picked
+        elif re.search(r"towel|linen|handt|bettw|sheet", d) and not re.search(r"clean|dirty|schmutz|putz|stain|smell", d):
+            job = "linen_drop"
+        else:
+            job = "housekeeping"
+        case = self.get_ticket(ticket_id) if ticket_id else None
+        priority = sla.normalise(case_priority or (case or {}).get("priority"), "P2_high")
+        if job == "repair":
+            if self.emergencies.open_for(code) and emergency.touches_building_system(details):
+                return {"ok": False, "building_system": True, "error": (
+                    "This is the building's system during a building emergency: the building management fixes it; nobody "
+                    "from Arbio or the cleaning partner touches heating, hot water, the lift or the wiring.")}
+            priority = repairs.wifi_priority(code, details, priority)
+            when = repairs.visit(priority, guest_agrees)
+            if when != "now":
+                await repairs.record_job(self, booking, ticket_id, priority=priority, details=details, tried=tried,
+                                         when=when, slot=None, actor="Arbio Ops Automation")
+                return {"ok": True, "action": action, "status": when, "case": ticket_id, "message": (
+                    "The guest said no to a visit: nobody enters. Property Management plans the repair after the guest "
+                    "leaves." if when == "refused" else
+                    "Not urgent: the repair job is planned for after the guest leaves. If the guest wants it fixed during "
+                    "the stay, ask them and book again with guest_agrees_visit=true.")}
+        sched = await self.schedule.book(Request(booking_code=code, job=job, ticket_id=ticket_id, paid=False,
+                                                 case_priority=priority, details=details or ""))
+        if job == "repair":
+            await repairs.record_job(self, booking, ticket_id, priority=priority, details=details, tried=tried, when="now",
+                                     slot=sched.get("slot"), actor="Arbio Ops Automation")
+        elif job == "housekeeping" and ticket_id and cleaning.arrived_today(code):
+            await cleaning.ask_partner(self, booking, ticket_id, "Arbio Ops Automation")   # template 9: the partner decides
+        if not sched.get("ok"):
+            team = "cleaning partner" if job != "repair" else "Property Management"
+            return {"ok": True, "action": action, "status": "requested", "schedule": sched,
+                    "message": (f"No free person on the staff schedule for {booking['flat_name']} before check-out. "
+                                f"Request sent to the {team}; they confirm a time. Do not promise an exact time.")}
+        what = "Cleaning" if job != "repair" else "Repair visit"
+        surcharge = (" Weekend emergency call-out: a surcharge applies (Arbio pays)."
+                     if job == "repair" and datetime.fromisoformat(sched["slot_iso"]).weekday() >= 5
+                     and sched.get("resource_kind") == "technician" else "")
+        announce = " This announces the visit: if the guest does not want anyone to enter, cancel it." if job == "repair" else ""
+        result = {"ok": True, "action": action, "status": "booked", "slot": sched["slot"], "until": sched["until"],
+                  "who": sched["who"], "priority": sched["priority"], "case": ticket_id,
+                  "message": (f"{what} booked for {booking['flat_name']} ({details or 'refresh, linen and towels'}): "
+                              f"{sched['who']}, {sched['slot']}-{sched['until']}. Free for the guest (Arbio's fault). "
+                              f"Tell the guest this exact time and who comes.{surcharge}{announce}")}
+        for k in ("priority_decision", "without_priority_it_would_have_been"):
+            if k in sched:
+                result[k] = sched[k]
+        return result
+
+    async def _process_action(self, booking: dict[str, Any], action: str, ticket_id: str | None, details: str) -> dict[str, Any]:
+        """Template 6 (backup key, no way in) and template 5 (an item from the building's storage)."""
+        from app.process import access, items
+        ticket_id = ticket_id or await self.ensure_case(booking["booking_code"], title=f"Guest request · {booking['flat_name']}",
+                                                        description=details or action, resolution_path="general_inquiry",
+                                                        status="in_progress")
+        if action == "use_backup_key":
+            res = await access.use_backup_key(self, booking, ticket_id, "Arbio Ops Automation")
+        elif action == "no_way_in":
+            res = await access.no_way_in(self, booking, ticket_id, details or "nothing worked", "Arbio Ops Automation")
+        else:
+            res = await items.request(self, booking, ticket_id, details, "Arbio Ops Automation")
+        return {"action": action, "message": res.get("note") or res.get("error") or "", **res}
+
     def credit_total(self, booking_code: str) -> int:
         with self._conn() as conn:
             row = conn.execute("SELECT COALESCE(SUM(credit_applied_eur), 0) FROM tickets WHERE booking_code = ?",
@@ -749,7 +804,7 @@ class TicketSystem:
         ticket_id: str | None,
         reason: str,
         handoff_summary: str,
-        target_queue: str = "Senior Guest Relations",
+        target_queue: str = "guest_communication",
         priority: str = "P1_urgent",
         resolution_path: str = "billing_refund_relocation",
     ) -> dict[str, Any]:
@@ -762,65 +817,38 @@ class TicketSystem:
                 resolution_path=resolution_path,
                 priority=priority,
                 status="escalated_human",
-                assigned_agent=f"Queue: {target_queue}",
+                assigned_agent=None,
             )
             ticket_id = created["id"]
 
+        from app.process.handover import OWNER_TEAM, duty_role, team_of
         from app.security import redact_codes
         handoff_summary = redact_codes(handoff_summary or "")[:6000]
         reason = (reason or "")[:300]
         now = utc_now_iso()
-        human_agent = (
-            "Elena Vogt (Emergency Duty Lead)"
-            if target_queue == "Emergency Duty Desk" or priority == "P0_critical"
-            else "Marcus Weber (Senior Guest Relations)"
-        )
+        # Rule 2: the conversation goes to a team's on-duty role, never to a named person, and Guest Communication
+        # stays the owner of the case (assigned_team). The role's team gets a task due at once.
+        team = team_of(target_queue)
+        role = duty_role(team, clock.now())
         with self._conn() as conn:
             conn.execute(
                 """
                 UPDATE tickets
-                SET status = 'escalated_human',
-                    priority = ?,
-                    assigned_team = ?,
-                    assigned_agent = ?,
-                    escalated_to_human = 1,
-                    escalation_reason = ?,
-                    handoff_summary = ?,
-                    updated_at = ?
+                SET status = 'escalated_human', priority = ?, assigned_team = ?, assigned_agent = ?,
+                    escalated_to_human = 1, escalation_reason = ?, handoff_summary = ?, updated_at = ?
                 WHERE id = ?
                 """,
-                (
-                    priority,
-                    target_queue,
-                    human_agent,
-                    reason,
-                    handoff_summary,
-                    now,
-                    ticket_id,
-                ),
+                (priority, OWNER_TEAM, role, reason, handoff_summary, now, ticket_id),
             )
             conn.execute(
-                """
-                INSERT INTO ticket_events (ticket_id, actor, event_type, message, metadata_json, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    ticket_id,
-                    "Gemini Decision 1 / Voice Agent",
-                    "escalated_to_human",
-                    f"Warm-transferred to {human_agent} ({target_queue}). Reason: {reason}",
-                    json.dumps(
-                        {
-                            "target_queue": target_queue,
-                            "human_agent": human_agent,
-                            "reason": reason,
-                        }
-                    ),
-                    now,
-                ),
+                "INSERT INTO ticket_events (ticket_id, actor, event_type, message, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (ticket_id, "Gemini Decision 1 / Voice Agent", "escalated_to_human",
+                 f"Handed to {role}; {OWNER_TEAM} stays responsible for the guest. Reason: {reason}",
+                 json.dumps({"team": team, "role": role, "reason": reason}), now),
             )
             conn.commit()
-
+        await self.add_task(ticket_id, team=team, task=f"Take over the conversation with the guest ({reason[:160]})",
+                            due=sla.task_due(team, priority, clock.now()), actor="Arbio AI Voice Agent")
         ticket = self.get_ticket(ticket_id)
         if ticket is None:
             raise RuntimeError(f"ticket {ticket_id} was escalated but cannot be read back")
@@ -974,6 +1002,8 @@ class TicketSystem:
             conn.commit()
             msg = {"id": cur.lastrowid, "booking_code": booking_code, "sim_at": sim_at, "direction": direction,
                    "sender": sender, "text": text}
+        if direction == "out":
+            self.emergencies.guest_told(booking_code, datetime.fromisoformat(sim_at))
         await self.event_hub.publish("message.new", msg)
         return msg
 
@@ -1263,7 +1293,7 @@ GUEST_TL = {
            "payment": "Payment link sent", "code": "New door code sent", "code_where": "By SMS · also on this page",
            "access": "Check-in instructions sent", "unlock": "Door opened remotely", "unlock_detail": "Open for 15 seconds",
            "credit": "Credit approved", "credit_detail": "Back on your card in 3–5 business days",
-           "handoff": "{name} from our support team took over", "handoff_detail": "They already know everything",
+           "handoff": "{name} from our support team took over", "handoff_team": "A colleague from our support team took over", "handoff_detail": "They already know everything",
            "colleague": "A colleague is working on it", "waiting": "Waiting for our team", "resolved": "Resolved",
            "done": "Done", "noise": "We asked the neighbours for quiet"},
     "de": {"opened": "Mia hat Ihr Anliegen aufgenommen", "contact": "Mia hat unser Team für Sie kontaktiert", "update": "Mia hat Ihnen geschrieben",
@@ -1275,7 +1305,7 @@ GUEST_TL = {
            "payment": "Zahlungslink gesendet", "code": "Neuer Türcode gesendet", "code_where": "Per SMS · auch auf dieser Seite",
            "access": "Check-in-Anleitung gesendet", "unlock": "Tür aus der Ferne geöffnet", "unlock_detail": "15 Sekunden offen",
            "credit": "Gutschrift bestätigt", "credit_detail": "In 3–5 Werktagen auf Ihrer Karte",
-           "handoff": "{name} aus unserem Support-Team hat übernommen", "handoff_detail": "Weiß bereits alles",
+           "handoff": "{name} aus unserem Support-Team hat übernommen", "handoff_team": "Eine Kollegin aus unserem Support-Team hat übernommen", "handoff_detail": "Weiß bereits alles",
            "colleague": "Ein Kollege kümmert sich darum", "waiting": "Wartet auf unser Team", "resolved": "Erledigt",
            "done": "Erledigt", "noise": "Wir haben die Nachbarn um Ruhe gebeten"},
     "pl": {"opened": "Mia przyjęła Twoje zgłoszenie", "contact": "Mia skontaktowała się z naszym zespołem", "update": "Mia wysłała Ci wiadomość",
@@ -1287,7 +1317,7 @@ GUEST_TL = {
            "payment": "Link do płatności wysłany", "code": "Nowy kod do drzwi wysłany", "code_where": "SMS-em · także na tej stronie",
            "access": "Instrukcje zameldowania wysłane", "unlock": "Drzwi otwarte zdalnie", "unlock_detail": "Otwarte przez 15 sekund",
            "credit": "Rekompensata przyznana", "credit_detail": "Zwrot na kartę w 3–5 dni roboczych",
-           "handoff": "{name} z naszego zespołu wsparcia przejmuje sprawę", "handoff_detail": "Zna już wszystkie szczegóły",
+           "handoff": "{name} z naszego zespołu wsparcia przejmuje sprawę", "handoff_team": "Osoba z naszego zespołu wsparcia przejmuje sprawę", "handoff_detail": "Zna już wszystkie szczegóły",
            "colleague": "Zajmuje się tym nasz pracownik", "waiting": "Czeka na nasz zespół", "resolved": "Rozwiązane",
            "done": "Gotowe", "noise": "Poprosiliśmy sąsiadów o ciszę"},
     "fr": {"opened": "Mia a pris en charge votre demande", "contact": "Mia a contacté notre équipe pour vous", "update": "Mia vous a écrit",
@@ -1299,7 +1329,7 @@ GUEST_TL = {
            "payment": "Lien de paiement envoyé", "code": "Nouveau code de porte envoyé", "code_where": "Par SMS · aussi sur cette page",
            "access": "Instructions d'arrivée envoyées", "unlock": "Porte ouverte à distance", "unlock_detail": "Ouverte 15 secondes",
            "credit": "Geste commercial accordé", "credit_detail": "Sur votre carte sous 3 à 5 jours ouvrés",
-           "handoff": "{name} de notre équipe support a pris le relais", "handoff_detail": "Connaît déjà tout le dossier",
+           "handoff": "{name} de notre équipe support a pris le relais", "handoff_team": "Un collègue de notre équipe support a pris le relais", "handoff_detail": "Connaît déjà tout le dossier",
            "colleague": "Un collègue s'en occupe", "waiting": "En attente de notre équipe", "resolved": "Résolu",
            "done": "Terminé", "noise": "Nous avons demandé le calme aux voisins"},
     "es": {"opened": "Mia ha registrado su solicitud", "contact": "Mia ha contactado a nuestro equipo", "update": "Mia le ha escrito",
@@ -1311,7 +1341,7 @@ GUEST_TL = {
            "payment": "Enlace de pago enviado", "code": "Nuevo código de puerta enviado", "code_where": "Por SMS · también en esta página",
            "access": "Instrucciones de llegada enviadas", "unlock": "Puerta abierta a distancia", "unlock_detail": "Abierta 15 segundos",
            "credit": "Compensación aprobada", "credit_detail": "En su tarjeta en 3–5 días hábiles",
-           "handoff": "{name}, de nuestro equipo de soporte, se ha hecho cargo", "handoff_detail": "Ya conoce todos los detalles",
+           "handoff": "{name}, de nuestro equipo de soporte, se ha hecho cargo", "handoff_team": "Un compañero de nuestro equipo de soporte se ha hecho cargo", "handoff_detail": "Ya conoce todos los detalles",
            "colleague": "Un compañero se está ocupando", "waiting": "Esperando a nuestro equipo", "resolved": "Resuelto",
            "done": "Hecho", "noise": "Hemos pedido silencio a los vecinos"},
     "it": {"opened": "Mia ha preso in carico la sua richiesta", "contact": "Mia ha contattato il nostro team", "update": "Mia le ha scritto",
@@ -1323,7 +1353,7 @@ GUEST_TL = {
            "payment": "Link di pagamento inviato", "code": "Nuovo codice della porta inviato", "code_where": "Via SMS · anche su questa pagina",
            "access": "Istruzioni di arrivo inviate", "unlock": "Porta aperta da remoto", "unlock_detail": "Aperta per 15 secondi",
            "credit": "Rimborso approvato", "credit_detail": "Sulla sua carta in 3–5 giorni lavorativi",
-           "handoff": "{name} del nostro team di assistenza ha preso in carico", "handoff_detail": "Conosce già tutti i dettagli",
+           "handoff": "{name} del nostro team di assistenza ha preso in carico", "handoff_team": "Un collega del nostro team di assistenza ha preso in carico", "handoff_detail": "Conosce già tutti i dettagli",
            "colleague": "Un collega se ne sta occupando", "waiting": "In attesa del nostro team", "resolved": "Risolto",
            "done": "Fatto", "noise": "Abbiamo chiesto silenzio ai vicini"},
 }
@@ -1479,8 +1509,8 @@ def guest_timeline(events: list[dict[str, Any]], language: str | None = "en") ->
         elif et == "action:send_noise_alert":
             add(e, "noise", w["noise"])
         elif et == "escalated_to_human":
-            name = _first_name(m.get("human_agent")) or "—"
-            text = w["handoff"].format(name=name)
+            name = _first_name(m.get("human_agent"))
+            text = w["handoff"].format(name=name) if name else w["handoff_team"]   # rule 2: usually a team role
             add(e, "handoff", text, {"label": text, "value": "", "detail": w["handoff_detail"]})
         elif et == "status_changed":
             st = m.get("status")

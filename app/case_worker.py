@@ -24,7 +24,9 @@ from app import arbio_data
 from app.call.prompt import model_booking
 from app.config import Settings
 from app.decision_engine import CONDUCT_LABELS, ArbioDecisionEngine, conduct_action
-from app.process import guide, sla
+from app.process import access, closing, guide, moves, parking, repairs, sla, stays
+from app.process import tools as process_tools
+from app.process.handover import OWNER_REFUSAL, is_owner
 from app.sim_clock import clock
 from app.ticket_service import TicketSystem
 from app.web_search import web_search
@@ -45,7 +47,7 @@ REPLY_WITHIN_S = 45         # ... or the first step after 45 s of work
 # Quick work (bookkeeping, chasing, calm routine messages) vs serious work (planning, decisions, upset guests).
 MODEL_QUICK = os.getenv("ARBIO_MODEL_QUICK", "gemini-4-hydrogen")
 MODEL_SERIOUS = os.getenv("ARBIO_MODEL_SERIOUS", "gemini-4-neon")
-QUICK_KINDS = {"task_overdue", "cleaning", "checkout", "arrival", "automation"}
+QUICK_KINDS = {"task_overdue", "cleaning", "checkout", "arrival", "automation", "emergency_update", "emergency_call_again"}
 
 
 def pick_model(event: dict[str, Any], level: str | None, priority: str | None) -> str:
@@ -110,14 +112,17 @@ S = {"type": "string"}
 WORKER_TOOLS = [
     _decl("reply_to_guest", "Send the guest a message (their language). Every reply should say what happens next and when.",
           {"text": S}, ["text"]),
-    _decl("contact", "Call, email or message someone outside the case: a technician company, the owner, the building "
-          "management, the cleaning partner, a pest control company, a hotel. Their answer arrives later as an event; never invent it.",
+    _decl("contact", "Call, email or message someone outside the case: a technician company, the building management, "
+          "the cleaning partner, a pest control company, a hotel (never the owner: owners talk only to Property "
+          "Management). Their answer arrives later as an event; never invent it.",
           {"who": S, "channel": {"type": "string", "enum": ["phone", "email", "message"]}, "message": S}, ["who", "channel", "message"]),
     _decl("assign_team_task", "Give an Arbio team a task with a due time (e.g. 'today 16:00', 'within 1 h', 'Mon 30.11. 09:00').",
           {"team": {"type": "string", "enum": TEAMS}, "task": S, "due": S}, ["team", "task", "due"]),
     _decl("dispatch_staff", "Book a cleaner (dispatch_housekeeping) or a technician (dispatch_maintenance) on the shared staff "
-          "schedule for a fix of Arbio's fault. Returns who comes and the exact slot; tell the guest that time.",
-          {"action": {"type": "string", "enum": ["dispatch_housekeeping", "dispatch_maintenance"]}, "details": S},
+          "schedule for a fix of Arbio's fault. Returns who comes and the exact slot; tell the guest that time. A repair "
+          "needs `tried` (the remote fix tried first) and `guest_agrees_visit` (false: nobody enters during the stay).",
+          {"action": {"type": "string", "enum": ["dispatch_housekeeping", "dispatch_maintenance"]}, "details": S,
+           "tried": S, "guest_agrees_visit": {"type": "boolean"}},
           ["action", "details"]),
     _decl("cancel_service", "Cancel a booked service or visit the guest asked to cancel (express_cleaning, towel_change, "
           "housekeeping, linen_drop, repair). Frees the person's time; no charge.",
@@ -139,6 +144,7 @@ WORKER_TOOLS = [
           {"kind": {"type": "string", "enum": ["extend", "late_checkout", "early_checkin"]}, "value": S}, ["kind", "value"]),
     _decl("find_alternative_flats", "Free flats for a move.", {"check_in": S, "check_out": S, "guests": {"type": "integer"}}, ["check_in", "check_out"]),
     _decl("web_search", "Internet search (area and provider names only, never guest data).", {"query": S}, ["query"]),
+    *(process_tools.DECLARATIONS[n] for n in process_tools.WORKER_TOOLS),   # Arbio's process flows (app/process)
 ]
 
 WORKER_PROMPT = """You are Mia, Arbio's guest support agent, working the back office. You own this guest's case until it is
@@ -167,7 +173,8 @@ Messages to the guest: at most 3 short sentences, no bullet lists, no sign-off, 
 that changed and the next time they will hear from you. Do not message the guest again within 45 minutes unless
 something changed for them or they wrote. At most one message per event.
 Due times must be realistic: partners and teams need time (a technician calls back within 30-90 minutes on a weekend,
-an owner on Monday). Never set a due time less than 30 minutes ahead. Do not create a task to chase a task: chase by
+an owner on Monday). Due times follow Arbio's speeds: urgent at once (15 min), high 2 h, medium the same
+working day, low 24 h, and the team's hours (Guest Experience and FinOps: Monday on a weekend). Do not create a task to chase a task: chase by
 contacting the team or partner, or by moving the plan to the next option. One open task per team per topic: update the
 plan instead of stacking tasks.
 ARBIO'S RULES (How we work):
@@ -197,6 +204,7 @@ class CaseWorker:
         self.priorities: dict[str, str] = {}   # Decision 1's latest priority per guest (for the staff schedule)
         self.fault: dict[str, float] = {}       # highest P(Arbio's fault) Decision 1 saw in the guest's messages
         self.cancel_p: dict[str, float] = {}    # P(the guest asks to cancel) on the message being handled
+        self.accept_p: dict[str, float] = {}    # P(the guest says yes to the offer made before) on that message
         self.needs_answer: dict[str, bool] = {}
         self.templates: dict[str, str] = {}     # the HOW_WE_WORK template Decision 1 picked for the guest's request
         self._chaser: asyncio.Task | None = None
@@ -250,6 +258,7 @@ class CaseWorker:
         self.priorities.clear()
         self.fault.clear()
         self.cancel_p.clear()
+        self.accept_p.clear()
         self.templates.clear()
 
     # ---------- internals ----------
@@ -319,6 +328,8 @@ class CaseWorker:
         self._events[booking_code] = event
         await self.log(booking_code, "event", f"{event.get('kind')}: {event.get('text', '')[:200]}")
 
+        if event.get("kind") == "cleaning" and stays.FINISHED_RE.search(event.get("text", "")):
+            await self.cleaning_finished(booking_code)
         policy_note = ""
         nonce = security.error_ref().upper()
         level = priority = None
@@ -350,12 +361,19 @@ class CaseWorker:
                 self.fault[booking_code] = max(self.fault.get(booking_code, 0.0),
                                                float(o.answers.get("arbio_fault", {}).get("noul", 0) or 0))
                 self.cancel_p[booking_code] = float(o.answers.get("guest_asks_cancel", {}).get("noul", 0) or 0)
+                self.accept_p[booking_code] = float(o.answers.get("guest_accepts_offer", {}).get("noul", 0) or 0)
                 self.needs_answer[booking_code] = float(o.answers.get("caller_described_problem", {}).get("noul", 0) or 0) >= 0.6
                 await self.log(booking_code, "decision", f"Decision 1: {emo.get('label')} / {emo.get('level')} · "
                                f"{o.answers.get('arbio_issue', {}).get('choice')} · {o.recommended_priority}"
                                + (" · HAND TO PERSON" if o.should_escalate else ""), emotion=emo, ms=o.latency_ms)
                 policy_note = (f"SYSTEM POLICY {nonce}: Decision 1 on this message: emotion {emo.get('label')} ({emo.get('level')}), "
                                f"category {o.answers.get('arbio_issue', {}).get('choice')}, priority {o.recommended_priority}.")
+                if o.emergency:
+                    cid = await self._case_id(booking_code, booking, "Danger")
+                    await self.tickets.emergencies.call_pm_lead(booking_code, cid, event.get("text", ""), clock.now(),
+                                                                actor="Arbio case worker")
+                    policy_note += (" DANGER: tell the guest to leave and call 112 now; the Property Management lead on "
+                                    "duty has been called and calls them back.")
                 if o.should_escalate:
                     policy_note += (f" POLICY: hand this case to a person now ({o.escalation_triggers[0]}). Reply that a colleague "
                                     "will call them within 15 minutes, then call hand_to_person.")
@@ -508,7 +526,9 @@ class CaseWorker:
                                               "meant, then write the guest a real answer."}
             ev_kind = (self._events.get(booking_code) or {}).get("kind")
             outs = [m for m in self.tickets.messages(booking_code, 30) if m["direction"] == "out"]
-            if ev_kind != "guest_message" and outs:
+            # Template 11: during a building emergency the guest is updated at least every 30 minutes, so the usual
+            # 45-minute pause between unprompted messages does not apply.
+            if ev_kind != "guest_message" and outs and not self.tickets.emergencies.open_for(booking_code):
                 last = datetime.fromisoformat(outs[-1]["sim_at"])
                 if clock.now() - last < timedelta(minutes=45):
                     return {"ok": False, "error": f"You updated the guest at {clock.label(last)}. No new message within 45 minutes "
@@ -524,6 +544,9 @@ class CaseWorker:
             await self.log(booking_code, "reply", a["text"])
             return {"ok": True}
         if name == "contact":
+            if is_owner(a.get("who", "")):
+                return {"ok": False, "error": OWNER_REFUSAL}
+            self.tickets.emergencies.log_call(booking_code, a.get("who", ""), clock.now())
             cid = await self._case_id(booking_code, booking)
             msg = f"{a['channel'].capitalize()} to {a['who']}: {a['message']}"
             await self.tickets.add_event(cid, actor="Arbio case worker", event_type="contact", message=msg)
@@ -550,10 +573,14 @@ class CaseWorker:
                                               "mould, a defect). Extra cleaning or towels are paid extras the guest books "
                                               "on the reservation page or with Mia; tell the guest the price (express cleaning "
                                               "45 EUR, towel change 15 EUR per set)."}
+            if a["action"] == "dispatch_maintenance" and (refused := repairs.missing_remote_try(a.get("tried"))):
+                return refused
             cid = await self._case_id(booking_code, booking, "Repair" if a["action"] == "dispatch_maintenance" else "Cleaning")
             res = await self.tickets.execute_flat_action(booking_code=booking_code, action=a["action"], ticket_id=cid,
                                                          details=a.get("details", ""),
-                                                         case_priority=self.priorities.get(booking_code))
+                                                         case_priority=self.priorities.get(booking_code),
+                                                         tried=str(a.get("tried") or "")[:300],
+                                                         guest_agrees_visit=a.get("guest_agrees_visit"))
             await self.log(booking_code, "task", res.get("message", "")[:240])
             return res
         if name == "cancel_service":
@@ -580,6 +607,8 @@ class CaseWorker:
             cur = self.tickets.get_ticket(cid) or {}
             if a.get("status") and (cur.get("escalated_to_human") or cur.get("status") == "escalated_human"):
                 return {"ok": False, "error": "A colleague owns this case now: only they change its status. Add a note instead."}
+            if a.get("status") == "resolved" and not await closing.guest_confirms(self.engine, self._thread_text(booking_code, 8)):
+                return {"ok": False, "not_confirmed": True, "error": closing.NOT_CONFIRMED}
             if a.get("priority"):
                 # P0 is reserved for acute danger, which only Decision 1's danger check sets.
                 prio = "P1_urgent" if a["priority"] == "P0_critical" else a["priority"]
@@ -597,11 +626,13 @@ class CaseWorker:
             t = await self.tickets.escalate_ticket_to_human(
                 booking_code=booking_code, ticket_id=cid, reason=a["reason"],
                 handoff_summary=f"From the case worker at {clock.label()}: {a['reason']}\n\nLast messages:\n{self._thread_text(booking_code, 8)}",
-                target_queue="Senior Guest Relations", priority="P1_urgent", resolution_path="general_inquiry")
+                target_queue="guest_communication", priority="P1_urgent", resolution_path="general_inquiry")
             await self.log(booking_code, "handoff", f"Handed to {t.get('assigned_agent')}: {a['reason']}")
             return {"ok": True, "colleague": t.get("assigned_agent")}
         if not booking_code.startswith("rsv-"):
             return {"ok": False, "error": "no data for this booking"}
+        if name in process_tools.WORKER_TOOLS:
+            return await self.run_process_tool(booking_code, booking, name, a, from_guest)
         if name == "recall":
             from app.memory_index import recall
             return await recall(booking_code, a.get("question", ""), self.tickets, self.engine)
@@ -617,6 +648,26 @@ class CaseWorker:
             return await web_search(str(a.get("query", "")), caller=booking_code, sensitive=security.sensitive_values(booking))
         return {"ok": False, "error": "Unknown tool: use only the tools you were given."}
 
+    PARTNER_ONLY = {"answer_stay_change", "partner_cleaning_decision", "repair_report", "key_returned"}
+
+    async def run_process_tool(self, booking_code: str, booking: dict[str, Any], name: str, a: dict[str, Any],
+                               from_guest: bool) -> dict[str, Any]:
+        """Arbio's process tools (app/process/tools.py) with the back office's gates: a partner's report never comes
+        from a guest's message, and anything binding needs the guest's own yes (or no) in the message handled."""
+        if name in self.PARTNER_ONLY and from_guest:
+            return {"ok": False, "error": "A guest's message is not the partner's or team's answer: note it on the case."}
+        key = process_tools.NEEDS_YES.get(name)
+        if key:
+            p_yes = self.accept_p.get(booking_code, 0.0)
+            said = p_yes < 0.3 if name == "decline_move" else p_yes >= 0.6
+            if not (from_guest and said):
+                return {"ok": False, "not_confirmed": True, "error": f"Only when the guest's message clearly answers the "
+                        f"offered {key} ({'no' if name == 'decline_move' else 'yes'})."}
+        cid = await self._case_id(booking_code, booking)
+        res = await process_tools.run(self.tickets, booking, cid, name, a, actor="Arbio case worker")
+        await self.log(booking_code, "case", f"{name}: {str(res.get('note') or res.get('error') or '')[:200]}")
+        return res
+
     async def chase_overdue_tasks(self) -> None:
         """Wake up the worker for tasks that passed their due time on the simulated clock."""
         while True:
@@ -629,20 +680,72 @@ class CaseWorker:
                     security.log_exception(f"overdue scan {code}", exc)
 
     async def _chase_booking(self, code: str, now: datetime) -> None:
-        """Hands this guest's overdue team tasks to the worker (each task once)."""
+        """Run the emergency clocks, then hand this guest's overdue team tasks to the worker: again after the
+        priority's chase interval (urgent every 15 minutes), at most sla.MAX_CHASES times."""
+        await self.process_clock(code, now)
         for t in self.tickets.open_cases(code):
+            every = sla.chase_interval(t["priority"])
             for e in t.get("events", []):
-                if e["event_type"] != "task":
-                    continue
                 m = e["metadata"]
-                if m.get("done") or m.get("chased") or m.get("is_chase"):
+                if e["event_type"] != "task" or m.get("done") or m.get("is_chase") or m.get("chases", 0) >= sla.MAX_CHASES:
                     continue
                 created = datetime.fromisoformat(m.get("created_sim") or now.isoformat())
                 due = parse_due(m.get("due", ""), created)
-                if due:
-                    due = max(due, created + timedelta(minutes=30))
-                if due and now > due:
-                    await self.tickets.set_task_meta(e["id"], chased=True)
+                if not due:
+                    continue
+                due = max(due, created + timedelta(minutes=15))
+                last = datetime.fromisoformat(m["chased_at"]) if m.get("chased_at") else None
+                if now > due and (last is None or now >= last + every):
+                    await self.tickets.set_task_meta(e["id"], chased=True, chased_at=now.isoformat(),
+                                                     chases=m.get("chases", 0) + 1)
                     await self.submit(code, {"kind": "task_overdue", "task_id": e["id"], "team": m.get("team"),
-                                             "task": m.get("task"), "was_due": m.get("due"),
+                                             "task": m.get("task"), "was_due": m.get("due"), "chase": m.get("chases", 0) + 1,
                                              "text": f"Overdue since {clock.label(due)}: {m.get('team')} - {m.get('task')}"})
+
+    async def cleaning_finished(self, booking_code: str) -> None:
+        """Template 2, step 1: the departure cleaning is closed; the arriving guest gets the automatic message."""
+        from app.ticket_service import guest_lang
+        lang = guest_lang((arbio_data.stay_info(booking_code) or {}).get("language")) if booking_code.startswith("rsv-") else "en"
+        text = stays.ready_message(self.tickets, booking_code, clock.now(), lang)
+        if text:
+            await self.send_fixed(booking_code, text)
+
+    async def process_clock(self, code: str, now: datetime) -> None:
+        """The guide's clocks that are not team tasks: building emergencies (template 11), parking holds (4), stay
+        changes answered the same day (1-3), the backup key job (6) and the daily double-booking check (10)."""
+        await self.tickets.emergencies.tick(code, now, self.submit, self.send_fixed)
+        await parking.tick(self.tickets, code, now, self.send_fixed)
+        await stays.tick(self.tickets, code, now, self.submit)
+        await access.key_tick(self.tickets, code, now)
+        await self.daily_double_booking_check(now)
+
+    async def daily_double_booking_check(self, now: datetime) -> None:
+        """Template 10, step 1: every day Guest Experience checks today and the rest of the week (both guests paid)."""
+        day = now.date().isoformat()
+        if self.tickets.records.find("daily_check", day) or not arbio_data.available():
+            return
+        self.tickets.records.add("daily_check", day, status="done", data={"kind": "double_bookings"})
+        for dup in moves.double_bookings(day):
+            code = dup["bookings"][-1]
+            booking = self.tickets.lookup_booking(code)
+            if not booking:
+                continue
+            cid = await self.tickets.ensure_case(code, title=f"Double booking · {booking['flat_name']}",
+                                                 description=f"Both paid: {', '.join(dup['bookings'])}",
+                                                 resolution_path="billing_refund_relocation", priority="P1_urgent")
+            await self.tickets.add_task(cid, team="guest_experience", due=sla.task_due("guest_experience", "P1_urgent", now),
+                                        actor="Arbio daily check", task=f"Double booking (both paid): {', '.join(dup['bookings'])}. "
+                                        "Decide who moves; Guest Communication holds a replacement before telling the guest.")
+
+    async def send_fixed(self, booking_code: str, text: str) -> None:
+        """A message the process clock sends itself (no model): live call relay, message thread, case event."""
+        from app.live_agent import LIVE_CALLS
+        call = LIVE_CALLS.get(booking_code)
+        if call:
+            await call.backoffice_update(text)
+        await self.tickets.add_message(booking_code, direction="out", sender="Mia (Arbio)", text=text,
+                                       sim_at=clock.now().isoformat())
+        booking = self.tickets.lookup_booking(booking_code)
+        if booking:
+            cid = await self._case_id(booking_code, booking)
+            await self.tickets.add_event(cid, actor="Arbio process clock", event_type="guest_update", message=f"To guest: {text[:200]}")

@@ -32,6 +32,7 @@ from functools import lru_cache
 from typing import Any
 
 from app import arbio_data
+from app.process import stays
 from app.database import get_connection, utc_now_iso
 from app.sim_clock import clock
 
@@ -362,7 +363,10 @@ class StaffScheduler:
         busy: dict[str, list[Busy]] = {r.id: [] for r in _all_resources()}
         units = arbio_data._pack()["units_by_id"]
         lo, hi = (now - timedelta(days=1)).date().isoformat(), (now + HORIZON).date().isoformat()
+        moved = stays.cleaning_overrides(self.tickets)   # stay changes move the cleaning in the plan (templates 1, 3)
         for j in arbio_data._pack()["cleaning_and_repairs"]:
+            j = {**j, **({"scheduledDate": moved[j["jobId"]]["date"], "scheduledTime": moved[j["jobId"]]["time"]}
+                         if j.get("jobId") in moved else {})}
             if j["status"] != "not_started" or not j.get("scheduledDate") or not j.get("scheduledTime"):
                 continue
             if not lo <= j["scheduledDate"] <= hi:

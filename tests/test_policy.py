@@ -38,7 +38,7 @@ def test_one_swear_word_does_not_hand_over():
 def test_anger_that_persists_after_deescalation_hands_over_with_priority():
     a = answers("angry", 0.8, 2.2, prio="P3_normal")
     _, prio, esc, queue, trig = apply_calibrated_policy(a, S, caller_turns=2, previous_level="heated")
-    assert esc and prio == "P1_urgent" and queue == "Senior Guest Relations" and "angry" in trig[0]
+    assert esc and prio == "P1_urgent" and queue == "guest_communication" and "angry" in trig[0]
 
 
 def test_one_furious_message_gets_a_real_attempt_before_any_handoff():
@@ -63,9 +63,12 @@ def test_explicit_human_request_hands_over():
     assert apply_calibrated_policy(answers(explicit=0.95), S)[2]
 
 
-def test_danger_is_p0_to_emergency_desk():
-    _, prio, esc, queue, _ = apply_calibrated_policy(answers(safety=0.9), S)
-    assert esc and prio == "P0_critical" and queue == "Emergency Duty Desk"
+def test_T11_danger_is_p0_and_goes_to_the_pm_lead_on_duty():
+    # HOW_WE_WORK 11 step 1: the guest calls 112, Guest Communication calls the Property Management lead on duty.
+    from app.decision_engine import policy_details
+    d = policy_details(answers(safety=0.9), S)
+    assert d["emergency"] and d["priority"] == "P0_critical" and d["should_escalate"]
+    assert d["path"] == "safety_emergency" and d["queue"] == "property_management"
 
 
 def test_hard_cases_go_to_a_team_not_a_live_transfer():

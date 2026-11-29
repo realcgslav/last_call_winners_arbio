@@ -239,7 +239,7 @@ $('cases').addEventListener('click', e => {
   if (b.dataset.act === 'prio') menu(b, Object.keys(PR).map(p => `<button class="opt" type="button" data-p="${p}"><span class="prio ${p}">${PSHORT[p]}</span>${{ P0_critical: 'Critical · danger', P1_urgent: 'Urgent', P2_high: 'High', P3_normal: 'Normal' }[p]}</button>`).join(''),
     m => m.onclick = ev => { const o = ev.target.closest('[data-p]'); if (o) { closeMenu(); act(u + '/priority', { priority: o.dataset.p }, `${id} → ${PSHORT[o.dataset.p]}`); } });
   if (b.dataset.act === 'assign') menu(b, Object.entries(TEAMS).map(([k, v]) => `<button class="opt" type="button" data-team="${esc(v)}">${esc(v)}</button>`).join('')
-    + `<div class="sep"></div><form id="as-f"><input id="as-p" type="text" maxlength="120" placeholder="…or a person, e.g. Marcus Weber"></form>`,
+    + `<div class="sep"></div><form id="as-f"><input id="as-p" type="text" maxlength="120" placeholder="…or a role, e.g. Guest Communication on shift"></form>`,
     m => { m.onclick = ev => { const o = ev.target.closest('[data-team]'); if (o) { closeMenu(); act(u + '/assign', { team: o.dataset.team }, `${id} → ${o.dataset.team}`); } };
       $('as-f').onsubmit = ev => { ev.preventDefault(); const v = $('as-p').value.trim(); if (v) { closeMenu(); act(u + '/assign', { to: v }, `${id} → ${v}`); } }; });
 });

@@ -342,6 +342,39 @@ def flat_context(booking_code: str, issue: str = "") -> dict[str, Any]:
     }, booking_code)
 
 
+def flat_texts(booking_code: str) -> list[tuple[str, str]]:
+    """Every written fact about the guest's flat and its building, property and city, as (source, text): notes,
+    access and parking info, facilities, equipment with its location, and the published knowledge notes linked to
+    them. The process flows (backup key, items, parking, neighbouring wifi) search these."""
+    pack = _pack()
+    r = _reservation(booking_code)
+    if not r:
+        return []
+    unit = pack["units_by_id"][r["unitResourceId"]]
+    chain = _ancestors(unit)
+    ids = {n["resourceId"] for n in chain}
+    out: list[tuple[str, str]] = []
+    for n in chain:
+        name = (n.get("profile") or {}).get("name") or n.get("layer", "")
+        if (n.get("operationalInfo") or {}).get("notes"):
+            out.append((f"{name}: notes", n["operationalInfo"]["notes"]))
+        access = n.get("accessInfo") or {}
+        if (access.get("parking") or {}).get("instructions"):
+            out.append((f"{name}: parking", access["parking"]["instructions"]))
+        for step in access.get("checkInSteps") or []:
+            out.append((f"{name}: access {step.get('name', '')}", " ".join(filter(None, [step.get("additionalInfo"), *(
+                m.get("instructions") or "" for m in step.get("accessMethods") or [])]))))
+        for k, v in ((n.get("profile") or {}).get("facilities") or {}).items():
+            if v:
+                out.append((f"{name}: {k}", str(v)))
+    for a in unit.get("equipmentAndAmenities", []):
+        out.append((f"equipment: {a['name']}", f"{a['name']} ({a['status']}) {a.get('location') or ''}".strip()))
+    for k in pack["knowledge"]:
+        if k["status"] == "published" and any(link["resourceId"] in ids for link in k["links"]):
+            out.append((f"knowledge: {k['latestRevision']['title']}", k["latestRevision"]["bodyMarkdown"]))
+    return [(src, redact_other_guests(text, booking_code)) for src, text in out if text]
+
+
 # ---------------------------------------------------------------------------
 # Generic investigation tools (derived from patterns across all 14 situations):
 # who is staying, is the problem bigger than this flat, who can help today,
@@ -521,39 +554,72 @@ def calendar(booking_code: str, days: int = 14) -> dict[str, Any]:
                     "the cleaning partner and Guest Communication confirm."}
 
 
+MOVE_RANKS = ("same building, same type", "same building, equal or better", "nearby, same category", "elsewhere in the city")
+
+
+def _beds(u: dict[str, Any]) -> int:
+    return len((u.get("profile") or {}).get("beds") or [])
+
+
+def _move_rank(u: dict[str, Any], cur: dict[str, Any]) -> int:
+    """HOW_WE_WORK template 10, step 3: same building and type; same building equal or better; nearby (the same
+    property) and the same category; anywhere in the city."""
+    same_building = u["parent"] == cur["parent"]
+    same_type = (u.get("profile") or {}).get("unitType") == (cur.get("profile") or {}).get("unitType")
+    equal_or_better = (u.get("bedrooms") or 0) >= (cur.get("bedrooms") or 0) and _beds(u) >= _beds(cur)
+    nearby = u["pmsId"].split(".")[1] == cur["pmsId"].split(".")[1]
+    if same_building and same_type and equal_or_better:
+        return 0
+    if same_building and equal_or_better:
+        return 1
+    if nearby and same_type:
+        return 2
+    return 3
+
+
+def downgrade(u: dict[str, Any], cur: dict[str, Any]) -> str | None:
+    """What the guest gets less of in the replacement, said clearly to the guest (template 10, step 5)."""
+    less = []
+    if (u.get("bedrooms") or 0) < (cur.get("bedrooms") or 0):
+        less.append(f"{u.get('bedrooms') or 0} bedrooms instead of {cur.get('bedrooms') or 0}")
+    if (u.get("profile") or {}).get("area", 0) < (cur.get("profile") or {}).get("area", 0) - 5:
+        less.append("a smaller flat")
+    if (u.get("profile") or {}).get("unitType") != (cur.get("profile") or {}).get("unitType"):
+        less.append(f"a {(u.get('profile') or {}).get('unitType')} instead of a {(cur.get('profile') or {}).get('unitType')}")
+    return "; ".join(less) or None
+
+
+def unit_free(unit_id: str, check_in: str, check_out: str, ignore: str | None = None) -> bool:
+    return not any(
+        x["unitResourceId"] == unit_id and x["lifecycleState"] in ACTIVE_STATES and x["resourceId"] != ignore
+        and x["arrivalDate"] < check_out and x["departureDate"] > check_in
+        for x in _pack()["reservations"])
+
+
 def alternatives(booking_code: str, check_in: str, check_out: str, guests: int | None = None) -> dict[str, Any]:
-    """Free flats for a move, in Arbio's order: same building, same property, same city. Capacity must fit."""
+    """Free flats for a move in Arbio's order (template 10, step 3); they must fit the guests and the beds."""
     pack = _pack()
     r = _reservation(booking_code)
     if not r:
         return {"ok": False, "error": "unknown booking"}
     unit = pack["units_by_id"][r["unitResourceId"]]
-    chain = _ancestors(unit)
-    city_pms = _layer(chain, "city")["pmsId"]
+    city_pms = _layer(_ancestors(unit), "city")["pmsId"]
     need = guests or r["guest"]["composition"]["numberOfGuests"]
-
-    def free(u: dict[str, Any]) -> bool:
-        return not any(
-            x["unitResourceId"] == u["resourceId"] and x["lifecycleState"] in ACTIVE_STATES
-            and x["arrivalDate"] < check_out and x["departureDate"] > check_in
-            for x in pack["reservations"]
-        )
-
     options = []
     for u in pack["units"]:
         if u["resourceId"] == unit["resourceId"] or not u["pmsId"].startswith(city_pms + "."):
             continue
-        rank = 0 if u["parent"] == unit["parent"] else 1 if u["pmsId"].split(".")[1] == unit["pmsId"].split(".")[1] else 2
-        if (u.get("maxOccupancy") or 0) < need or not free(u):
+        if (u.get("maxOccupancy") or 0) < need or _beds(u) < min(_beds(unit), need) or not unit_free(u["resourceId"], check_in, check_out):
             continue
+        rank = _move_rank(u, unit)
         broken = [a["name"] for a in u.get("equipmentAndAmenities", []) if a["status"] != "operational"]
-        options.append({"flat": u["profile"]["name"], "where": ["same building", "same property", "same city"][rank],
-                        "max_guests": u.get("maxOccupancy"), "bedrooms": u.get("bedrooms"),
-                        "broken_equipment": broken, "rank": rank})
-    options.sort(key=lambda o: o["rank"])
+        options.append({"flat": u["profile"]["name"], "unit_id": u["resourceId"], "where": MOVE_RANKS[rank],
+                        "max_guests": u.get("maxOccupancy"), "bedrooms": u.get("bedrooms"), "beds": _beds(u),
+                        "downgrade": downgrade(u, unit), "broken_equipment": broken, "rank": rank})
+    options.sort(key=lambda o: (o["rank"], bool(o["downgrade"])))
     return {"ok": True, "guests": need, "period": f"{check_in} to {check_out}", "options": options[:4],
-            "rule": "Central Ops must hold a flat before it is offered; Guest Experience approves the move. "
-                    "Offer the guest one honest option and say a colleague confirms it, with a time."}
+            "rule": "Hold the best option with hold_flat BEFORE you mention a move to the guest; then offer that one "
+                    "option with offer_move, say any downgrade clearly, and ask if they are happy to move."}
 
 
 # ---------------------------------------------------------------------------
@@ -562,7 +628,10 @@ def alternatives(booking_code: str, check_in: str, check_out: str, guests: int |
 # Prices for late check-out / early check-in come from Arbio's guest page mockup (extras: 30 EUR each).
 # ---------------------------------------------------------------------------
 
-EXTRA_PRICES = {"late_checkout": 30, "early_checkin": 30}
+# Prices of the reservation page's extras. Whether an early check-in is free or paid is NOT settled at Arbio
+# (HOW_WE_WORK 2): both are settings, and the result says so.
+EXTRA_PRICES = {"late_checkout": int(os.getenv("ARBIO_LATE_CHECKOUT_EUR", "30")),
+                "early_checkin": int(os.getenv("ARBIO_EARLY_CHECKIN_EUR", "30"))}
 DEFAULT_CLEANING_HOURS = 2.0
 
 
@@ -653,6 +722,7 @@ def check_stay_change(booking_code: str, kind: str, value: str) -> dict[str, Any
         out.update(standard=_fmt(std), requested=value, earliest_possible=_fmt(min(earliest, std)),
                    possible=want >= earliest, previous_guest_leaves=prev and f"{day} {prev.get('checkOutTime')}",
                    price_eur=EXTRA_PRICES["early_checkin"],
+                   price_note="Free or paid is not settled at Arbio: this is the current setting, say it as today's price.",
                    meanwhile="Offer luggage storage or a place to wait (web_search near the flat or the station).")
     else:
         return {"ok": False, "error": "kind must be extend, late_checkout or early_checkin"}

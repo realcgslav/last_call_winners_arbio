@@ -103,7 +103,8 @@ def test_closing_a_case_cancels_its_staff_visit(ts):
 
     async def go():
         guest_says(c, "the desk lamp flickers and the tap drips", arbio_fault=0.9)
-        booked = await c.run_tool("run_flat_action", {"action": "dispatch_maintenance", "details": "dripping tap"})
+        booked = await c.run_tool("run_flat_action", {"action": "dispatch_maintenance", "details": "dripping tap",
+                                                     "tried": "checked the tap is closed", "guest_agrees_visit": True})
         c.engine.answer = {"closes": 0.9}
         guest_says(c, "forget it, it stopped, close it")
         closed = await c.run_tool("close_cases", {"case_ids": ["all"], "reason": "fixed"})

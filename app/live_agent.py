@@ -30,6 +30,7 @@ from app.call.conduct import ConductMixin
 from app.call.confirm import ConfirmationMixin
 from app.call.honesty import ACTION_TOOLS, CLAIM_RE, CLAIM_TOOLS, HonestyMixin
 from app.call.language import LanguageMixin
+from app.call.process_tools import ProcessToolsMixin
 from app.call.prompt import (
     MAX_LOOKUPS,
     TOOLS,
@@ -54,7 +55,7 @@ from app.call.tools import ToolsMixin
 from app.config import Settings
 from app.decision_engine import ArbioDecisionEngine, DecisionOutcome, conduct_action
 from app.playbooks import get_playbook
-from app.process import guide, sla
+from app.process import closing, guide, sla
 from app.security import LIMITS, RateLimiter, clean_guest_text, neutralise_markers
 from app.sim_clock import clock
 from app.ticket_service import TicketSystem
@@ -91,7 +92,7 @@ TEXT_HOLD_S = float(os.getenv("ARBIO_TEXT_HOLD_S", "2.0"))   # a typed turn wait
 GATE_TEXT_S = 4.5     # text chat: hold Mia's reply until Decision 1 says the turn is genuine (or this many seconds)
 GATE_VOICE_S = 3.0    # voice: only for turns that look off-topic, manipulative or abusive
 CLAIM_CHECK_S = 3.0   # a held claim that no tool backs waits at most this long for Decision 1's verdict
-class CallSession(ToolsMixin, ConfirmationMixin, HonestyMixin, LanguageMixin, ConductMixin):
+class CallSession(ToolsMixin, ProcessToolsMixin, ConfirmationMixin, HonestyMixin, LanguageMixin, ConductMixin):
     def __init__(self, ws: WebSocket, settings: Settings, tickets: TicketSystem, engine: ArbioDecisionEngine,
                  booking_code: str | None, reported_issue: str | None = None, mode: str = "voice",
                  opening: str | None = None, standby: bool = False, staff_view: bool = True) -> None:
@@ -528,17 +529,9 @@ class CallSession(ToolsMixin, ConfirmationMixin, HonestyMixin, LanguageMixin, Co
                 "note": "Tell the guest in one short sentence that it is closed" + (" and what is still open." if still else ".")}
 
     async def guest_confirms_closing(self) -> bool:
-        """Decision 1 on the conversation: did the GUEST ask to close requests, or say they are solved or not needed?
-        Which case that is, is Mia's reading of the conversation (case titles are internal and often say little)."""
-        try:
-            r = await self.engine.ask(
-                f"CONVERSATION:\n{self.transcript_text(8)}",
-                {"closes": "In their recent messages, has the GUEST asked to close one or more of their requests, or said "
-                           "that a request is fixed, solved, obsolete or no longer needed?"})
-        except Exception as exc:
-            security.log_exception("close_cases check", exc)
-            return False
-        return r.get("closes", 0.0) >= 0.6
+        """Rule 4 (app/process/closing.py): did the GUEST say their request is fixed or no longer needed? Which case
+        that is, is Mia's reading of the conversation (case titles are internal and often say little)."""
+        return await closing.guest_confirms(self.engine, self.transcript_text(8))
 
     async def case(self, title: str, path: str = "general_inquiry", priority: str | None = None) -> str:
         """The guest's open case (shared with the back office), created once."""
@@ -1473,7 +1466,7 @@ class CallSession(ToolsMixin, ConfirmationMixin, HonestyMixin, LanguageMixin, Co
             )
 
         if o.should_escalate:
-            await self.handoff(reason=o.escalation_triggers[0], queue=o.escalation_queue or "Senior Guest Relations",
+            await self.handoff(reason=o.escalation_triggers[0], queue=o.escalation_queue or "guest_communication",
                                priority=o.recommended_priority, path=o.recommended_path)
             return
 
@@ -1549,6 +1542,10 @@ class CallSession(ToolsMixin, ConfirmationMixin, HonestyMixin, LanguageMixin, Co
             target_queue=queue, priority=priority, resolution_path=path,
         )
         self.ticket_id = ticket["id"]
+        if self.danger:
+            # Template 11, step 1: Guest Communication calls the Property Management lead on duty (logged, with a task).
+            await self.tickets.emergencies.call_pm_lead(self.booking_code, self.ticket_id, reason, clock.now())
+            ticket = self.tickets.get_ticket(self.ticket_id) or ticket
         agent = ticket.get("assigned_agent") or queue
         await self.send("handoff", ticket=ticket, agent=agent, reason=reason)
         self.ending_at = time.monotonic() + 40  # hard stop if the goodbye never completes

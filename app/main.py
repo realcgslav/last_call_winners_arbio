@@ -817,7 +817,7 @@ async def take_over_call(call_id: str, body: TakeOver) -> dict:
     if call.escalated:
         raise HTTPException(409, "Already handed to a colleague")
     who = body.agent or "Support lead"
-    t = await call.handoff(reason=f"{who} took the conversation over from the support dashboard", queue="Senior Guest Relations",
+    t = await call.handoff(reason=f"{who} took the conversation over from the support dashboard", queue="guest_communication",
                            priority="P1_urgent", path=getattr(call, "last_path", None) or "general_inquiry")
     if not t:
         raise HTTPException(409, "Already handed to a colleague")

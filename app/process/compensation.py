@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 import os
 from dataclasses import dataclass
+from typing import Any
 
 SEVERITY_SHARE = {"minor": 0.10, "moderate": 0.25, "major": 0.50, "severe": 1.00}
 SEVERITY_HELP = ("minor: an annoyance (a missing item, slow wifi); moderate: part of the flat unusable for a while "
@@ -67,3 +68,20 @@ def approval_teams(who: str) -> list[str]:
     """The teams that get the approval task."""
     return {"guest_communication": [], "guest_experience": ["guest_experience"],
             "senior_and_finance": ["guest_experience", "finops"]}[who]
+
+
+async def request_approval(tickets: Any, ticket_id: str, amount: int, details: str, already: int) -> dict[str, Any]:
+    """Above Guest Communication's limit: Guest Experience approves; very large: senior people and Finance too. Due
+    times follow the teams' hours (Monday on a weekend)."""
+    from app.process import sla
+    from app.sim_clock import clock
+    who = approver(already + amount)
+    teams = approval_teams(who) or ["guest_experience"]
+    due = ""
+    for team in teams:
+        due = sla.task_due(team, "P2_high", clock.now())
+        what = "Senior approval (Guest Experience lead) and Finance" if who == "senior_and_finance" else "Approve"
+        await tickets.add_task(ticket_id, team=team, due=due, actor="Arbio AI Voice Agent",
+                               task=f"{what}: compensation of EUR {amount} ({details[:120]}); EUR {already} already given.")
+    return {"approver": who, "answer_by": due,
+            "note": f"Above your limit: {' and '.join(teams)} decide by {due}. Tell the guest exactly when they hear back."}

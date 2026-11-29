@@ -336,6 +336,7 @@ class DecisionOutcome:
     used_audio: bool = False
     team_review: list[str] | None = None
     conduct: dict[str, Any] | None = None
+    emergency: bool = False          # acute danger: 112 for the guest, the Property Management lead is called
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -353,6 +354,7 @@ class DecisionOutcome:
             "used_audio": self.used_audio,
             "team_review": self.team_review or [],
             "conduct": self.conduct,
+            "emergency": self.emergency,
         }
 
 
@@ -416,7 +418,10 @@ def policy_details(
         )
         if priority != "P0_critical":
             priority = "P1_urgent"
-    if p_safety >= settings.threshold_safety_emergency:
+    # Danger (template 11, step 1): the guest calls the emergency services, and Guest Communication calls the Property
+    # Management lead on duty (a task and a logged call) and connects the guest to that on-duty role.
+    emergency = p_safety >= settings.threshold_safety_emergency
+    if emergency:
         handoff.append(f"Acute danger P(yes)={p_safety:.2f}")
         priority = "P0_critical"
     if p_explicit >= settings.threshold_explicit_human:
@@ -436,11 +441,9 @@ def policy_details(
         if failed_actions:
             team_review.append("automated action failed: " + ", ".join(failed_actions))
 
-    queue = None
-    if handoff:
-        queue = "Emergency Duty Desk" if priority == "P0_critical" else "Senior Guest Relations"
-    return {"path": path, "priority": priority, "should_escalate": bool(handoff), "queue": queue,
-            "triggers": handoff, "team_review": team_review, "emotion": emotion}
+    queue = ("property_management" if emergency else "guest_communication") if handoff else None
+    return {"path": "safety_emergency" if emergency else path, "priority": priority, "should_escalate": bool(handoff),
+            "queue": queue, "triggers": handoff, "team_review": team_review, "emotion": emotion, "emergency": emergency}
 
 
 def apply_calibrated_policy(
@@ -603,4 +606,5 @@ class ArbioDecisionEngine:
             used_audio=used_audio,
             team_review=pol["team_review"],
             conduct=conduct_summary(answers),
+            emergency=pol["emergency"],
         )

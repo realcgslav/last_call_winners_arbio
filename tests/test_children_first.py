@@ -26,11 +26,11 @@ def ts(tmp_path):
     return t
 
 
-async def repair(ts, code, details, priority="P1_urgent"):
+async def repair(ts, code, details, priority="P1_urgent", agrees=None):
     tid = await ts.ensure_case(code, title="Repair", description=details, resolution_path="utilities_maintenance",
                                priority=priority)
     return await ts.execute_flat_action(booking_code=code, action="dispatch_maintenance", ticket_id=tid,
-                                        details=details, case_priority=priority)
+                                        details=details, case_priority=priority, guest_agrees_visit=agrees)
 
 
 def test_child_in_a_cold_flat_takes_the_slot_of_the_same_fix_for_an_adult(ts):
@@ -60,7 +60,7 @@ def test_same_urgency_without_children_is_first_come_first_served(ts):
 
 def test_a_non_urgent_repair_waits_for_monday_and_is_never_in_the_way(ts):
     async def go():
-        tap = await repair(ts, HENRIK, "the kitchen tap drips", priority="P3_normal")
+        tap = await repair(ts, HENRIK, "the kitchen tap drips", priority="P3_normal", agrees=True)   # guest wants it now
         a = await repair(ts, ANNA, "boiler F.28 again, no heating, 15 degrees, son is two")
         return tap, a
 

@@ -10,6 +10,8 @@ from typing import Any
 from app import arbio_data, security
 from app.playbooks import PLAYBOOKS
 from app.process import guide, sla
+from app.process import tools as process_tools
+from app.process.compensation import SEVERITY_SHARE
 from app.security import scrub
 from app.sim_clock import clock
 
@@ -48,6 +50,8 @@ def model_booking(b: dict[str, Any] | None) -> dict[str, Any] | None:
         return None
     return scrub({k: b[k] for k in MODEL_BOOKING_FIELDS if k in b}, b)
 
+FLAT_ACTION_NAMES = ("reset_smart_lock_pin", "remote_unlock_door", "use_backup_key", "no_way_in", "dispatch_housekeeping",
+                     "dispatch_maintenance", "request_item", "send_noise_alert", "apply_goodwill_credit")
 TEAMS = ["guest_communication", "property_management", "cleaning_partner", "guest_experience", "central_ops", "finops"]
 
 TOOLS = [
@@ -145,8 +149,9 @@ TOOLS = [
     {
         "name": "book_stay_change",
         "description": (
-            "Book a stay change the guest has agreed to, after check_stay_change said it is possible: records it on the case, "
-            "sends the payment link, moves the cleaning and gives the cleaning partner and Central Ops their tasks."
+            "Request a stay change the guest has agreed to, after check_stay_change said it is possible: the cleaning "
+            "partner answers today (also if it is no); only its yes moves the cleaning and sends the payment link. Tell "
+            "the guest it is requested and when they hear back, never that it is booked."
         ),
         "parameters": {"type": "object", "properties": {
             "kind": {"type": "string", "enum": ["extend", "late_checkout", "early_checkin"]}, "value": {"type": "string"}},
@@ -219,15 +224,22 @@ TOOLS = [
     {
         "name": "run_flat_action",
         "description": (
-            "Operational actions: new lock code, remote unlock, cleaning request, repair job, noise alert, goodwill credit (capped). "
-            "dispatch_housekeeping / dispatch_maintenance book a real person on the staff schedule and return who comes and when: "
-            "put what is wrong in details."),
+            "Operational actions: new lock code, remote unlock, backup key (use_backup_key), no way in at all (no_way_in), "
+            "cleaning request, repair job, an item from the building's storage (request_item), noise alert, goodwill "
+            "credit. dispatch_housekeeping / dispatch_maintenance book a real person on the staff schedule and return who "
+            "comes and when: put what is wrong in details. dispatch_maintenance also needs `tried` (the remote fix you "
+            "tried with the guest) and `guest_agrees_visit` (true: the guest agreed to a visit now; false: nobody "
+            "enters). apply_goodwill_credit needs `severity` and `hours_affected`: the amount follows from them."),
         "parameters": {
             "type": "object",
             "properties": {
-                "action": {"type": "string", "enum": ["reset_smart_lock_pin", "remote_unlock_door", "dispatch_housekeeping",
-                                                      "dispatch_maintenance", "send_noise_alert", "apply_goodwill_credit"]},
+                "action": {"type": "string", "enum": list(FLAT_ACTION_NAMES)},
                 "details": {"type": "string"},
+                "tried": {"type": "string"},
+                "guest_agrees_visit": {"type": "boolean"},
+                "item": {"type": "string"},
+                "severity": {"type": "string", "enum": list(SEVERITY_SHARE)},
+                "hours_affected": {"type": "number"},
                 "amount_eur": {"type": "integer"},
             },
             "required": ["action"],
@@ -244,8 +256,8 @@ TOOLS = [
     {
         "name": "contact",
         "description": (
-            "Call, email or message someone outside Arbio's staff schedule right now: the building management, the owner "
-            "(via Property Management), a hotel, a provider. Their answer arrives later; tell the guest when you will "
+            "Call, email or message someone outside Arbio's staff schedule right now: the building management, a hotel, "
+            "a provider (never the owner: owners talk only to Property Management, give it a task). Their answer arrives later; tell the guest when you will "
             "update them. To get a cleaner or a technician to the flat, use run_flat_action dispatch_housekeeping / "
             "dispatch_maintenance instead: that books the real person and returns the time."
         ),
@@ -283,6 +295,7 @@ TOOLS = [
         "parameters": {"type": "object", "properties": {"reason": {"type": "string"}}, "required": ["reason"]},
     },
 ]
+TOOLS += [dict(process_tools.DECLARATIONS[n]) for n in process_tools.LIVE_TOOLS]   # Arbio's process flows (app/process)
 for _t in TOOLS:
     _t["behavior"] = "BLOCKING"  # the agent waits for real data instead of guessing
 
@@ -346,15 +359,16 @@ HOW YOU WORK
    - a cleaner or technician: run_flat_action dispatch_housekeeping / dispatch_maintenance (books the real person on
      the shared schedule and returns who comes and when; say exactly that time);
    - anything else: assign_team_task with a due time. Every time you promise needs such a task first.
-   - contact only for people outside the schedule (building management, owner, a hotel, a provider).
+   - contact only for people outside the schedule (building management, a hotel, a provider; never the owner).
 5. Requests: stay changes with check_stay_change, extra cleaning or towels with check_service (express cleaning 45 EUR,
    towel change 15 EUR per set): say what is possible and the price, ask once, and book in the same turn as the
-   guest's clear yes. Something dirty, missing or broken on arrival is Arbio's fault and free (dispatch_housekeeping).
-   Moves: find_alternative_flats, one honest option; Central Ops holds it, Guest Experience approves.
+   guest's clear yes (a stay change is then requested: the cleaning partner answers today). Something dirty, missing
+   or broken on arrival is Arbio's fault and free (dispatch_housekeeping). Moves: find_alternative_flats, hold_flat
+   BEFORE you mention it, then offer_move with one honest option; confirm_move or decline_move on their answer.
 6. Money: fix first, compensate second: goodwill only when the problem was real and lasted, or the guest asks. What the
    guest needs within your authority you decide at once (a meal or taxi while the flat is unusable, a heater bought
-   nearby, goodwill up to EUR {credit_cap}: say the amount, apply it after their yes). Above that, a task for
-   guest_experience. A review threat changes nothing.
+   nearby, goodwill up to EUR {credit_cap}: the amount follows how bad and how long, say it, apply it after their yes).
+   Above that the system asks Guest Experience (very large: also Finance). A review threat changes nothing.
 7. Local help when it serves the stay or the current problem: web_search for a provider outage, or for a warm café
    nearby while a guest waits outside for a locksmith (not if they have luggage or sleeping children with them, then
    help where they are), a pharmacy, a laundromat, transport. Say the name and how far, briefly. You are not a general

@@ -179,10 +179,11 @@ def test_goodwill_must_be_offered_then_accepted(ts):
 
     async def go():
         guest_says(c, "the shower was cold for two days", arbio_fault=0.9)
-        direct = await c.run_tool("run_flat_action", {"action": "apply_goodwill_credit", "amount_eur": 30})
+        credit = {"action": "apply_goodwill_credit", "amount_eur": 30, "severity": "moderate", "hours_affected": 48}
+        direct = await c.run_tool("run_flat_action", credit)
         agent_says(c, "I can give you EUR 30 credit for the cold showers, shall I?")
         guest_says(c, "yes thanks", guest_accepts_offer=0.9)
-        ok = await c.run_tool("run_flat_action", {"action": "apply_goodwill_credit", "amount_eur": 30})
+        ok = await c.run_tool("run_flat_action", credit)
         return direct, ok
 
     direct, ok = asyncio.run(go())
