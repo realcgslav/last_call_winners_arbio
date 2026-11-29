@@ -141,7 +141,7 @@ $('f-take').onclick = () => takeOver(FOLLOW, $('f-take'));
 function feed(kind, text, at) {
   const li = document.createElement('li');
   const tm = at || new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  li.innerHTML = `<span class="tm">${esc(tm)}</span><span class="tx"><span class="fk fk-${esc(kind)}">${esc(kind)}</span>${text}</span>`;
+  setMarkup(li, `<span class="tm">${esc(tm)}</span><span class="tx"><span class="fk fk-${esc(kind)}">${esc(kind)}</span>${text}</span>`);
   $('feed').prepend(li);
   while ($('feed').children.length > 60) $('feed').lastChild.remove();
 }
