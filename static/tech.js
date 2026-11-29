@@ -342,20 +342,20 @@ function renderLane(i) {
     $("lanes").appendChild(el);
   }
   const c = calls.get(slots[i]);
-  if (!c) { el.className = "lane empty"; el.style.removeProperty("--c"); el.innerHTML = `<span class="wait">Line ${i + 1} · waiting for a call</span>`; return; }
+  if (!c) { el.className = "lane empty"; el.style.removeProperty("--c"); setMarkup(el, `<span class="wait">Line ${i + 1} · waiting for a call</span>`); return; }
   el.className = "lane" + (c.ended ? " ended" : "");
   el.style.setProperty("--c", c.color);
   const lv = LEVELS.indexOf(c.level);
   const st = { connected: ["connected", 1], listening: ["listening", 0], guest: ["guest speaking", 1], agent: ["Mia speaking", 1],
     thinking: ["Decision 1", 1], tool: [toolLabel(c.tool), 1], human: ["handed to human", 2], ended: ["call ended", 0] }[c.state] || [c.state, 0];
   const moved = c.moved && Date.now() < c.movedUntil;
-  el.innerHTML = `
+  setMarkup(el, `
     <div class="lh"><span class="lname">${esc(c.name)}</span><span class="ltime" data-t0="${c.t0}" data-end="${c.endedAt || ""}">00:00</span></div>
     <div class="lsub">${esc([c.flat, c.lang, c.mode].filter(Boolean).join(" · ") || c.code || "identifying")}</div>
     <div class="lrow"><span class="pill ${st[1] === 1 ? "hot" : st[1] === 2 ? "human" : ""}">${esc(st[0])}</span>${moved ? `<span class="pill warn">${esc(c.moved)}</span>` : `<span class="lpath">${esc(c.path ? `${shortPath(c.path)} · ${(c.prio || "").split("_")[0]}` : "")}</span>`}</div>
     <div class="emo ${c.level}"><span class="bars">${LEVELS.map((_, k) => `<span class="${k <= lv && c.emo ? "on" : ""}"></span>`).join("")}</span>
       <b>${esc(c.emo || "—")}</b><em>${!c.emo ? "emotion" : c.emo === c.level || c.level === "ok" ? "" : esc(c.level)}</em></div>
-    <div class="lquote">${c.quote ? `<b>${c.qrole === "agent" ? "Mia" : "Guest"}</b>${esc(c.quote)}` : ""}</div>`;
+    <div class="lquote">${c.quote ? `<b>${c.qrole === "agent" ? "Mia" : "Guest"}</b>${esc(c.quote)}` : ""}</div>`);
   tickTimes();
 }
 function tickTimes() {
