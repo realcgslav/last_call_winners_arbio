@@ -1337,6 +1337,10 @@ class CallSession:
                         self.agent_speaking = False
                         self.model_turn_active = False
                         self.seg_break = False
+                        if self.claim_buf is not None:   # the guest talked over it: a held claim is never played
+                            held = "".join(d for k, d in self.claim_buf if k == "text")
+                            self.claim_buf, self.claim_tool_pending = None, False
+                            self.pending_agent = self.pending_agent.replace(held, "")
                         if self.suppress:
                             self.suppress = False
                             self.pending_agent = ""

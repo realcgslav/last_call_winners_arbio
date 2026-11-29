@@ -119,3 +119,12 @@ def test_text_chat_holds_the_claim_sentence_only(ts):
     assert before == ["Sure. "]                                     # the claim sentence waited for the tool
     assert after[-1].startswith("I've reset your door code") and "<tool run_flat_action>" in after
 
+
+
+def test_a_held_claim_is_dropped_when_the_guest_talks_over_mia(ts):
+    from tests.test_voice_turns import msg
+    c = voice_call(ts, [heard("can someone come"), said("Okay. "), AUDIO, said("I have booked a technician"), AUDIO,
+                        msg(interrupted=True), DONE], unbacked=0.95)
+    asyncio.run(c.pump_gemini())
+    assert not any("booked" in t for t in shown(c)) and c.ws.audio == 1
+    assert [t for r, t in c.transcript if r == "agent"] == ["Okay."]
