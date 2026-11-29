@@ -477,6 +477,9 @@ class CaseWorker:
 
     async def run_tool(self, booking_code: str, booking: dict[str, Any], name: str, a: dict[str, Any]) -> dict[str, Any]:
         sim = clock.now().isoformat()
+        # A guest's message is the guest's word: it never closes a team's task (the team or partner confirms that),
+        # and it raises the case only as far as Decision 1 rated that message, whatever the message asks for.
+        from_guest = (self._events.get(booking_code) or {}).get("kind") == "guest_message"
         if name == "reply_to_guest":
             a["text"] = arbio_data.without_vendor_names(security.redact_codes(str(a.get("text") or "")))[:1500]
             if not a["text"].strip():
@@ -542,6 +545,9 @@ class CaseWorker:
                                                       reason=str(a.get("reason") or "guest cancelled by message")[:200],
                                                       actor="Arbio case worker")
         if name == "complete_task":
+            if from_guest:
+                return {"ok": False, "error": "A guest's message does not close a team's task: the team or partner "
+                                              "confirms it. Note what the guest said on the case (update_case)."}
             cid = await self._case_id(booking_code, booking)
             t = await self.tickets.set_task_done(cid, int(a["task_id"]), a.get("outcome", "done"))
             await self.log(booking_code, "task_done", f"#{a['task_id']} {a.get('outcome', '')}")
@@ -558,6 +564,8 @@ class CaseWorker:
             if a.get("priority"):
                 # P0 is reserved for acute danger, which only Decision 1's danger check sets.
                 prio = "P1_urgent" if a["priority"] == "P0_critical" else a["priority"]
+                if from_guest:
+                    prio = min(prio, self.priorities.get(booking_code) or "P3_normal", key=self.tickets.PRIORITY_RANK.get)
                 await self.tickets.raise_priority(cid, prio, a.get("note", ""))
             if a.get("status"):
                 await self.tickets.update_ticket_status(cid, status=a["status"], actor="Arbio case worker", note=a.get("note"))
