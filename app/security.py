@@ -574,6 +574,17 @@ def same_origin(origin: str | None, host: str | None) -> bool:
     return o_port == h_port and (o_host == h_host or (o_host in loop and h_host in loop))
 
 
+def public_url() -> str:
+    """Base URL for links printed outside a request (startup log, CLI). ARBIO_PUBLIC_URL wins; on Coolify the
+    platform's own COOLIFY_URL / COOLIFY_FQDN is read, so a changed domain needs no setting. Links minted for the
+    console come from the request itself (`/api/guest-link`) and never use this."""
+    for name in ("ARBIO_PUBLIC_URL", "COOLIFY_URL", "COOLIFY_FQDN"):
+        first = (os.getenv(name) or "").split(",")[0].strip().rstrip("/")
+        if first:
+            return first if "://" in first else f"https://{first}"
+    return "http://localhost:8000"
+
+
 # ---------------------------------------------------------------- CLI
 
 def _cli(argv: list[str]) -> int:
@@ -588,7 +599,7 @@ def _cli(argv: list[str]) -> int:
         if token_only:
             print(tok)
             return 0
-        base = os.getenv("ARBIO_PUBLIC_URL", "http://localhost:8000").rstrip("/")
+        base = public_url()
         print(json.dumps({"booking_code": argv[1], "token": tok, "url": f"{base}/guest#t={tok}",
                           "expires_at": guest_token_expiry(tok)}))
         return 0

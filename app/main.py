@@ -237,7 +237,7 @@ async def unhandled(request: Request, exc: Exception) -> JSONResponse:
 # ---------------------------------------------------------------- startup
 
 async def announce_console() -> None:
-    base = os.getenv("ARBIO_PUBLIC_URL", "http://localhost:8000").rstrip("/")
+    base = security.public_url()
     if security.staff_token_generated():
         # Never printed or logged: written to a file only the owner can read. Set ARBIO_STAFF_TOKEN to keep it stable.
         path = Path(os.getenv("ARBIO_STAFF_TOKEN_FILE", "") or (STATIC.parent / ".staff_token"))

@@ -202,8 +202,9 @@ The repository has a `Dockerfile`: one container, port 8000, health check on `/a
 2. Mount persistent storage at `/var/lib/arbio`. It holds the SQLite database and, in `/var/lib/arbio/data`, Arbio's
    data pack (copy the pack's JSON files there; without it the app starts on the built-in sample bookings).
 3. Set the environment: `GEMINI_API_KEY`, `ARBIO_STAFF_TOKEN` (the staff password), `ARBIO_LINK_SECRET` (signs guest
-   links; keep it stable across deployments), `ARBIO_PUBLIC_URL=https://<your domain>` (used in guest links), and the
-   optional `TAVILY_*` / `CLICKHOUSE_*` values from `.env.example`. A remote ClickHouse needs `CLICKHOUSE_SECURE=1`.
+   links; keep it stable across deployments), and the optional `TAVILY_*` / `CLICKHOUSE_*` values from
+   `.env.example`. A remote ClickHouse needs `CLICKHOUSE_SECURE=1`. The domain needs no setting: guest links are built
+   from the request, and on Coolify the startup log reads the platform's `COOLIFY_URL` (`ARBIO_PUBLIC_URL` overrides).
 4. Give it a domain with HTTPS (browsers only allow the microphone over HTTPS). The proxy must pass websockets
    (`/ws/call`, `/ws/ops`, `/ws/guest`); the container trusts the proxy's `X-Forwarded-*` headers, so do not publish
    its port directly.

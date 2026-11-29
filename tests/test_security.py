@@ -774,3 +774,15 @@ def test_codes_spoken_in_a_conversation_are_withheld_from_staff_views(client):
         assert "970193" not in r.text and "[code withheld]" in client.get("/api/tickets", headers=STAFF).text
     with client.websocket_connect(f"/ws/ops?token={security.STAFF_TOKEN}") as w:
         assert "970193" not in w.receive_text()
+
+
+def test_public_url_follows_the_platform_domain(monkeypatch):
+    for name in ("ARBIO_PUBLIC_URL", "COOLIFY_URL", "COOLIFY_FQDN"):
+        monkeypatch.delenv(name, raising=False)
+    assert security.public_url() == "http://localhost:8000"
+    monkeypatch.setenv("COOLIFY_FQDN", "mia.example.org,www.example.org")
+    assert security.public_url() == "https://mia.example.org"
+    monkeypatch.setenv("COOLIFY_URL", "https://mia.example.org/")
+    assert security.public_url() == "https://mia.example.org"
+    monkeypatch.setenv("ARBIO_PUBLIC_URL", "https://support.arbio.example")
+    assert security.public_url() == "https://support.arbio.example"
