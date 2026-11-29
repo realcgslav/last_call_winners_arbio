@@ -3,170 +3,296 @@
 <head>
 <link rel="icon" href="data:,">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arbio · Get help with your stay</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<title>Arbio · Your stay</title>
 <style>
 @font-face { font-family: "Neue Haas Grotesk Display Pro"; src: url("/static/fonts/Neue-Haas-Grotesk-Display-Pro-400.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Neue Haas Grotesk Display Pro"; src: url("/static/fonts/Neue-Haas-Grotesk-Display-Pro-500.ttf") format("truetype"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "ABC Monument Grotesk Mono"; src: url("/static/fonts/ABC-Monument-Grotesk-Mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-/* Arbio design tokens, from the guest reservation page mockup */
+/* Arbio tokens (guest reservation page mock-up). Every text/background pair is explicit, in both themes. */
 :root {
-  --ark-brand: #ddf299; --bg: #ffffff; --bg-2: #f3f3f3; --bg-3: #e2e2e2; --text: #121212; --muted: #939393;
-  --subtle: color-mix(in srgb, #121212 60%, #ffffff); --divider: rgba(18, 18, 18, .1); --inverse-bg: #121212; --inverse-text: #ffffff;
-  --warn: #c2410c; --ok: #2f6b2f;
+  --brand: #ddf299; --ink: #121212; --d80: #161616; --d60: #212121; --d40: #2c2c2c;
+  --l100: #ffffff; --l80: #f3f3f3; --l60: #e2e2e2; --l20: #939393; --err: #d92d20;
+  --bg: var(--l100); --bg2: var(--l80); --soft: var(--l60); --text: var(--ink); --muted: #6f6f6f;
+  --subtle: color-mix(in srgb, #121212 60%, #ffffff); --line: rgba(18,18,18,.1); --line2: rgba(18,18,18,.2);
+  --inv-bg: var(--ink); --inv-text: var(--l100);
   --display: "Neue Haas Grotesk Display Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "ABC Monument Grotesk Mono", ui-monospace, "SFMono-Regular", monospace;
-  --r-card: 1.25rem; --r-lg: .5rem; --ease: cubic-bezier(.4, 0, .2, 1);
+  --r-card: 1.25rem; --r-lg: .5rem; --r-xl: .75rem; --ease: cubic-bezier(.4,0,.2,1); --ease-out: cubic-bezier(0,0,.2,1);
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root {
-  --bg: #121212; --bg-2: #212121; --bg-3: #2c2c2c; --text: #ffffff; --muted: #e2e2e2; --subtle: #939393;
-  --divider: rgba(255, 255, 255, .1); --inverse-bg: #ffffff; --inverse-text: #121212; --warn: #fb8a4c; --ok: #9fd39f; color-scheme: dark } }
+  --bg: var(--ink); --bg2: var(--d60); --soft: var(--d40); --text: var(--l100); --muted: var(--l60);
+  --subtle: var(--l20); --line: rgba(255,255,255,.1); --line2: rgba(255,255,255,.2);
+  --inv-bg: var(--d60); --inv-text: var(--l100); color-scheme: dark; } }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.45 var(--display); }
-button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-.wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
-.top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; }
-.logo { font-weight: 500; font-size: 22px; letter-spacing: -.02em; }
-.demo { font: 12px var(--mono); color: var(--subtle); display: flex; gap: 6px; align-items: center; }
-.demo[hidden] { display: none; }
-.demo select { font: 12px var(--mono); background: var(--bg-2); color: var(--text); border: 1px solid var(--divider); border-radius: var(--r-lg); padding: 4px 6px; max-width: 220px; }
-.eyebrow { font: 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--subtle); }
-h1 { font-weight: 500; font-size: clamp(28px, 6vw, 40px); line-height: 1.05; letter-spacing: -.02em; margin: 6px 0 4px; text-wrap: balance; }
-.addr { color: var(--subtle); }
-.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 28px; }
-.date { background: var(--bg-2); border-radius: var(--r-card); padding: 14px 16px; }
-.date b { display: block; font-weight: 500; font-size: 18px; }
-.card { background: var(--bg-2); border-radius: var(--r-card); padding: 22px; }
-.help { background: var(--inverse-bg); color: var(--inverse-text); border-radius: var(--r-card); padding: 26px 22px; display: grid; gap: 16px; }
-.help h2 { margin: 0; font-weight: 500; font-size: 26px; letter-spacing: -.01em; }
-.help p { margin: 0; opacity: .75; max-width: 46ch; }
-.btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.lbtn { border: 0; border-radius: 999px; padding: 14px 22px; font-weight: 500; font-size: 17px; display: inline-flex; gap: 10px; align-items: center; transition: transform .15s var(--ease); }
-.lbtn:active { transform: scale(.98); }
-.lbtn-primary { background: var(--ark-brand); color: #121212; }
-.lbtn-ghost { background: transparent; color: inherit; border: 1px solid currentColor; opacity: .85; }
-.lbtn-dark { background: var(--text); color: var(--bg); }
-.mic-ico { width: 18px; height: 18px; }
-.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 12px; }
-.chip { text-align: left; background: var(--bg); border: 1px solid var(--divider); border-radius: var(--r-lg); padding: 12px 14px; }
-.chip:hover, .chip[aria-pressed=true] { border-color: var(--text); }
-.chip[aria-pressed=true] { background: var(--ark-brand); color: #121212; }
-.issues { display: grid; gap: 6px; margin-top: 12px; }
-.thread { display: grid; gap: 8px; margin-top: 10px; }
-.tm { max-width: 85%; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.tm.in { justify-self: end; background: var(--ark-brand); color: #121212; }
-.tm.out { justify-self: start; background: var(--bg-2); }
-.tm small { display: block; font: 11px var(--mono); opacity: .6; margin-bottom: 2px; }
-.compose.light textarea { border-color: var(--divider); }
-.compose.light { margin-top: 10px; }
-.talk-big { justify-self: start; padding: 18px 28px; font-size: 19px; }
-.compose { display: flex; gap: 8px; align-items: stretch; }
-.compose textarea { flex: 1; min-width: 0; resize: none; border-radius: 1rem; border: 1px solid rgba(255,255,255,.25); background: transparent; color: inherit; padding: 12px 14px; font: inherit; }
-.compose textarea::placeholder { color: inherit; opacity: .5; }
-.examples { display: flex; flex-wrap: wrap; gap: 6px; }
-.ex { font: 12px var(--mono); background: rgba(255,255,255,.08); color: inherit; border: 0; border-radius: 999px; padding: 6px 10px; }
-.section { margin-top: 28px; display: grid; gap: 4px; }
-.section h3 { margin: 0; font-weight: 500; font-size: 20px; }
-.muted { color: var(--subtle); }
-.mono { font-family: var(--mono); font-size: 13px; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.45 var(--display); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p, ol, ul { margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 6px; }
+.mono { font-family: var(--mono); font-variant-numeric: slashed-zero tabular-nums; }
+.eb { font: 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--subtle); }
+.chip-lime { display: inline-flex; align-items: center; height: 1.5rem; padding: 0 .625rem; border-radius: var(--r-lg); background: var(--brand); color: var(--ink); font: 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .02em; }
+.brand { display: block; color: var(--text); }
+.brand svg { display: block; width: 74px; height: 25px; }
 
-/* call sheet */
-.sheet { position: fixed; inset: 0; background: #121212; color: #ffffff; color-scheme: dark; display: grid; grid-template-rows: auto 1fr auto;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); z-index: 20; }
-.sheet[hidden] { display: none; }
-.sheet-top { display: flex; justify-content: space-between; align-items: center; max-width: 760px; width: 100%; margin: 0 auto; }
-.sheet-body { max-width: 760px; width: 100%; margin: 0 auto; overflow-y: auto; display: grid; align-content: start; gap: 18px; padding-top: 12px; min-height: 0; }
-.orb-wrap { display: grid; place-items: center; padding: 18px 0 4px; }
-.orb { width: 132px; height: 132px; border-radius: 50%; background: var(--ark-brand); transition: transform .12s linear, opacity .3s; box-shadow: 0 0 0 0 rgba(221, 242, 153, .35); }
-.orb.listening { opacity: .55; }
-.orb.thinking { animation: breathe 1.6s ease-in-out infinite; }
-@keyframes breathe { 50% { transform: scale(.92); } }
-.status { text-align: center; font: 13px var(--mono); opacity: .7; min-height: 18px; }
-.captions { display: grid; gap: 10px; }
-.cap { max-width: 92%; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.cap.agent { background: rgba(255, 255, 255, .08); justify-self: start; }
-.cap.guest { background: var(--ark-brand); color: #121212; justify-self: end; }
-.cap.sys { justify-self: center; font: 12px var(--mono); opacity: .65; }
-.next { background: rgba(255, 255, 255, .06); border-radius: var(--r-card); padding: 16px; display: grid; gap: 8px; }
-.next[hidden] { display: none; }
-.next li { margin-left: 18px; }
-.next ul { margin: 0; padding: 0; display: grid; gap: 6px; }
-.sheet-foot { max-width: 760px; width: 100%; margin: 0 auto; display: grid; gap: 10px; padding-top: 10px; }
-.typebar { display: flex; gap: 8px; }
-.typebar input { flex: 1; min-width: 0; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .25); background: transparent; color: inherit; padding: 12px 16px; font: inherit; }
-.typebar[hidden] { display: none; }
-.foot-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.lbtn-end { background: #e5484d; color: #fff; }
-.handoff { background: var(--ark-brand); color: #121212; border-radius: var(--r-card); padding: 14px 16px; }
-@media (prefers-color-scheme: dark) { .sheet { background: #000; } }
-@media (prefers-reduced-motion: reduce) { .orb, .orb.thinking { animation: none; transition: none; } }
+/* ---------- staff demo bar (only with a staff session) ---------- */
+.demo { display: flex; gap: 8px; align-items: center; padding: calc(6px + var(--safe-t)) 16px 6px; background: var(--ink); color: var(--l60); font: 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.demo select { flex: 1; min-width: 0; font: 12px var(--mono); background: var(--d60); color: var(--l100); border: 1px solid rgba(255,255,255,.16); border-radius: 6px; padding: 4px 6px; }
+.demo button { font: 11px var(--mono); text-transform: uppercase; color: var(--ink); background: var(--brand); border-radius: 6px; padding: 5px 8px; }
+
+/* ---------- app bar + tabs ---------- */
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: calc(14px + var(--safe-t)) max(20px, var(--safe-r)) 0 max(20px, var(--safe-l)); }
+.demo + .bar { padding-top: 14px; }
+.bar-in { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 44px; }
+.lang { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg2); font: 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--text); }
+.lang select { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 16px; }
+.tabs { max-width: 720px; margin: 14px auto 0; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--line); }
+.tab { height: 40px; border-radius: 999px; font: 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--subtle); display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color .2s var(--ease), color .2s var(--ease); }
+.tab[aria-selected=true] { background: var(--inv-bg); color: var(--inv-text); }
+@media (prefers-color-scheme: dark) { .tab[aria-selected=true] { background: var(--l100); color: var(--ink); } }
+.count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--brand); color: var(--ink); font: 11px/20px var(--mono); }
+.count[data-n="0"] { display: none; }
+.bar::after { content: ""; display: block; height: 14px; }
+
+main { max-width: 720px; margin: 0 auto; padding: 8px max(20px, var(--safe-r)) calc(40px + var(--safe-b)) max(20px, var(--safe-l)); }
+.view { animation: fade .35s var(--ease-out); }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---------- stay ---------- */
+.hero h1 { font-weight: 400; font-size: 2.5rem; line-height: 1; letter-spacing: -.02em; margin-top: .75rem; text-wrap: balance; }
+.addr { margin-top: .5rem; color: var(--subtle); font-size: .875rem; line-height: 1.43; }
+.dates { display: grid; grid-template-columns: 1fr 1fr; border-block: 1px solid var(--line); margin: 1.25rem 0 1.5rem; }
+.date { padding: .875rem 0; min-width: 0; }
+.date + .date { border-left: 1px solid var(--line); padding-left: 1.25rem; }
+.date b { display: block; font-weight: 400; font-size: 1.125rem; line-height: 1.3; margin-top: .5rem; }
+.date span.t { display: block; margin-top: .25rem; color: var(--subtle); font: 12px var(--mono); }
+
+.mia { background: var(--ink); color: var(--l100); border-radius: var(--r-card); padding: 1.5rem 1.25rem 1.25rem; display: grid; gap: 1rem; position: relative; overflow: hidden; }
+@media (prefers-color-scheme: dark) { .mia { background: var(--d60); border: 1px solid rgba(255,255,255,.08); } }
+.mia .eb { color: var(--l20); display: flex; align-items: center; gap: 8px; }
+.mia .eb i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); animation: blink 2.4s var(--ease) infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.mia h2 { font-weight: 400; font-size: 1.75rem; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; color: var(--l100); max-width: 15ch; }
+.mia p { color: var(--l60); font-size: .9375rem; line-height: 1.45; max-width: 40ch; }
+.mia .mini-orb { position: absolute; right: 20px; top: 20px; width: 44px; height: 44px; border-radius: 50%; background: var(--brand); opacity: .95; animation: idle 5s var(--ease) infinite; }
+@keyframes idle { 50% { transform: scale(.94); } }
+.mia .row { display: grid; gap: .625rem; margin-top: .25rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .625rem; min-height: 3.5rem; padding: 0 1.5rem; border-radius: 999px; font: 14px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .04em; transition: transform .12s var(--ease), box-shadow .15s var(--ease); }
+.btn:active { transform: scale(.98); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn-lime { background: var(--brand); color: var(--ink); }
+.btn-ghost-dark { color: var(--l100); border: 1px solid rgba(255,255,255,.28); }
+.btn-dark { background: var(--inv-bg); color: var(--inv-text); }
+@media (prefers-color-scheme: dark) { .btn-dark { background: var(--l100); color: var(--ink); } }
+
+.peek { margin-top: .75rem; display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 1rem 1.25rem; border-radius: var(--r-card); background: var(--bg2); color: var(--text); }
+.peek .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 35%, transparent); flex: none; }
+.peek .tx { flex: 1; min-width: 0; }
+.peek .tx b { display: block; font-weight: 500; }
+.peek .tx span { display: block; color: var(--subtle); font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.peek svg { width: 18px; height: 18px; color: var(--subtle); flex: none; }
+
+.sec { border-top: 1px solid var(--line2); margin-top: 2rem; padding-top: 1.25rem; }
+.sec-eb { display: inline-flex; align-items: center; gap: .5rem; }
+.sec-eb::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+.sec h3 { font-weight: 400; font-size: 1.25rem; line-height: 1.1; margin-top: .5rem; }
+.sec .sub { margin-top: .25rem; color: var(--subtle); font-size: .875rem; }
+.kv { margin-top: 1rem; display: grid; gap: .5rem; }
+.kv div { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.kv dt { color: var(--subtle); } .kv dd { margin: 0; font-family: var(--mono); font-size: .875rem; text-align: right; overflow-wrap: anywhere; }
+.kv dl { margin: 0; }
+.thread { display: grid; gap: .5rem; margin-top: 1rem; }
+.tm { max-width: 86%; padding: .625rem .875rem; border-radius: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9375rem; }
+.tm.in { justify-self: end; background: var(--brand); color: var(--ink); border-bottom-right-radius: .25rem; }
+.tm.out { justify-self: start; background: var(--bg2); color: var(--text); border-bottom-left-radius: .25rem; }
+.tm small { display: block; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .03em; opacity: .6; margin-bottom: 3px; }
+.tm.fresh { animation: rise .45s var(--ease-out); }
+.compose { display: flex; gap: .5rem; margin-top: .75rem; }
+.compose textarea { flex: 1; min-width: 0; resize: none; min-height: 3rem; border-radius: var(--r-xl); border: 1px solid var(--line2); background: var(--bg); color: var(--text); padding: .75rem .875rem; font: inherit; font-size: 16px; }
+.compose textarea:focus { outline: none; border-color: var(--text); }
+.compose .btn { min-height: 3rem; padding: 0 1.125rem; }
+.empty { color: var(--subtle); font-size: .9375rem; }
+
+/* ---------- my requests ---------- */
+.rq-head h1 { text-wrap: balance; font-weight: 400; font-size: 2.25rem; line-height: 1.02; letter-spacing: -.015em; margin-top: .25rem; }
+.rq-head p { margin-top: .5rem; color: var(--subtle); font-size: .9375rem; display: flex; align-items: center; gap: 8px; }
+.live { display: inline-flex; align-items: center; gap: 6px; font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--text); }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: #5bbd4a; animation: blink 1.8s var(--ease) infinite; }
+.live.off i { background: var(--l20); animation: none; }
+.rqs { display: grid; gap: .75rem; margin-top: 1.5rem; }
+.rq { border-radius: var(--r-card); background: var(--bg2); padding: 1.25rem; animation: rise .5s var(--ease-out); }
+.rq.done { background: transparent; border: 1px solid var(--line2); }
+.rq-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.st { display: inline-flex; align-items: center; gap: 6px; height: 1.5rem; padding: 0 .625rem; border-radius: var(--r-lg); font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .03em; background: var(--brand); color: var(--ink); transition: background-color .4s var(--ease); }
+.st.resolved { background: var(--soft); color: var(--text); }
+.st.escalated_human { background: var(--ink); color: var(--l100); }
+@media (prefers-color-scheme: dark) { .st.escalated_human { background: var(--l100); color: var(--ink); } }
+.st.pop { animation: pop .6s var(--ease-out); }
+@keyframes pop { 30% { transform: scale(1.08); } }
+.rq h3 { font-weight: 400; font-size: 1.375rem; line-height: 1.15; letter-spacing: -.01em; margin-top: .875rem; text-wrap: balance; }
+.next { margin-top: 1rem; display: grid; gap: .5rem; }
+.next-i { display: flex; gap: .75rem; align-items: flex-start; padding: .75rem .875rem; border-radius: var(--r-xl); background: var(--bg); color: var(--text); }
+.next-i svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+.next-i .when { display: block; margin-top: 2px; font: 12px/1.4 var(--mono); color: var(--subtle); }
+.tl { list-style: none; padding: 0; margin-top: 1.125rem; display: grid; }
+.tl li { display: grid; grid-template-columns: 14px 1fr auto; gap: .75rem; align-items: start; padding-bottom: .875rem; position: relative; }
+.tl li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; background: var(--l20); justify-self: center; }
+.tl li:not(:last-child)::after { content: ""; position: absolute; left: 6.5px; top: 18px; bottom: 2px; width: 1px; background: var(--line2); }
+.tl li:first-child::before { background: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 40%, transparent); }
+.rq.done .tl li:first-child::before { background: var(--text); box-shadow: none; }
+.tl .x { font-size: .9375rem; line-height: 1.4; color: var(--text); }
+.tl li:not(:first-child) .x { color: var(--subtle); }
+.tl .t { font: 11px/1.9 var(--mono); color: var(--subtle); white-space: nowrap; }
+.tl li.new { animation: slide .6s var(--ease-out); }
+@keyframes slide { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.rq-empty { margin-top: 1.5rem; border: 1px dashed var(--line2); border-radius: var(--r-card); padding: 2rem 1.25rem; color: var(--subtle); text-align: center; text-wrap: balance; }
+
+/* ---------- conversation (fixed dark: explicit colours, never theme variables for text) ---------- */
+.sheet { position: fixed; inset: 0; z-index: 30; background: #121212; color: #ffffff; color-scheme: dark; display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto; overscroll-behavior: contain;
+  padding: calc(10px + var(--safe-t)) max(16px, var(--safe-r)) calc(12px + var(--safe-b)) max(16px, var(--safe-l)); }
+.sheet.in { animation: sheetin .45s var(--ease-out); }
+@keyframes sheetin { from { opacity: 0; transform: translateY(24px); } }
+.s-top { max-width: 720px; width: 100%; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 44px; }
+.s-top .brand { color: #ffffff; }
+.s-top .brand svg { width: 60px; height: 20px; }
+.s-flat { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: #939393; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage { position: relative; height: clamp(190px, 33vh, 320px); transition: height .5s var(--ease); }
+.sheet.text .stage { height: 112px; }
+.stage canvas { position: absolute; inset: 0 0 22px; width: 100%; height: calc(100% - 22px); display: block; }
+.state { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font: 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #e2e2e2; transition: opacity .3s; }
+.convo { max-width: 720px; width: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: .875rem; padding: 1rem 2px .75rem;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28px); -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px); scrollbar-width: none; }
+.convo::-webkit-scrollbar { display: none; }
+.ln { max-width: 92%; white-space: pre-wrap; overflow-wrap: anywhere; animation: rise .35s var(--ease-out); transition: opacity .4s var(--ease), color .4s; }
+.ln.agent { align-self: flex-start; font-size: 1.1875rem; line-height: 1.38; letter-spacing: 0; color: #ffffff; }
+.ln.agent:not(.now) { color: #939393; font-size: 1rem; }
+.ln.guest { align-self: flex-end; background: #212121; color: #ffffff; padding: .625rem .875rem; border-radius: 1rem 1rem .25rem 1rem; font-size: 1rem; line-height: 1.4; }
+.ln.guest:not(.now) { color: #e2e2e2; }
+.ln.sys { align-self: center; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: #939393; text-align: center; }
+.ok-card { align-self: stretch; background: #ddf299; color: #121212; border-radius: 1.25rem; padding: 1rem 1.125rem 1.0625rem; display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; align-items: end; animation: card .6s cubic-bezier(.2,.9,.25,1.15); transform-origin: 50% 100%; }
+@keyframes card { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+.ok-card .eb2 { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: #121212; opacity: .7; }
+.ok-card .eb2 svg { width: 14px; height: 14px; }
+.ok-card b { font-weight: 500; font-size: 1.1875rem; line-height: 1.2; margin-top: .5rem; color: #121212; }
+.ok-card .v { font: 2rem/1 var(--mono); font-variant-numeric: slashed-zero tabular-nums; color: #121212; grid-row: 2 / span 2; grid-column: 2; align-self: end; }
+.ok-card .d { font-size: .875rem; color: #121212; opacity: .72; }
+.ok-card.person { background: #ffffff; }
+.ok-card.person .v { width: 48px; height: 48px; border-radius: 50%; background: #ddf299; display: grid; place-items: center; font: 500 1.25rem/1 var(--display); }
+.s-foot { max-width: 720px; width: 100%; margin: 0 auto; display: grid; gap: .75rem; padding-top: .5rem; }
+.typebar { display: flex; gap: .5rem; }
+.typebar input { flex: 1; min-width: 0; height: 3.25rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: #161616; color: #ffffff; padding: 0 1.125rem; font: inherit; font-size: 16px; }
+.typebar input::placeholder { color: #939393; }
+.typebar input:focus { outline: none; border-color: #ddf299; }
+.typebar button { width: 3.25rem; height: 3.25rem; border-radius: 50%; background: #ddf299; color: #121212; display: grid; place-items: center; flex: none; }
+.typebar button svg { width: 20px; height: 20px; }
+.ctrls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.ctl { justify-self: start; display: inline-flex; align-items: center; gap: .5rem; height: 3rem; padding: 0 1.125rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); color: #ffffff; font: 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.ctl svg { width: 18px; height: 18px; }
+.end { width: 4.25rem; height: 4.25rem; border-radius: 50%; background: #d92d20; color: #ffffff; display: grid; place-items: center; transition: transform .12s var(--ease); }
+.end:active { transform: scale(.94); }
+.end svg { width: 28px; height: 28px; }
+.ctrls .tm-l { justify-self: end; font: 12px/1 var(--mono); color: #939393; letter-spacing: .04em; }
+@media (max-height: 700px) { .stage { height: clamp(160px, 28vh, 240px); } .ln.agent { font-size: 1.1875rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <span class="logo">arbio</span>
-    <div class="demo" id="demo" hidden>Demo · viewing as <select id="who" aria-label="Reservation to view"></select>
-      <button type="button" id="copylink" style="font:12px var(--mono)">Copy guest link</button></div>
-  </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="brandmark" viewBox="0 0 186 62"><path fill="currentColor" d="M63.4507 17.0561V24.2409H63.6178C66.2077 20.0637 70.7191 16.5548 76.4837 16.5548C77.7369 16.5548 78.4052 16.7219 79.2407 17.0561V23.5726H78.9901C77.9875 23.2384 77.3192 23.1549 75.9824 23.1549C69.2989 23.1549 63.4507 28.1675 63.4507 36.2714V60.2488H56.6836V17.0561H63.4507Z M105.9 61.5017C100.052 61.5017 95.7909 59.4131 92.282 54.5675H92.1149V60.2486H85.3478V0.513992H92.1149V23.2382H92.282C95.5403 18.8103 99.8846 16.0533 106.15 16.0533C117.095 16.0533 124.53 24.4078 124.53 38.7775C124.53 52.646 117.596 61.5017 105.9 61.5017ZM105.399 55.8207C113.67 55.8207 117.596 48.6358 117.596 38.8611C117.596 29.1699 113.67 21.8179 105.482 21.8179C96.0416 21.8179 91.6972 29.5041 91.6972 38.8611C91.6972 48.5523 96.2086 55.8207 105.399 55.8207Z M130.906 60.2486V17.0559H137.673V60.2486H130.906ZM130.906 8.86848V0.513992H137.673V8.86848H130.906Z M164.984 61.4181C152.118 61.4181 144.098 51.2257 144.098 38.6939C144.098 26.1622 152.118 15.9697 164.984 15.9697C177.934 15.9697 185.787 26.1622 185.787 38.6939C185.787 51.2257 177.934 61.4181 164.984 61.4181ZM164.984 55.7371C174.174 55.7371 178.853 48.218 178.853 38.6939C178.853 29.1698 174.174 21.5672 164.984 21.5672C155.794 21.5672 151.032 29.1698 151.032 38.6939C151.032 48.218 155.794 55.7371 164.984 55.7371Z M41.889 39.5985V60.2327H48.8652V34.3502L28.3845 0.498245H20.6977L0.212929 34.3502V60.2327H7.18921V39.5985H41.889ZM8.55379 33.4983L24.4684 7.03044H24.6097L40.5244 33.5024H8.55379V33.4983Z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/></g></symbol>
+  <symbol id="i-end" viewBox="0 0 24 24"><path fill="currentColor" d="M12 9.5c-2.7 0-5.3.6-7.6 1.8-.6.3-.9.9-.9 1.6v2.2c0 .7.6 1.2 1.3 1.1l3-.5c.6-.1 1-.6 1-1.2v-1.6c1.4-.4 2.8-.5 4.3-.4 1 .1 2 .2 3 .5v1.6c0 .6.4 1.1 1 1.2l3 .5c.7.1 1.3-.4 1.3-1.1v-2.2c0-.7-.3-1.3-.9-1.6-2.3-1.2-4.9-1.9-7.5-1.9Z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+</svg>
 
-  <div class="eyebrow">Your stay</div>
-  <h1 id="flat">…</h1>
-  <div class="addr" id="addr"></div>
-  <div class="dates">
-    <div class="date"><span class="eyebrow">Check-in</span><b id="ci">–</b></div>
-    <div class="date"><span class="eyebrow">Check-out</span><b id="co">–</b></div>
-  </div>
+<div class="demo" id="demo" hidden><span>Demo</span><select id="who" aria-label="Reservation to view"></select><button type="button" id="copylink">Copy link</button></div>
 
-  <section class="help" aria-labelledby="help-h">
-    <span class="eyebrow" style="color:inherit;opacity:.6">Mia · Arbio assistant · 24/7</span>
-    <h2 id="help-h">Tell us what you need.</h2>
-    <p>Stay longer, the heating, a code that won't work, more towels. Just say it. Mia knows your apartment, sorts it out with you and brings in the team when needed.</p>
-    <button class="lbtn lbtn-primary talk-big" id="talk" type="button">
-      <svg class="mic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-      Talk to Mia</button>
-    <form class="compose" id="compose">
-      <textarea id="first" rows="2" placeholder="…or write it here, e.g. “Can I stay until Sunday?”" aria-label="Message to Mia"></textarea>
-      <button class="lbtn lbtn-ghost" type="submit">Send</button>
-    </form>
-    <div class="examples" id="examples"></div>
+<header class="bar">
+  <div class="bar-in">
+    <span class="brand" aria-label="Arbio"><svg><use href="#brandmark"/></svg></span>
+    <label class="lang"><span id="lang-code">EN</span><select id="lang" aria-label="Language">
+      <option value="en">English</option><option value="de">Deutsch</option><option value="pl">Polski</option>
+      <option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select></label>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" id="tab-stay" aria-selected="true" data-view="stay" data-i18n="tab_stay">Your stay</button>
+    <button class="tab" role="tab" id="tab-req" aria-selected="false" data-view="req"><span data-i18n="tab_req">My requests</span><span class="count" id="count" data-n="0">0</span></button>
+  </nav>
+</header>
+
+<main>
+  <section class="view" id="view-stay" role="tabpanel" aria-labelledby="tab-stay">
+    <div class="hero">
+      <span class="chip-lime" id="stay-chip">Your stay</span>
+      <h1 id="flat">…</h1>
+      <p class="addr" id="addr"></p>
+    </div>
+    <dl class="dates" id="dates">
+      <div class="date"><dt class="eb" data-i18n="checkin">Check-in</dt><dd style="margin:0"><b id="ci">–</b><span class="t" id="ci-t"></span></dd></div>
+      <div class="date"><dt class="eb" data-i18n="checkout">Check-out</dt><dd style="margin:0"><b id="co">–</b><span class="t" id="co-t"></span></dd></div>
+    </dl>
+
+    <section class="mia" id="mia" aria-labelledby="mia-h">
+      <span class="mini-orb" aria-hidden="true"></span>
+      <span class="eb"><i></i><span data-i18n="mia_eb">Mia · Arbio support · 24/7</span></span>
+      <h2 id="mia-h" data-i18n="mia_title">Need anything? Just tell Mia.</h2>
+      <p data-i18n="mia_sub">A door that won't open, a cold flat, one more night. Mia knows your apartment, sorts it out right away and brings in the right person when needed.</p>
+      <div class="row">
+        <button class="btn btn-lime" id="talk" type="button"><svg><use href="#i-mic"/></svg><span data-i18n="talk">Talk to Mia</span></button>
+        <button class="btn btn-ghost-dark" id="write" type="button"><svg><use href="#i-keys"/></svg><span data-i18n="write">Write instead</span></button>
+      </div>
+    </section>
+
+    <button class="peek" id="peek" type="button" hidden><span class="dot"></span><span class="tx"><b id="peek-t"></b><span id="peek-s"></span></span><svg><use href="#i-arrow"/></svg></button>
+
+    <section class="sec" aria-labelledby="msg-h">
+      <span class="eb sec-eb" data-i18n="messages">Messages</span>
+      <h3 id="msg-h" data-i18n="messages_t">Write to us</h3>
+      <p class="sub" data-i18n="messages_sub">Mia and our team answer here, also after a call.</p>
+      <div class="thread" id="thread"><span class="empty" id="thread-empty" data-i18n="no_messages">No messages yet.</span></div>
+      <form class="compose" id="msgform">
+        <textarea id="msgtext" rows="1" data-i18n-ph="msg_ph" placeholder="Write a message" aria-label="Message to Arbio"></textarea>
+        <button class="btn btn-dark" type="submit" data-i18n="send">Send</button>
+      </form>
+    </section>
+
+    <section class="sec" aria-labelledby="wifi-h">
+      <span class="eb sec-eb" data-i18n="good_to_know">Good to know</span>
+      <h3 id="wifi-h">Wi-Fi</h3>
+      <dl class="kv"><div><dt data-i18n="wifi_name">Network</dt><dd id="wifi-n">–</dd></div><div><dt data-i18n="wifi_pw">Password</dt><dd id="wifi-p">–</dd></div></dl>
+    </section>
   </section>
 
-  <div class="section">
-    <h3>Messages</h3>
-    <span class="muted">Mia and the team write to you here, also after a call.</span>
-    <div class="thread" id="thread"><span class="muted" id="thread-empty">No messages yet.</span></div>
-    <form class="compose light" id="msgform">
-      <textarea id="msgtext" rows="2" placeholder="Write a message, we answer here" aria-label="Message to Arbio"></textarea>
-      <button class="lbtn lbtn-dark" type="submit">Send message</button>
-    </form>
-  </div>
-
-  <div class="section" id="cases-sec" hidden>
-    <h3>Your open requests</h3>
-    <div id="cases" class="issues"></div>
-  </div>
-
-  <div class="section">
-    <h3>Things to know</h3>
-    <div class="card"><span class="eyebrow">WiFi</span><div id="wifi" class="mono" style="margin-top:6px"></div></div>
-  </div>
-</div>
+  <section class="view" id="view-req" role="tabpanel" aria-labelledby="tab-req" hidden>
+    <div class="rq-head">
+      <h1 data-i18n="req_title">What we are doing for you</h1>
+      <p><span class="live" id="live"><i></i><span data-i18n="live">Live</span></span><span data-i18n="req_sub">Updates the moment our team moves.</span></p>
+    </div>
+    <div class="rqs" id="rqs"></div>
+  </section>
+</main>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="Conversation with Mia">
-  <div class="sheet-top"><span class="logo">arbio</span><span class="mono" id="sheet-topic" style="opacity:.6"></span></div>
-  <div class="sheet-body" id="sheet-body">
-    <div class="orb-wrap" id="orb-wrap"><div class="orb thinking" id="orb"></div></div>
-    <div class="status" id="st">Connecting to Mia…</div>
-    <div class="captions" id="caps" aria-live="polite"></div>
-    <div class="next" id="next" hidden><span class="eyebrow" style="color:inherit;opacity:.6">What happens next</span><ul id="next-list"></ul></div>
-  </div>
-  <div class="sheet-foot">
-    <form class="typebar" id="typebar"><input id="msg" type="text" placeholder="Type a message…" autocomplete="off" aria-label="Message to Mia"><button class="lbtn lbtn-primary" type="submit">Send</button></form>
-    <div class="foot-btns">
-      <button class="lbtn lbtn-ghost" id="switch" type="button">Type instead</button>
-      <button class="lbtn lbtn-end" id="end" type="button">End</button>
+  <div class="s-top"><span class="brand" aria-hidden="true"><svg><use href="#brandmark"/></svg></span><span class="s-flat" id="s-flat"></span></div>
+  <div class="stage" id="stage"><canvas id="orb" aria-hidden="true"></canvas><div class="state" id="st" aria-live="polite"></div></div>
+  <div class="convo" id="convo" aria-live="polite"></div>
+  <div class="s-foot">
+    <form class="typebar" id="typebar" hidden><input id="msg" type="text" autocomplete="off" enterkeyhint="send" data-i18n-ph="type_ph" placeholder="Type a message" aria-label="Message to Mia"><button type="submit" aria-label="Send"><svg><use href="#i-send"/></svg></button></form>
+    <div class="ctrls">
+      <button class="ctl" id="switch" type="button"><svg><use href="#i-keys"/></svg><span id="switch-l">Type</span></button>
+      <button class="end" id="end" type="button" aria-label="End"><svg><use href="#i-end"/></svg></button>
+      <span class="tm-l mono" id="timer">00:00</span>
     </div>
   </div>
 </div>
@@ -176,6 +302,136 @@ h1 { font-weight: 500; font-size: clamp(28px, 6vw, 40px); line-height: 1.05; let
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let booking = null;
+let ws = null, mode = 'voice', micCtx = null, micStream = null, playCtx = null, playAt = 0, sources = [], bubble = {}, analyser = null;
+let micLevel = 0, outLevel = 0, orbState = 'connecting', thinkingUntil = 0, startedAt = 0, timerT = null, shownCards = new Set();
+let warm = null, warmReady = false, active = false, warmTimer = null, rewarms = 0;
+
+// ---------- the guest's language: the booking's, then the conversation's (Mia's) ----------
+const T = {
+  en: { nights_left: n => n === 1 ? 'Last night' : `${n} nights left`, tab_stay: 'Your stay', tab_req: 'My requests', your_stay: 'Your stay', checkin: 'Check-in', checkout: 'Check-out',
+    mia_eb: 'Mia · Arbio support · 24/7', mia_title: 'Need anything? Just tell Mia.',
+    mia_sub: "A door that won't open, a cold flat, one more night. Mia knows your apartment, sorts it out right away and brings in the right person when needed.",
+    talk: 'Talk to Mia', write: 'Write instead', messages: 'Messages', messages_t: 'Write to us', messages_sub: 'Mia and our team answer here, also after a call.',
+    no_messages: 'No messages yet.', msg_ph: 'Write a message', send: 'Send', good_to_know: 'Good to know', wifi_name: 'Network', wifi_pw: 'Password',
+    you: 'You', req_title: 'What we are doing for you', live: 'Live', req_sub: 'Updates the moment our team moves.',
+    req_empty: 'Nothing open. Whatever you ask Mia shows up here, step by step.', next: 'Next', open_n: n => n === 1 ? '1 open request' : `${n} open requests`,
+    st: { open: 'Received', in_progress: 'In progress', waiting_team: 'With our team', escalated_human: 'With a colleague', resolved: 'Resolved' },
+    s_connecting: 'Connecting', s_listening: 'Listening', s_speaking: 'Mia is speaking', s_thinking: 'One moment', s_here: 'Mia is here',
+    s_reconnecting: 'Reconnecting', s_ended: 'Conversation ended', s_handoff: 'Connecting you to {n}',
+    type: 'Type', talk_s: 'Talk', type_ph: 'Type a message', end: 'End', confirmed: 'Confirmed', colleague: 'Your colleague',
+    mic_off: 'Microphone unavailable. You can type instead.', error: 'Something went wrong on our side. Please try again.',
+    ended_by_mia: 'Mia ended the conversation. You can reach us any time.', msg_fail: 'Message not sent, please try again.',
+    bad_link: 'This reservation link is not valid or has expired.', no_link: 'Please open your personal link', no_link_sub: 'You find it in your booking confirmation.',
+    tools: { apartment: 'Checking your apartment', calendar: 'Checking the calendar', search: 'Looking it up', booking: 'Booking it',
+      team: 'Bringing in the team', sending: 'Sending it to you', alt: 'Finding another apartment', working: 'Working on it' } },
+  de: { nights_left: n => n === 1 ? 'Letzte Nacht' : `Noch ${n} Nächte`, tab_stay: 'Ihr Aufenthalt', tab_req: 'Meine Anfragen', your_stay: 'Ihr Aufenthalt', checkin: 'Check-in', checkout: 'Check-out',
+    mia_eb: 'Mia · Arbio Support · 24/7', mia_title: 'Brauchen Sie etwas? Sagen Sie es Mia.',
+    mia_sub: 'Die Tür geht nicht auf, die Wohnung ist kalt, eine Nacht länger. Mia kennt Ihre Wohnung, erledigt es sofort und holt bei Bedarf die richtige Person dazu.',
+    talk: 'Mit Mia sprechen', write: 'Lieber schreiben', messages: 'Nachrichten', messages_t: 'Schreiben Sie uns', messages_sub: 'Mia und unser Team antworten hier, auch nach einem Anruf.',
+    no_messages: 'Noch keine Nachrichten.', msg_ph: 'Nachricht schreiben', send: 'Senden', good_to_know: 'Gut zu wissen', wifi_name: 'Netzwerk', wifi_pw: 'Passwort',
+    you: 'Sie', req_title: 'Was wir für Sie tun', live: 'Live', req_sub: 'Aktualisiert sich, sobald unser Team handelt.',
+    req_empty: 'Nichts offen. Alles, worum Sie Mia bitten, erscheint hier, Schritt für Schritt.', next: 'Als Nächstes', open_n: n => n === 1 ? '1 offene Anfrage' : `${n} offene Anfragen`,
+    st: { open: 'Eingegangen', in_progress: 'In Bearbeitung', waiting_team: 'Bei unserem Team', escalated_human: 'Bei einem Kollegen', resolved: 'Erledigt' },
+    s_connecting: 'Verbinde', s_listening: 'Hört zu', s_speaking: 'Mia spricht', s_thinking: 'Einen Moment', s_here: 'Mia ist da',
+    s_reconnecting: 'Verbinde neu', s_ended: 'Gespräch beendet', s_handoff: 'Verbinde Sie mit {n}',
+    type: 'Tippen', talk_s: 'Sprechen', type_ph: 'Nachricht eingeben', end: 'Beenden', confirmed: 'Bestätigt', colleague: 'Ihr Ansprechpartner',
+    mic_off: 'Mikrofon nicht verfügbar. Sie können stattdessen tippen.', error: 'Bei uns ist etwas schiefgelaufen. Bitte versuchen Sie es erneut.',
+    ended_by_mia: 'Mia hat das Gespräch beendet. Sie erreichen uns jederzeit.', msg_fail: 'Nachricht nicht gesendet, bitte erneut versuchen.',
+    bad_link: 'Dieser Buchungslink ist ungültig oder abgelaufen.', no_link: 'Bitte öffnen Sie Ihren persönlichen Link', no_link_sub: 'Sie finden ihn in Ihrer Buchungsbestätigung.',
+    tools: { apartment: 'Prüfe Ihre Wohnung', calendar: 'Prüfe den Kalender', search: 'Suche nach', booking: 'Buche es',
+      team: 'Hole das Team dazu', sending: 'Sende es Ihnen', alt: 'Suche eine andere Wohnung', working: 'Bin dran' } },
+  pl: { nights_left: n => n === 1 ? 'Ostatnia noc' : `Pozostało nocy: ${n}`, tab_stay: 'Twój pobyt', tab_req: 'Moje zgłoszenia', your_stay: 'Twój pobyt', checkin: 'Zameldowanie', checkout: 'Wymeldowanie',
+    mia_eb: 'Mia · wsparcie Arbio · 24/7', mia_title: 'Potrzebujesz czegoś? Powiedz Mii.',
+    mia_sub: 'Drzwi się nie otwierają, w mieszkaniu jest zimno, jeszcze jedna noc. Mia zna Twoje mieszkanie, załatwia sprawę od razu, a w razie potrzeby włącza właściwą osobę.',
+    talk: 'Porozmawiaj z Mią', write: 'Wolę napisać', messages: 'Wiadomości', messages_t: 'Napisz do nas', messages_sub: 'Mia i nasz zespół odpowiadają tutaj, także po rozmowie.',
+    no_messages: 'Brak wiadomości.', msg_ph: 'Napisz wiadomość', send: 'Wyślij', good_to_know: 'Warto wiedzieć', wifi_name: 'Sieć', wifi_pw: 'Hasło',
+    you: 'Ty', req_title: 'Co dla Ciebie robimy', live: 'Na żywo', req_sub: 'Aktualizuje się, gdy tylko nasz zespół działa.',
+    req_empty: 'Nic otwartego. Wszystko, o co poprosisz Mię, pojawi się tutaj, krok po kroku.', next: 'Dalej', open_n: n => n === 1 ? '1 otwarte zgłoszenie' : `Otwarte zgłoszenia: ${n}`,
+    st: { open: 'Przyjęte', in_progress: 'W toku', waiting_team: 'U naszego zespołu', escalated_human: 'U pracownika', resolved: 'Rozwiązane' },
+    s_connecting: 'Łączenie', s_listening: 'Słucham', s_speaking: 'Mia mówi', s_thinking: 'Chwileczkę', s_here: 'Mia jest tutaj',
+    s_reconnecting: 'Ponowne łączenie', s_ended: 'Rozmowa zakończona', s_handoff: 'Łączę Cię z: {n}',
+    type: 'Pisz', talk_s: 'Mów', type_ph: 'Napisz wiadomość', end: 'Zakończ', confirmed: 'Potwierdzone', colleague: 'Twój opiekun',
+    mic_off: 'Mikrofon niedostępny. Możesz pisać.', error: 'Coś poszło nie tak po naszej stronie. Spróbuj ponownie.',
+    ended_by_mia: 'Mia zakończyła rozmowę. Możesz napisać do nas w każdej chwili.', msg_fail: 'Nie wysłano wiadomości, spróbuj ponownie.',
+    bad_link: 'Ten link do rezerwacji jest nieważny lub wygasł.', no_link: 'Otwórz swój osobisty link', no_link_sub: 'Znajdziesz go w potwierdzeniu rezerwacji.',
+    tools: { apartment: 'Sprawdzam mieszkanie', calendar: 'Sprawdzam kalendarz', search: 'Szukam informacji', booking: 'Rezerwuję',
+      team: 'Włączam zespół', sending: 'Wysyłam do Ciebie', alt: 'Szukam innego mieszkania', working: 'Zajmuję się tym' } },
+  fr: { nights_left: n => n === 1 ? 'Dernière nuit' : `Encore ${n} nuits`, tab_stay: 'Votre séjour', tab_req: 'Mes demandes', your_stay: 'Votre séjour', checkin: 'Arrivée', checkout: 'Départ',
+    mia_eb: 'Mia · support Arbio · 24h/24', mia_title: 'Besoin de quelque chose ? Dites-le à Mia.',
+    mia_sub: "Une porte qui ne s'ouvre pas, un appartement froid, une nuit de plus. Mia connaît votre appartement, règle tout de suite et fait appel à la bonne personne si besoin.",
+    talk: 'Parler à Mia', write: 'Écrire plutôt', messages: 'Messages', messages_t: 'Écrivez-nous', messages_sub: 'Mia et notre équipe répondent ici, même après un appel.',
+    no_messages: 'Pas encore de messages.', msg_ph: 'Écrire un message', send: 'Envoyer', good_to_know: 'Bon à savoir', wifi_name: 'Réseau', wifi_pw: 'Mot de passe',
+    you: 'Vous', req_title: 'Ce que nous faisons pour vous', live: 'En direct', req_sub: "Se met à jour dès que notre équipe avance.",
+    req_empty: "Rien en cours. Tout ce que vous demandez à Mia s'affiche ici, étape par étape.", next: 'Ensuite', open_n: n => n === 1 ? '1 demande en cours' : `${n} demandes en cours`,
+    st: { open: 'Reçue', in_progress: 'En cours', waiting_team: 'Chez notre équipe', escalated_human: 'Avec un collègue', resolved: 'Résolue' },
+    s_connecting: 'Connexion', s_listening: "J'écoute", s_speaking: 'Mia parle', s_thinking: 'Un instant', s_here: 'Mia est là',
+    s_reconnecting: 'Reconnexion', s_ended: 'Conversation terminée', s_handoff: 'Je vous passe {n}',
+    type: 'Écrire', talk_s: 'Parler', type_ph: 'Écrire un message', end: 'Terminer', confirmed: 'Confirmé', colleague: 'Votre interlocuteur',
+    mic_off: 'Micro indisponible. Vous pouvez écrire.', error: "Un problème est survenu de notre côté. Merci de réessayer.",
+    ended_by_mia: 'Mia a terminé la conversation. Vous pouvez nous joindre à tout moment.', msg_fail: 'Message non envoyé, merci de réessayer.',
+    bad_link: "Ce lien de réservation n'est plus valide.", no_link: 'Merci d’ouvrir votre lien personnel', no_link_sub: 'Vous le trouvez dans votre confirmation de réservation.',
+    tools: { apartment: 'Je vérifie votre appartement', calendar: 'Je vérifie le calendrier', search: 'Je cherche', booking: 'Je réserve',
+      team: "J'appelle l'équipe", sending: 'Je vous l’envoie', alt: 'Je cherche un autre appartement', working: 'Je m’en occupe' } },
+  it: { nights_left: n => n === 1 ? 'Ultima notte' : `Ancora ${n} notti`, tab_stay: 'Il suo soggiorno', tab_req: 'Le mie richieste', your_stay: 'Il suo soggiorno', checkin: 'Check-in', checkout: 'Check-out',
+    mia_eb: 'Mia · assistenza Arbio · 24/7', mia_title: 'Le serve qualcosa? Lo dica a Mia.',
+    mia_sub: "Una porta che non si apre, un appartamento freddo, una notte in più. Mia conosce il suo appartamento, risolve subito e coinvolge la persona giusta quando serve.",
+    talk: 'Parla con Mia', write: 'Preferisco scrivere', messages: 'Messaggi', messages_t: 'Ci scriva', messages_sub: 'Mia e il nostro team rispondono qui, anche dopo una chiamata.',
+    no_messages: 'Ancora nessun messaggio.', msg_ph: 'Scriva un messaggio', send: 'Invia', good_to_know: 'Da sapere', wifi_name: 'Rete', wifi_pw: 'Password',
+    you: 'Lei', req_title: 'Cosa stiamo facendo per lei', live: 'Live', req_sub: 'Si aggiorna appena il nostro team si muove.',
+    req_empty: 'Niente in sospeso. Tutto ciò che chiede a Mia compare qui, passo dopo passo.', next: 'Prossimo passo', open_n: n => n === 1 ? '1 richiesta aperta' : `${n} richieste aperte`,
+    st: { open: 'Ricevuta', in_progress: 'In corso', waiting_team: 'Presso il team', escalated_human: 'Con un collega', resolved: 'Risolta' },
+    s_connecting: 'Connessione', s_listening: 'Ascolto', s_speaking: 'Mia sta parlando', s_thinking: 'Un attimo', s_here: 'Mia è qui',
+    s_reconnecting: 'Riconnessione', s_ended: 'Conversazione terminata', s_handoff: 'La passo a {n}',
+    type: 'Scrivi', talk_s: 'Parla', type_ph: 'Scriva un messaggio', end: 'Termina', confirmed: 'Confermato', colleague: 'Il suo referente',
+    mic_off: 'Microfono non disponibile. Può scrivere.', error: 'Qualcosa è andato storto da parte nostra. Riprovi.',
+    ended_by_mia: 'Mia ha terminato la conversazione. Può contattarci in qualsiasi momento.', msg_fail: 'Messaggio non inviato, riprovi.',
+    bad_link: 'Questo link di prenotazione non è valido o è scaduto.', no_link: 'Apra il suo link personale', no_link_sub: 'Lo trova nella conferma di prenotazione.',
+    tools: { apartment: 'Controllo il suo appartamento', calendar: 'Controllo il calendario', search: 'Cerco', booking: 'Prenoto',
+      team: 'Coinvolgo il team', sending: 'Glielo invio', alt: 'Cerco un altro appartamento', working: 'Me ne occupo' } },
+  es: { nights_left: n => n === 1 ? 'Última noche' : `Quedan ${n} noches`, tab_stay: 'Su estancia', tab_req: 'Mis solicitudes', your_stay: 'Su estancia', checkin: 'Entrada', checkout: 'Salida',
+    mia_eb: 'Mia · soporte Arbio · 24/7', mia_title: '¿Necesita algo? Dígaselo a Mia.',
+    mia_sub: 'Una puerta que no abre, un piso frío, una noche más. Mia conoce su apartamento, lo resuelve al momento y avisa a la persona adecuada cuando hace falta.',
+    talk: 'Hablar con Mia', write: 'Prefiero escribir', messages: 'Mensajes', messages_t: 'Escríbanos', messages_sub: 'Mia y nuestro equipo responden aquí, también después de una llamada.',
+    no_messages: 'Aún no hay mensajes.', msg_ph: 'Escriba un mensaje', send: 'Enviar', good_to_know: 'Conviene saber', wifi_name: 'Red', wifi_pw: 'Contraseña',
+    you: 'Usted', req_title: 'Lo que hacemos por usted', live: 'En directo', req_sub: 'Se actualiza en cuanto nuestro equipo avanza.',
+    req_empty: 'Nada pendiente. Todo lo que pida a Mia aparece aquí, paso a paso.', next: 'Siguiente', open_n: n => n === 1 ? '1 solicitud abierta' : `${n} solicitudes abiertas`,
+    st: { open: 'Recibida', in_progress: 'En curso', waiting_team: 'Con nuestro equipo', escalated_human: 'Con un compañero', resolved: 'Resuelta' },
+    s_connecting: 'Conectando', s_listening: 'Escuchando', s_speaking: 'Mia está hablando', s_thinking: 'Un momento', s_here: 'Mia está aquí',
+    s_reconnecting: 'Reconectando', s_ended: 'Conversación terminada', s_handoff: 'Le paso con {n}',
+    type: 'Escribir', talk_s: 'Hablar', type_ph: 'Escriba un mensaje', end: 'Finalizar', confirmed: 'Confirmado', colleague: 'Su contacto',
+    mic_off: 'Micrófono no disponible. Puede escribir.', error: 'Algo ha fallado por nuestra parte. Inténtelo de nuevo.',
+    ended_by_mia: 'Mia ha terminado la conversación. Puede escribirnos cuando quiera.', msg_fail: 'Mensaje no enviado, inténtelo de nuevo.',
+    bad_link: 'Este enlace de reserva no es válido o ha caducado.', no_link: 'Abra su enlace personal', no_link_sub: 'Lo encontrará en la confirmación de su reserva.',
+    tools: { apartment: 'Reviso su apartamento', calendar: 'Reviso el calendario', search: 'Lo busco', booking: 'Lo reservo',
+      team: 'Aviso al equipo', sending: 'Se lo envío', alt: 'Busco otro apartamento', working: 'Me encargo' } },
+};
+const LOCALE = { en: 'en-GB', de: 'de-DE', pl: 'pl-PL', fr: 'fr-FR', it: 'it-IT', es: 'es-ES' };
+let ui = 'en';
+const t = k => (T[ui] && T[ui][k] !== undefined ? T[ui][k] : T.en[k]);
+function applyLang() {
+  document.documentElement.lang = ui;
+  $('lang').value = ui; $('lang-code').textContent = ui.toUpperCase();
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $('end').setAttribute('aria-label', t('end'));
+  if (booking) { renderDates(); renderRequests(); }
+  $('switch-l').textContent = mode === 'voice' ? t('type') : t('talk_s');
+}
+async function setLang(l, refetch = true) {
+  if (!T[l] || l === ui) return;
+  ui = l; applyLang();
+  if (refetch && booking) { await refreshRequests(); guestFeed(true); }
+}
+$('lang').onchange = () => setLang($('lang').value);
+
+// ---------- tabs ----------
+function show(view) {
+  for (const b of document.querySelectorAll('.tab')) b.setAttribute('aria-selected', String(b.dataset.view === view));
+  $('view-stay').hidden = view !== 'stay'; $('view-req').hidden = view !== 'req';
+  window.scrollTo({ top: 0 });
+}
+$('tabs').onclick = e => { const b = e.target.closest('.tab'); if (b) show(b.dataset.view); };
+$('peek').onclick = () => show('req');
 
 // ---------- reservation page ----------
 // A guest opens their personal link (/guest#t=...): the token sits in the #fragment, so it never reaches a server log.
@@ -189,18 +445,22 @@ async function mintLink(code) {
   const r = await fetch('/api/guest-link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ booking_code: code }) });
   if (!r.ok) throw new Error('link'); return r.json();
 }
+function blank(title, sub) {
+  $('flat').textContent = title; $('addr').textContent = sub || '';
+  ['dates', 'mia', 'peek'].forEach(id => $(id).hidden = true);
+  document.querySelectorAll('#view-stay .sec, .tabs').forEach(x => x.hidden = true);
+}
 function noLink() {
-  $('flat').textContent = 'Please open your personal link';
-  $('addr').textContent = 'You find it in your booking confirmation. ';
-  const a = document.createElement('a'); a.href = '/login?next=/guest'; a.textContent = 'Arbio staff: log in';
+  blank(t('no_link'), t('no_link_sub') + ' ');
+  const a = document.createElement('a'); a.href = '/login?next=/guest'; a.textContent = 'Arbio staff: log in'; a.style.color = 'inherit';
   $('addr').appendChild(a);
-  document.querySelectorAll('.dates, .help, .section').forEach(x => { x.hidden = true; x.style.display = 'none'; });
 }
 (async function boot() {
+  const nav = (navigator.language || 'en').slice(0, 2); if (T[nav]) { ui = nav; applyLang(); }
   if (token) {
     const r = await fetch('/api/guest-session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
     history.replaceState(null, '', location.pathname + location.search);
-    if (!r.ok) { token = ''; $('flat').textContent = 'This reservation link is not valid or has expired.'; return; }
+    if (!r.ok) { token = ''; blank(t('bad_link')); return; }
   }
   const me = await fetch('/api/me').then(r => r.ok ? r.json() : {}).catch(() => ({}));
   if (me.staff && !token) {
@@ -210,74 +470,123 @@ function noLink() {
     const want = new URLSearchParams(location.search).get('booking');
     const start = (bs.find(b => b.booking_code === want) || bs.find(b => b.guest_name.startsWith('Henrik')) || bs[0]).booking_code;
     $('who').value = start; await pick(start);
-  } else if (token || me.guest) loadGuest();
+  } else if (token || me.guest) loadGuest(true);
   else noLink();
 })();
-async function pick(code) { token = (await mintLink(code)).token; loadGuest(); }
+async function pick(code) { token = (await mintLink(code)).token; booking = null; loadGuest(true); }
 $('who').onchange = () => pick($('who').value);
 $('copylink').onclick = async () => {
   const { url } = await mintLink($('who').value);
   try { await navigator.clipboard.writeText(url); $('copylink').textContent = 'Copied'; }
   catch (e) { prompt('Guest link', url); }
-  setTimeout(() => $('copylink').textContent = 'Copy guest link', 2000);
+  setTimeout(() => $('copylink').textContent = 'Copy link', 2000);
 };
-function fmt(d) { if (!d) return '–'; const [day, time] = d.split(' '); const dt = new Date(day + 'T12:00');
-  return dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + (time ? ' · ' + time : ''); }
-async function loadGuest() {
-  const r = await api('/api/guest');
-  if (!r.ok) { $('flat').textContent = 'This reservation link is not valid or has expired.'; return; }
-  booking = await r.json();
-  guestFeed();
-  $('flat').textContent = booking.flat_name; $('addr').textContent = booking.address;
-  $('ci').textContent = fmt(booking.check_in); $('co').textContent = fmt(booking.check_out);
-  prewarm();
-  loadThread(); guestFeed();
-  $('wifi').innerHTML = `Name: ${esc(booking.wifi_ssid)}<br>Password: ${esc(booking.wifi_password)}`;
-  $('cases-sec').hidden = !booking.cases.length;
-  $('cases').innerHTML = booking.cases.map(c => `<div class="card"><span class="eyebrow">${esc(c.id)} · ${esc(c.status.replace('_', ' '))}</span><div>${esc(c.title)}</div>${c.tasks.length ? `<div class="muted mono" style="margin-top:6px">${c.tasks.map(t => esc(t.task)).join('<br>')}</div>` : ''}</div>`).join('');
+function day(d) {
+  if (!d) return ['–', ''];
+  const [dd, time] = d.split(' '); const dt = new Date(dd + 'T12:00');
+  return [dt.toLocaleDateString(LOCALE[ui], { weekday: 'short', day: 'numeric', month: 'short' }), time || ''];
 }
+function renderDates() {
+  const n = booking.stay && booking.stay.nights_left;
+  $('stay-chip').textContent = Number.isFinite(n) && n > 0 ? t('nights_left')(n) : t('your_stay');
+  const [ci, cit] = day(booking.check_in), [co, cot] = day(booking.check_out);
+  $('ci').textContent = ci; $('ci-t').textContent = cit; $('co').textContent = co; $('co-t').textContent = cot;
+}
+let REQ = [], seen = new Set();
+async function loadGuest(first) {
+  const r = await api('/api/guest' + (first ? '' : '?lang=' + ui));
+  if (!r.ok) { blank(t('bad_link')); return; }
+  booking = await r.json();
+  if (first) { ui = booking.language || ui; applyLang(); }
+  if (first && booking.ui_language !== ui) return loadGuest(false);
+  REQ = booking.requests || [];
+  REQ.forEach(c => c.timeline.forEach(i => seen.add(i.id)));
+  $('flat').textContent = booking.flat_name; $('addr').textContent = booking.address; $('s-flat').textContent = booking.flat_name;
+  renderDates();
+  $('wifi-n').textContent = booking.wifi_ssid; $('wifi-p').textContent = booking.wifi_password;
+  renderRequests();
+  prewarm(); loadThread(); guestFeed();
+}
+async function refreshRequests() {
+  const r = await api('/api/guest?lang=' + ui); if (!r.ok) return;
+  const b = await r.json(); REQ = b.requests || []; renderRequests();
+}
+
+// ---------- my requests (live: /ws/guest sends this booking's cases, guest-safe, as they change) ----------
+const fmtTime = iso => { try { return new Date(iso).toLocaleTimeString(LOCALE[ui], { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+let fresh = new Set(), popped = new Set();
+function renderRequests() {
+  const open = REQ.filter(c => c.status !== 'resolved');
+  $('count').textContent = open.length; $('count').dataset.n = open.length;
+  const last = open[0] && open[0].timeline[open[0].timeline.length - 1];
+  $('peek').hidden = !open.length;
+  if (open.length) { $('peek-t').textContent = t('open_n')(open.length); $('peek-s').textContent = last ? last.text : open[0].title; }
+  if (!REQ.length) { $('rqs').innerHTML = `<div class="rq-empty">${esc(t('req_empty'))}</div>`; return; }
+  const st = t('st');
+  $('rqs').innerHTML = REQ.map(c => {
+    const tl = c.timeline.slice().reverse();
+    return `<article class="rq ${c.status === 'resolved' ? 'done' : ''}" data-id="${esc(c.id)}">
+      <div class="rq-top"><span class="st ${esc(c.status)} ${popped.has(c.id) ? 'pop' : ''}">${esc(st[c.status] || c.status)}</span><span class="eb">${esc(c.id)}</span></div>
+      <h3>${esc(c.title)}</h3>
+      ${c.status !== 'resolved' && c.steps.length ? `<div class="next">${c.steps.map(s => { const [what, ...when] = String(s.task).split(' · '); return `<div class="next-i"><svg><use href="#i-clock"/></svg><span>${esc(what)}${when.length ? `<span class="when">${esc(when.join(' · '))}</span>` : ''}</span></div>`; }).join('')}</div>` : ''}
+      <ol class="tl">${tl.map(i => `<li class="${fresh.has(i.id) ? 'new' : ''}"><span class="x">${esc(i.text)}</span><span class="t">${esc(fmtTime(i.at))}</span></li>`).join('')}</ol>
+    </article>`;
+  }).join('');
+  fresh.clear(); popped.clear();
+}
+function onCase(c) {
+  const i = REQ.findIndex(x => x.id === c.id), before = i >= 0 ? REQ[i] : null;
+  if (before && before.status !== c.status) popped.add(c.id);
+  const added = c.timeline.filter(x => !seen.has(x.id));
+  added.forEach(x => { seen.add(x.id); fresh.add(x.id); });
+  if (i >= 0) REQ.splice(i, 1);
+  REQ.unshift(c);
+  renderRequests();
+  if (active) added.filter(x => x.card).forEach(confirmCard);
+}
+
 // ---------- message thread (third channel: answered by the case worker) ----------
 async function loadThread() {
   const ms = await api('/api/messages/' + encodeURIComponent(booking.booking_code)).then(r => r.ok ? r.json() : []);
-  $('thread').innerHTML = ''; ms.forEach(addMsg);
-  if (!ms.length) $('thread').innerHTML = '<span class="muted" id="thread-empty">No messages yet.</span>';
+  $('thread').innerHTML = ''; ms.forEach(m => addMsg(m));
+  if (!ms.length) $('thread').innerHTML = `<span class="empty" id="thread-empty" data-i18n="no_messages">${esc(t('no_messages'))}</span>`;
 }
-function addMsg(m) {
+function addMsg(m, isNew) {
   document.getElementById('thread-empty')?.remove();
-  const d = document.createElement('div'); d.className = 'tm ' + m.direction;
-  d.innerHTML = `<small>${m.direction === 'in' ? 'You' : esc(m.sender)} · ${esc((m.sim_at || '').slice(11, 16))}</small>`;
-  d.appendChild(document.createTextNode(m.text)); $('thread').appendChild(d);
+  const d = document.createElement('div'); d.className = 'tm ' + (m.direction === 'in' ? 'in' : 'out') + (isNew ? ' fresh' : '');
+  const s = document.createElement('small'); s.textContent = `${m.direction === 'in' ? t('you') : m.sender} · ${(m.sim_at || '').slice(11, 16)}`;
+  d.appendChild(s); d.appendChild(document.createTextNode(m.text)); $('thread').appendChild(d);
 }
 $('msgform').onsubmit = async e => {
-  e.preventDefault(); const t = $('msgtext').value.trim(); if (!t) return; $('msgtext').value = '';
-  const r = await api('/api/messages/' + encodeURIComponent(booking.booking_code), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t }) });
-  if (!r.ok) { $('msgtext').value = t; const d = (await r.json().catch(() => ({}))).detail; alert(typeof d === 'string' ? d : 'Message not sent, please try again.'); }
+  e.preventDefault(); const v = $('msgtext').value.trim(); if (!v) return; $('msgtext').value = '';
+  const r = await api('/api/messages/' + encodeURIComponent(booking.booking_code), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: v }) });
+  if (!r.ok) { $('msgtext').value = v; const d = (await r.json().catch(() => ({}))).detail; alert(typeof d === 'string' ? d : t('msg_fail')); }
 };
-// This page's own live feed: the server only ever sends this reservation's messages.
+// This page's own live feed: the server only ever sends this reservation's messages and cases (guest wording).
 let feed = null, feedFor = null;
-function guestFeed() {
-  if (feed && feedFor === token) return;
-  try { feed?.close(); } catch (e) {}
-  const my = token; feedFor = my;
-  const w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/guest?t=${encodeURIComponent(my)}`);
-  w.onmessage = e => { const ev = JSON.parse(e.data); if (ev.type === 'message.new' && booking && ev.payload.booking_code === booking.booking_code) addMsg(ev.payload); };
-  w.onclose = () => { if (feed === w) { feed = null; if (feedFor === my) setTimeout(guestFeed, 2000); } };
+function guestFeed(force) {
+  const key = token + '|' + ui;
+  if (feed && feedFor === key && !force) return;
+  const old = feed; feed = null; try { old?.close(); } catch (e) {}
+  feedFor = key;
+  const w = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/guest?t=${encodeURIComponent(token)}&lang=${ui}`);
+  w.onopen = () => $('live').classList.remove('off');
+  w.onmessage = e => {
+    const ev = JSON.parse(e.data);
+    if (ev.type === 'message.new' && booking && ev.payload.booking_code === booking.booking_code) addMsg(ev.payload, true);
+    else if (ev.type === 'case') onCase(ev.payload);
+    else if (ev.type === 'cases.cleared') { REQ = []; renderRequests(); }
+  };
+  w.onclose = () => { if (feed === w) { feed = null; $('live').classList.add('off'); if (feedFor === key) setTimeout(() => guestFeed(), 2000); } };
   feed = w;
 }
 $('talk').onclick = () => open('voice');
-$('compose').onsubmit = e => { e.preventDefault(); const t = $('first').value.trim(); if (t) { open('text', t); $('first').value = ''; } };
-$('first').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('compose').requestSubmit(); } });
-const EXAMPLES = ['Can I stay two more nights?', 'The heating is not working', 'Could we check out at 1pm?', 'The wifi is down'];
-$('examples').innerHTML = EXAMPLES.map(x => `<button type="button" class="ex">${esc(x)}</button>`).join('');
-$('examples').onclick = e => { const b = e.target.closest('.ex'); if (b) { $('first').value = b.textContent; $('first').focus(); } };
+$('write').onclick = () => open('text');
 
 // ---------- conversation (voice first, text second, same agent) ----------
-let ws = null, mode = 'voice', micCtx = null, micStream = null, playCtx = null, playAt = 0, sources = [], bubble = {}, analyser = null;
-
 
 // Pre-connect: Mia's Live session (with this guest's memory) is opened in the background when the page loads,
 // so pressing Talk or Send starts her instantly instead of waiting 7-10 s for the connection.
-let warm = null, warmReady = false, active = false, warmTimer = null, rewarms = 0;
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !warm && !active && booking) { rewarms = 0; prewarm(); } });
 const wsUrl = q => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/call?${q}`;
 function prewarm() {
@@ -295,44 +604,53 @@ function prewarm() {
   w.onclose = () => { if (w === ws) finish(); else if (w === warm) { warm = null; warmReady = false; if (!active && document.visibilityState === 'visible' && ++rewarms <= 5) warmTimer = setTimeout(prewarm, 3000); } };
   warm = w;
 }
+function setState(s, label) {
+  orbState = s;
+  $('st').textContent = label !== undefined ? label : ({ connecting: t('s_connecting'), listening: t('s_listening'), speaking: t('s_speaking'),
+    thinking: t('s_thinking'), text: t('s_here'), ended: t('s_ended') }[s] || '');
+}
 function open(m, opening) {
-  mode = m; active = true; rewarms = 0; $('caps').innerHTML = ''; $('next').hidden = true; bubble = {};
-  $('sheet').hidden = false; document.body.style.overflow = 'hidden';
-  $('sheet-topic').textContent = booking.flat_name;
-  setMode(m);
+  mode = m; active = true; rewarms = 0; $('convo').innerHTML = ''; bubble = {}; shownCards = new Set();
+  const sh = $('sheet'); sh.hidden = false; sh.classList.remove('in'); void sh.offsetWidth; sh.classList.add('in');
+  document.body.style.overflow = 'hidden';
+  startedAt = Date.now(); clearInterval(timerT); tick(); timerT = setInterval(tick, 1000);
+  setMode(m); startOrb();
   if (warm && warmReady && warm.readyState === 1) {
     ws = warm; warm = null;
     ws.send(JSON.stringify({ type: 'start', mode: m, opening: opening || '' }));
-    $('st').textContent = m === 'voice' ? 'Mia is listening' : 'Mia is here';
+    setState(m === 'voice' ? 'listening' : 'text');
   } else {
     try { warm?.close(); } catch (e) {} warm = null;
-    $('st').textContent = 'Connecting to Mia…';
+    setState('connecting');
     ws = new WebSocket(wsUrl(new URLSearchParams({ t: token, mode: m, opening: opening || '' })));
     ws.binaryType = 'arraybuffer';
     ws.onmessage = e => typeof e.data === 'string' ? onEvent(JSON.parse(e.data)) : play(e.data);
     ws.onclose = () => finish();
   }
-  if (m === 'voice') { ensurePlayback(); startMic().catch(err => { cap('sys', 'Microphone unavailable, switching to typing.'); setMode('text'); }); }
+  if (m === 'voice') { ensurePlayback(); startMic().catch(() => { line('sys', t('mic_off')); setMode('text'); }); }
 }
+function tick() { const s = Math.floor((Date.now() - startedAt) / 1000); $('timer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
 function setMode(m) {
   mode = m;
   $('typebar').hidden = m === 'voice';
-  $('switch').textContent = m === 'voice' ? 'Type instead' : 'Talk instead';
-  $('orb-wrap').style.display = m === 'voice' ? '' : 'none';
-  if (m === 'text') { stopMic(); stopPlayback(); setTimeout(() => $('msg').focus(), 50); }
+  $('sheet').classList.toggle('text', m === 'text');
+  $('switch').querySelector('use').setAttribute('href', m === 'voice' ? '#i-keys' : '#i-mic');
+  $('switch-l').textContent = m === 'voice' ? t('type') : t('talk_s');
+  if (m === 'text') { stopMic(); stopPlayback(); if (orbState !== 'connecting') setState('text'); setTimeout(() => $('msg').focus(), 60); }
+  else if (orbState === 'text') setState('listening');
 }
 $('switch').onclick = () => { if (mode === 'voice') setMode('text'); else { setMode('voice'); ensurePlayback(); startMic().catch(() => setMode('text')); } };
 $('end').onclick = () => { try { ws?.send(JSON.stringify({ type: 'hangup' })); } catch (e) {} ws?.close(); };
 $('typebar').onsubmit = e => {
-  e.preventDefault(); const t = $('msg').value.trim(); if (!t || ws?.readyState !== 1) return;
-  ws.send(JSON.stringify({ type: 'text', text: t })); $('msg').value = '';
+  e.preventDefault(); const v = $('msg').value.trim(); if (!v || ws?.readyState !== 1) return;
+  ws.send(JSON.stringify({ type: 'text', text: v })); $('msg').value = '';
 };
 
 let aec = null;
 function ensurePlayback() {
   if (!playCtx || playCtx.state === 'closed') {
-    playCtx = new AudioContext({ sampleRate: 24000 }); analyser = playCtx.createAnalyser(); analyser.fftSize = 256;
-    playAt = 0; pulse();
+    playCtx = new AudioContext({ sampleRate: 24000 }); analyser = playCtx.createAnalyser(); analyser.fftSize = 512;
+    playAt = 0;
     const ctx = playCtx;
     analyser.connect(ctx.destination);  // until the echo-cancelled route is up
     ArbioAEC.create(ctx).then(out => {
@@ -340,11 +658,6 @@ function ensurePlayback() {
       aec = out; analyser.disconnect(); analyser.connect(aec.node);   // full duplex on speakers
     });
   }
-}
-function pulse() {
-  if (!analyser) return; const buf = new Uint8Array(analyser.frequencyBinCount);
-  (function f() { if (!analyser) return; analyser.getByteFrequencyData(buf); const v = buf.reduce((a, b) => a + b, 0) / buf.length / 255;
-    $('orb').style.transform = `scale(${1 + v * 0.9})`; requestAnimationFrame(f); })();
 }
 async function startMic() {
   micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
@@ -354,6 +667,8 @@ async function startMic() {
   const node = new AudioWorkletNode(micCtx, 'cap'); micCtx.createMediaStreamSource(micStream).connect(node);
   const ratio = micCtx.sampleRate / 16000; let pending = [], pos = 0;
   node.port.onmessage = ({ data }) => {
+    let sum = 0; for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+    micLevel = Math.max(micLevel * 0.82, Math.min(1, Math.sqrt(sum / data.length) * 9));
     for (; pos < data.length; pos += ratio) pending.push(data[Math.floor(pos)]);
     pos -= data.length;
     if (pending.length >= 1600 && ws?.readyState === 1 && mode === 'voice') {
@@ -361,11 +676,10 @@ async function startMic() {
       const pcm = new Int16Array(pending.length);
       if (!speaking) pending.forEach((v, i) => pcm[i] = Math.max(-1, Math.min(1, v)) * 0x7fff);
       ws.send(pcm.buffer); pending = [];
-      $('orb').classList.toggle('listening', !speaking);
     } else if (pending.length >= 1600) pending = [];
   };
 }
-function stopMic() { micStream?.getTracks().forEach(t => t.stop()); micCtx?.close(); micCtx = null; micStream = null; }
+function stopMic() { micStream?.getTracks().forEach(tr => tr.stop()); micCtx?.close(); micCtx = null; micStream = null; micLevel = 0; }
 function play(buf) {
   if (mode !== 'voice' || !playCtx) return;
   const pcm = new Int16Array(buf), f = new Float32Array(pcm.length);
@@ -374,64 +688,143 @@ function play(buf) {
   const s = playCtx.createBufferSource(); s.buffer = b; s.connect(analyser);
   playAt = Math.max(playAt, playCtx.currentTime + 0.03); s.start(playAt); playAt += b.duration;
   sources.push(s); s.onended = () => sources = sources.filter(x => x !== s);
-  $('orb').classList.remove('thinking');
 }
 let audioRate = 24000;   // the server announces changes (audio_rate event) so pitch never shifts
 function stopPlayback() { sources.forEach(s => { try { s.stop(); } catch (e) {} }); sources = []; playAt = 0; }
 
-function cap(kind, text) {
-  const d = document.createElement('div'); d.className = 'cap ' + kind; d.textContent = text;
-  $('caps').appendChild(d); d.scrollIntoView({ block: 'end', behavior: 'smooth' }); return d;
+// ---------- the orb: Mia's voice (lime, alive), the guest's voice (rings), thinking (orbiting arc) ----------
+let orbRaf = null, energy = 0, ring = 0, spin = 0;
+function startOrb() { if (!orbRaf) orbRaf = requestAnimationFrame(drawOrb); }
+function drawOrb(ts) {
+  orbRaf = null; if ($('sheet').hidden) return;
+  const cv = $('orb'), dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  if (analyser && playCtx && playCtx.state === 'running') {
+    const buf = new Uint8Array(analyser.fftSize); analyser.getByteTimeDomainData(buf);
+    let s = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; s += v * v; }
+    outLevel = Math.max(outLevel * 0.86, Math.min(1, Math.sqrt(s / buf.length) * 5));
+  } else outLevel *= 0.9;
+  const miaTalking = outLevel > 0.04 && mode === 'voice';
+  if (miaTalking && orbState !== 'speaking' && orbState !== 'ended') setState('speaking');
+  else if (!miaTalking && orbState === 'speaking') setState(Date.now() < thinkingUntil ? 'thinking' : 'listening');
+  const think = orbState === 'thinking' || orbState === 'connecting';
+  const time = ts / 1000;
+  energy += ((miaTalking ? 0.35 + outLevel * 0.9 : 0.06) - energy) * 0.12;
+  ring += ((orbState === 'listening' ? micLevel : 0) - ring) * 0.25;
+  const cx = W / 2, cy = H / 2;
+  const base = Math.min(W, H) * (mode === 'text' ? 0.3 : 0.29);
+  const R = base * (1 + 0.04 * Math.sin(time * 1.3) + energy * 0.16) * (orbState === 'ended' ? 0.8 : 1);
+  // guest's voice: thin rings that open up with the microphone level
+  for (let k = 0; k < 3; k++) {
+    const r = Math.min(Math.min(W, H) / 2 - 2, R * (1.16 + k * 0.17 + ring * (0.35 + k * 0.2)));
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.strokeStyle = `rgba(221,242,153,${(0.22 - k * 0.06) * (0.35 + ring * 1.6)})`; g.lineWidth = 1; g.stroke();
+  }
+  // Mia: a living lime body, deformed by her voice
+  g.beginPath();
+  const N = 120;
+  for (let i = 0; i <= N; i++) {
+    const a = i / N * Math.PI * 2;
+    const d = Math.sin(a * 3 + time * 1.7) * 0.5 + Math.sin(a * 5 - time * 2.3) * 0.32 + Math.sin(a * 2 + time * 0.9) * 0.4;
+    const r = R * (1 + d * (0.018 + energy * 0.11));
+    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.closePath();
+  g.fillStyle = orbState === 'ended' ? '#2c2c2c' : (think ? 'rgba(221,242,153,.82)' : '#ddf299'); g.fill();
+  // thinking: a short arc travelling around
+  if (think) {
+    spin += 0.045;
+    g.beginPath(); g.arc(cx, cy, R * 1.28, spin, spin + 0.9); g.strokeStyle = '#ddf299'; g.lineWidth = 2; g.lineCap = 'round'; g.stroke();
+  }
+  orbRaf = requestAnimationFrame(drawOrb);
+}
+
+// ---------- conversation lines and confirmation cards ----------
+function scrollDown() { const c = $('convo'); c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }); }
+function line(kind, text) {
+  if (kind !== 'sys') document.querySelectorAll('#convo .ln.' + kind + '.now').forEach(x => x.classList.remove('now'));
+  const d = document.createElement('div'); d.className = 'ln ' + kind + (kind !== 'sys' ? ' now' : ''); d.textContent = text;
+  $('convo').appendChild(d); scrollDown(); return d;
 }
 function stream(role, text, final) {
-  if (final) { if (text && !bubble[role]) cap(role, text); bubble[role] = null; return; }
+  if (final) { if (text && !bubble[role]) line(role, text); bubble[role] = null; return; }
   text = text.replace(/<[^>]*>|\{[^}]*\}/g, ''); if (!text.trim() && !bubble[role]) return;
-  if (!bubble[role]) bubble[role] = cap(role, '');
-  bubble[role].textContent += text; bubble[role].scrollIntoView({ block: 'end' });
+  if (!bubble[role]) bubble[role] = line(role, '');
+  bubble[role].textContent += text; scrollDown();
 }
-const TOOL_STATUS = { get_flat_details: 'Checking your apartment…', check_wider_problem: 'Checking your building…', web_search: 'Looking this up online…',
-  check_calendar: 'Checking the calendar…', find_alternative_flats: 'Looking for another apartment…', create_or_update_ticket: 'Opening your request…',
-  assign_team_task: 'Bringing in the team…', run_flat_action: 'On it…', send_access_instructions: 'Sending your instructions…' };
+const cap1 = s => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
+function confirmCard(item) {
+  if (shownCards.has(item.id) || !item.card) return;
+  if (item.kind === 'handoff' && shownCards.has('handoff')) return;
+  shownCards.add(item.id);
+  const c = item.card, d = document.createElement('div');
+  if (item.kind === 'handoff') {
+    shownCards.add('handoff'); d.className = 'ok-card person';
+    const name = (c.label.match(/^\S+/) || [''])[0];
+    d.innerHTML = `<span class="eb2">${esc(t('colleague'))}</span><b>${esc(c.label)}</b><span class="v">${esc(name.slice(0, 1))}</span><span class="d">${esc(c.detail)}</span>`;
+  } else {
+    d.className = 'ok-card';
+    d.innerHTML = `<span class="eb2"><svg><use href="#i-check"/></svg>${esc(t('confirmed'))}</span><b>${esc(c.label)}</b><span class="v">${esc(c.value)}</span><span class="d">${esc(cap1(c.detail))}</span>`;
+  }
+  $('convo').appendChild(d); scrollDown();
+}
+const TOOL_KEY = { get_flat_details: 'apartment', check_wider_problem: 'apartment', lookup_booking: 'apartment', recall: 'apartment', get_guest_history: 'apartment',
+  web_search: 'search', check_case_patterns: 'search', check_calendar: 'calendar', check_stay_change: 'calendar', check_service: 'calendar',
+  find_alternative_flats: 'alt', book_stay_change: 'booking', book_service: 'booking', cancel_service: 'booking',
+  create_or_update_ticket: 'team', assign_team_task: 'team', contact: 'team', transfer_to_human: 'team',
+  run_flat_action: 'working', send_access_instructions: 'sending' };
 function onEvent(ev) {
   switch (ev.type) {
-    case 'status': if (ev.state === 'reconnecting') $('st').textContent = 'Connection dropped, reconnecting…'; if (ev.state === 'reconnected') $('st').textContent = mode === 'voice' ? 'Back. Mia is listening' : 'Back. Mia is here'; if (ev.state === 'retrying') $('st').textContent = 'Still connecting…'; if (ev.state === 'live') $('st').textContent = mode === 'voice' ? 'Mia is listening' : 'Mia is here'; break;
-    case 'transcript': if (ev.role === 'guest' && mode === 'text' && !ev.final) break; stream(ev.role, ev.text, ev.final); break;
+    case 'status':
+      if (ev.state === 'reconnecting') setState('connecting', t('s_reconnecting'));
+      if (ev.state === 'retrying') setState('connecting');
+      if (ev.state === 'reconnected' || ev.state === 'live') setState(mode === 'voice' ? 'listening' : 'text');
+      break;
+    case 'transcript':
+      if (ev.lang && ev.lang !== ui && T[ev.lang] && ev.role === 'agent') setLang(ev.lang);
+      if (ev.role === 'guest' && mode === 'text' && !ev.final) break;
+      stream(ev.role, ev.text, ev.final);
+      if (ev.role === 'agent' && mode === 'text' && orbState === 'thinking') setState('text');
+      break;
     case 'audio_rate': audioRate = ev.rate || 24000; break;
     case 'interrupted': stopPlayback(); bubble.agent = null; break;
-    case 'ignored': { const g = [...document.querySelectorAll('.cap.guest')].pop(); if (g) g.remove(); bubble.guest = null; break; }
-    case 'tool': $('st').textContent = TOOL_STATUS[ev.name] || 'Working on it…'; break;
-    case 'ticket': if (ev.ticket) showNext(ev.ticket); break;
+    case 'ignored': { const g = [...document.querySelectorAll('#convo .ln.guest')].pop(); if (g) g.remove(); bubble.guest = null; break; }
+    case 'tool': {
+      const key = TOOL_KEY[ev.name] || 'working'; thinkingUntil = Date.now() + 2500;
+      setState('thinking', t('tools')[key] || t('s_thinking'));
+      setTimeout(() => { if (orbState === 'thinking' && Date.now() >= thinkingUntil) setState(mode === 'voice' ? 'listening' : 'text'); }, 2600);
+      break;
+    }
+    case 'ticket': break;   // the live case arrives on the guest feed, with confirmation cards (onCase)
     case 'handoff': {
-      const d = document.createElement('div'); d.className = 'handoff';
-      d.innerHTML = `<b>Connecting you to ${esc(ev.agent.split(' (')[0])}</b><br><span class="mono">Request ${esc(ev.ticket.id)} · they already have everything</span>`;
-      $('sheet-body').appendChild(d); d.scrollIntoView({ block: 'end' }); $('st').textContent = 'Connecting you to a colleague…'; break;
+      const name = String(ev.agent || '').split(' (')[0].split(' ')[0];
+      confirmCard({ id: 'handoff-call', kind: 'handoff', card: { label: name, detail: `${ev.ticket?.id || ''}` } });
+      const card = [...document.querySelectorAll('.ok-card.person')].pop();
+      if (card) { card.querySelector('b').textContent = t('s_handoff').replace('{n}', name); }
+      setState('thinking', t('s_handoff').replace('{n}', name)); break;
     }
     case 'security': break;   // flags are for staff, not shown to the guest
     case 'ended':
-      if (ev.reason) $('st').textContent = 'Mia ended the conversation. You can contact us again any time.';
+      if (ev.reason) line('sys', t('ended_by_mia'));
     // falls through
     case 'transferred': {
       const done = () => { if (playCtx && playCtx.state !== 'closed' && playCtx.currentTime < playAt + 0.3) return setTimeout(done, 200); ws?.close(); };
       done(); break;
     }
-    case 'error': cap('sys', ev.message && /busy|too many|ref /i.test(ev.message) ? ev.message : 'Something went wrong on our side. Please try again.'); break;
+    case 'error': line('sys', ev.message && /busy|too many|ref /i.test(ev.message) ? ev.message : t('error')); break;
   }
-}
-function showNext(t) {
-  const tasks = (t.events || []).filter(e => e.event_type === 'task').sort((a, b) => a.id - b.id);
-  if (!tasks.length) return;
-  // The server already sends guest wording in the guest's language (never internal task text).
-  $('next-list').innerHTML = tasks.map(e => `<li>${esc(e.metadata.task)}</li>`).join('');
-  $('next').hidden = false;
 }
 function finish() {
   stopMic();
   const pc = playCtx; playCtx = null; analyser = null; const oldAec = aec; aec = null;
   setTimeout(() => oldAec?.close(), Math.max(300, (playAt - (pc?.currentTime || 0)) * 1000 + 300));
   setTimeout(() => pc?.close(), Math.max(300, (playAt - (pc?.currentTime || 0)) * 1000 + 300));
-  $('st').textContent = 'Conversation ended';
+  setState('ended'); clearInterval(timerT);
+  const hadCards = shownCards.size > 0;
   ws = null; active = false;
-  setTimeout(() => { $('sheet').hidden = true; document.body.style.overflow = ''; loadGuest(); }, 2500);
+  setTimeout(() => { $('sheet').hidden = true; document.body.style.overflow = ''; if (hadCards) show('req'); refreshRequests(); prewarm(); }, 2200);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) $('end').click(); });
 </script>
