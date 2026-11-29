@@ -1,4 +1,11 @@
-"""Live Arbio Ticket System, Booking Lookup, Operational Actions, and Real-Time Event Hub."""
+"""Cases, tasks and messages on SQLite, caller verification, simulated flat actions, and the in-process event hub.
+
+- TicketSystem: one case per guest problem (ensure_case is serialised), its timeline in ticket_events, team tasks
+  (upsert_task: same team and topic updates the open task), the guest's message thread, booking lookup and the
+  verification of unknown callers, and the guest-safe view of a case (guest_case / guest_timeline).
+- OpsEventHub: bounded pub/sub for the dashboard, /tech, the guest feed and the ClickHouse sink; a slow subscriber
+  is dropped instead of slowing down the publishers.
+"""
 
 from __future__ import annotations
 
