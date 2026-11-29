@@ -11,7 +11,7 @@ Built for the Arbio track of BIG BERLIN HACK 2026. Partner technology: **Gemini*
 **ClickHouse** (analytics and an anonymous case-pattern tool over MCP), **Aikido** (security scanning of the repository:
 SAST, secrets, dependencies and AI code analysis; findings are fixed in code with tests).
 
-**Contents:** [Architecture](#architecture) · [Key mechanisms](#key-mechanisms) · [Run it](#run-it) ·
+**Contents:** [Architecture](#architecture) · [Key mechanisms](#key-mechanisms) · [Emotion](#how-the-guests-emotion-steers-decisions) · [Run it](#run-it) ·
 [Security](#security-model) · [Testing](#testing) · [Swarm](#swarm-testing-gemini-tests-gemini) · [Monday readiness](#monday-readiness) · [Limitations](#known-limitations) · [Repository](#repository) ·
 deeper: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
@@ -79,6 +79,38 @@ The full event flow, the event names, the data model and the policy tables are i
 
 These mechanisms reduce, not eliminate, model errors: the last swarm run still found claims the honesty check let
 through and wrong facts (numbers under [Testing](#testing)).
+
+## How the guest's emotion steers decisions
+
+Every guest turn is read twice by Gemini Decision 1, in parallel: once from the words (fast) and once from the words
+plus the **voice clip** of that turn, which catches tone that a transcript loses. The first verdict is applied at
+once; the voice verdict replaces it only when it is more severe. Decision 1 returns probabilities, not prose: an
+emotion label (calm, confused, worried, frustrated, angry, distressed) with a probability for each, and a frustration
+score from 0 to 3 for the whole conversation. Code, not the model, turns those numbers into one of four levels and
+into what happens next (`emotion_summary` and `policy_details` in `app/decision_engine.py`):
+
+| Level | When (thresholds in code) | What changes |
+|---|---|---|
+| **ok** | none of the below | Mia works normally. |
+| **tense** | frustration ≥ 1.4, or the label is frustrated, worried or distressed | Mia gets a supervisor note for her next reply: slow down, only essential questions, say what happens next and when, no apology formulas. |
+| **heated** | P(angry or distressed) ≥ 0.55, or frustration ≥ 2.0 | Strong de-escalation: act in this turn and give a concrete plan with times. One heated turn never hands the guest over, however furious: the guest gets a real attempt to help first. |
+| **angry** | P(angry) ≥ 0.55 on this turn **and** the previous turn was already heated or angry | Anger that persists after Mia tried: the case is raised to at least `P1_urgent` and handed to a person with a summary, so nobody has to ask the guest again. |
+
+Why it is built this way:
+
+- **One swear word is not an escalation.** Handing over at the first angry sentence annoys guests and floods the
+  team; the handoff needs anger that is still there one turn after a heated one. Distress is not anger and does not
+  count as "still angry". When the guest calms down, Mia is told so and the level goes back.
+- **Emotion changes tone, speed and who handles the case; it never buys anything.** The staff schedule's priority
+  is a formula over facts (case priority, Arbio's fault, children or vulnerable guests in the booking), and
+  compensation has its own limits; a threat of a bad review changes neither.
+- **Danger is separate and always wins.** A guest in danger is never ended or struck for conduct, whatever the tone.
+- **The same policy for writing.** The case worker runs the same Decision 1 questions on every written message and
+  gets the same rules (hand to a person, or be concrete instead of apologising).
+- **Visible and recorded.** Each level change is an event on the case; the support dashboard shows a four-bar emotion
+  meter on every live call, so staff see who is about to boil over and can take the call before the policy does;
+  `/tech` shows the verdict per turn with its latency; the call summary stored in memory ends with the guest's mood,
+  so the next conversation starts with it.
 
 ## Run it
 
