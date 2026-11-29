@@ -128,6 +128,18 @@ def _ident(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9_]", "_", name)
 
 
+_PLAIN_IDENT = re.compile(r"[A-Za-z0-9_]+")
+
+
+def quote_ident(*parts: str) -> str:
+    """A backquoted (qualified) ClickHouse name such as `arbio`.`mia_events`. Each part must be a plain identifier
+    (letters, digits, underscores), else ValueError: a name can never change the statement it is put into."""
+    for part in parts:
+        if not _PLAIN_IDENT.fullmatch(part or ""):
+            raise ValueError(f"not a plain identifier: {part!r}")
+    return ".".join(f"`{part}`" for part in parts)
+
+
 def _record_id(rec: dict[str, Any]) -> str:
     for k in ID_KEYS:
         if rec.get(k) is not None:
@@ -323,7 +335,7 @@ class ClickHouseStore:
         common = dict(host=s.host, port=s.port, username=s.user, password=s.password, secure=s.secure,
                       autogenerate_session_id=False, connect_timeout=10)
         bootstrap = clickhouse_connect.get_client(database="default", **common)
-        bootstrap.command(f"CREATE DATABASE IF NOT EXISTS `{_ident(s.database)}`")
+        bootstrap.command(f"CREATE DATABASE IF NOT EXISTS {quote_ident(_ident(s.database))}")
         bootstrap.close()
         client = clickhouse_connect.get_client(database=_ident(s.database), **common)
         client.command(EVENTS_DDL)
@@ -340,9 +352,9 @@ class ClickHouseStore:
             for name, rows in tables.items():
                 cols = infer_columns(rows)
                 cols["_loaded_at"] = "DateTime('UTC')"
-                ddl_cols = ", ".join(f"`{c}` {t}" for c, t in cols.items())
-                client.command(f"DROP TABLE IF EXISTS `{name}`")
-                client.command(f"CREATE TABLE `{name}` ({ddl_cols}) ENGINE = MergeTree ORDER BY tuple()")
+                ddl_cols = ", ".join(f"{quote_ident(c)} {t}" for c, t in cols.items())
+                client.command(f"DROP TABLE IF EXISTS {quote_ident(name)}")
+                client.command(f"CREATE TABLE {quote_ident(name)} ({ddl_cols}) ENGINE = MergeTree ORDER BY tuple()")
                 names = list(cols)
                 data = [[loaded_at if c == "_loaded_at" else _cell(r.get(c), cols[c]) for c in names] for r in rows]
                 if data:

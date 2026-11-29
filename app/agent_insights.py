@@ -2,6 +2,8 @@
 
 Even a manipulated or malfunctioning Mia cannot reach another guest's data this way:
 - She chooses a problem type from a fixed list. She never writes SQL and no free text reaches the database.
+- Every statement is built from constants: names go through quote_ident (plain identifiers only) and the one
+  value (the agent user's password hash) is a bound parameter.
 - The MCP server runs as its own ClickHouse user, whose single grant is SELECT on one view.
 - The view has no names, bookings, flats, texts or codes. A problem type with fewer than MIN_BOOKINGS different
   bookings is left out, and numbers are rounded, so one guest's case cannot be read out of them.
@@ -18,7 +20,7 @@ import secrets
 from typing import Any
 
 from app import mcp_client
-from app.analytics import EVENTS_TABLE, ClickHouseStore, _ident
+from app.analytics import EVENTS_TABLE, ClickHouseStore, _ident, quote_ident
 from app.playbooks import PLAYBOOKS
 
 AGENT_USER = "mia_agent"
@@ -38,7 +40,7 @@ FROM (
            argMax(status, ts) = 'resolved' AS is_resolved,
            max(escalated) AS is_escalated,
            argMax(priority, ts) IN ('P0_critical', 'P1_urgent') AS is_urgent
-    FROM {{db}}.{EVENTS_TABLE}
+    FROM {{events}}
     WHERE type IN ('ticket.created', 'ticket.updated', 'ticket.escalated')
       AND ticket_id != '' AND booking_code NOT IN ('', 'UNVERIFIED-CALLER')
       AND ts > now() - INTERVAL {DAYS} DAY
@@ -62,16 +64,18 @@ def grants_are_minimal(grants: list[str], database: str) -> bool:
 def provision(store: ClickHouseStore) -> dict[str, str]:
     """Creates the view and a fresh agent user that may read only the view. Returns its MCP server environment."""
     db = _ident(store.settings.database)
+    view, events = quote_ident(db, VIEW), quote_ident(db, EVENTS_TABLE)
     password = secrets.token_urlsafe(32)   # new on every start, never stored
     digest = hashlib.sha256(password.encode()).hexdigest()
     with store._lock:
         client = store.connect()
-        client.command(f"CREATE OR REPLACE VIEW `{db}`.`{VIEW}` DEFINER = CURRENT_USER SQL SECURITY DEFINER AS "
-                       + VIEW_SELECT.replace("{db}", f"`{db}`"))
+        client.command(f"CREATE OR REPLACE VIEW {view} DEFINER = CURRENT_USER SQL SECURITY DEFINER AS "
+                       + VIEW_SELECT.replace("{events}", events))
         # Recreated, so grants or roles someone added earlier do not survive.
         client.command(f"DROP USER IF EXISTS {AGENT_USER}")
-        client.command(f"CREATE USER {AGENT_USER} IDENTIFIED WITH sha256_hash BY '{digest}' DEFAULT ROLE NONE")
-        client.command(f"GRANT SELECT ON `{db}`.`{VIEW}` TO {AGENT_USER}")
+        client.command(f"CREATE USER {AGENT_USER} IDENTIFIED WITH sha256_hash BY %(digest)s DEFAULT ROLE NONE",
+                       parameters={"digest": digest})
+        client.command(f"GRANT SELECT ON {view} TO {AGENT_USER}")
         grants = [str(row[0]) for row in client.query(f"SHOW GRANTS FOR {AGENT_USER}").result_rows]
     if not grants_are_minimal(grants, db):
         raise RuntimeError(f"unexpected grants for {AGENT_USER}: {grants}")
@@ -81,7 +85,7 @@ def provision(store: ClickHouseStore) -> dict[str, str]:
 async def verify_denied(database: str) -> None:
     """Raises unless ClickHouse itself refuses the agent user the raw events."""
     try:
-        await mcp_client.clickhouse_agent_query(f"SELECT count() FROM `{database}`.`{EVENTS_TABLE}`")
+        await mcp_client.clickhouse_agent_query(f"SELECT count() FROM {quote_ident(database, EVENTS_TABLE)}")
     except mcp_client.McpToolError as exc:
         if "not enough privileges" in str(exc).lower() or "ACCESS_DENIED" in str(exc):
             return
@@ -97,7 +101,7 @@ async def setup(store: ClickHouseStore) -> None:
         _database = _ident(store.settings.database)
         await mcp_client.clickhouse_agent.connect()
         await verify_denied(_database)
-        await mcp_client.clickhouse_agent_query(f"SELECT * FROM `{_database}`.`{VIEW}` LIMIT 1")
+        await mcp_client.clickhouse_agent_query(f"SELECT * FROM {quote_ident(_database, VIEW)} LIMIT 1")
         _ready = True
         print("[mcp] clickhouse_agent ready: one anonymous view, raw data refused", flush=True)
     except Exception as exc:
@@ -120,7 +124,7 @@ async def case_patterns(problem_type: Any) -> dict[str, Any]:
         return {"ok": False, "error": "Case patterns are not available right now. Continue without them."}
     try:
         # Constant SQL: the problem type is matched here, not in the query.
-        rows = await mcp_client.clickhouse_agent_query(f"SELECT * FROM `{_database}`.`{VIEW}`")
+        rows = await mcp_client.clickhouse_agent_query(f"SELECT * FROM {quote_ident(_database, VIEW)}")
         row = next((r for r in rows if r.get("problem_type") == problem_type), None)
         if row is None:
             return {"ok": True, "enough_data": False, "note": "Too few cases for an anonymous total."}

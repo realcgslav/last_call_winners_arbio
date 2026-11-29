@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+import threading
+from types import SimpleNamespace
 
 import pytest
 
@@ -94,3 +96,31 @@ def test_view_exposes_no_identifying_column():
     columns = ai.VIEW_SELECT.split("FROM (")[0]
     for word in ("booking", "ticket", "payload", "call_id", "ts"):
         assert word not in columns
+
+
+@pytest.mark.parametrize("name", ["arbio`; DROP USER x", "a.b", "", "x y"])
+def test_names_that_are_not_plain_identifiers_are_refused(name):
+    from app.analytics import quote_ident
+    with pytest.raises(ValueError):
+        quote_ident("arbio", name)
+
+
+def test_provision_binds_the_password_hash_and_quotes_every_name():
+    class Client:
+        def __init__(self):
+            self.sent = []
+
+        def command(self, sql, parameters=None):
+            self.sent.append((sql, parameters))
+
+        def query(self, sql):
+            return SimpleNamespace(result_rows=[(f"GRANT SELECT ON arbio.{ai.VIEW} TO {ai.AGENT_USER}",)])
+
+    client = Client()
+    store = SimpleNamespace(settings=SimpleNamespace(database="arbio"), _lock=threading.Lock(),
+                            connect=lambda: client)
+    env = ai.provision(store)
+    create_user = next((sql, p) for sql, p in client.sent if sql.startswith("CREATE USER"))
+    assert "%(digest)s" in create_user[0] and len(create_user[1]["digest"]) == 64
+    assert env["CLICKHOUSE_PASSWORD"] not in json.dumps(client.sent)
+    assert all("`arbio`.`" in sql for sql, _ in client.sent if sql.startswith(("CREATE OR REPLACE VIEW", "GRANT")))
