@@ -1,0 +1,16 @@
+[
+  {
+    "id": "eml-f1e700000001",
+    "receivedAt": "2026-11-28T07:30:00+01:00",
+    "from": "ops@example.test",
+    "to": [
+      "central-ops@example.test"
+    ],
+    "cc": [],
+    "subject": "Testhof: gas pressure work today",
+    "body": "Gas pressure checks in Beispielweg 1 between 09:00 and 12:00.",
+    "attachments": [],
+    "read": false,
+    "mailbox": "central_ops"
+  }
+]

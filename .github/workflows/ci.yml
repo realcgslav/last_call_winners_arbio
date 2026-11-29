@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt ruff==0.17.6 pip-audit==2.10.1
+      - name: Lint
+        run: ruff check .
+      - name: Tests (offline; Arbio's data pack is not in the repo, so tests that need it are skipped)
+        run: python -m pytest -q -rs
+      - name: Dependency audit
+        run: pip-audit -r requirements.txt

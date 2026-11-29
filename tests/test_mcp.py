@@ -5,7 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from app import mcp_client, web_search as ws
+from app import mcp_client
+from app import web_search as ws
 from app.analytics import ClickHouseSettings, ClickHouseStore
 
 

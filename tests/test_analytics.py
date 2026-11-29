@@ -1,9 +1,23 @@
 """Offline tests for the ClickHouse data-pack loader (no ClickHouse server needed)."""
 
 import json
+from pathlib import Path
 
-from app.analytics import (DATA_DIR, ClickHouseSettings, build_tables, collections_from_file, event_row,
-                           flatten, infer_columns, load_data_pack)
+import pytest
+
+from app import arbio_data
+from app.analytics import (
+    DATA_DIR,
+    ClickHouseSettings,
+    build_tables,
+    collections_from_file,
+    event_row,
+    flatten,
+    infer_columns,
+    load_data_pack,
+)
+
+FIXTURE_PACK = Path(__file__).resolve().parent / "fixtures" / "pack"   # synthetic, same schema as Arbio's pack
 
 
 def test_flatten_nests_objects_and_keeps_lists():
@@ -25,14 +39,20 @@ def test_infer_columns_types():
                     "s": "Nullable(String)", "mixed": "Nullable(String)"}
 
 
-def test_smart_locks_split_into_devices_and_codes():
-    colls = collections_from_file(DATA_DIR / "smart_locks.json")
+# The loader runs on the synthetic pack everywhere, and on Arbio's pack too when it is installed.
+PACKS = [FIXTURE_PACK] + ([DATA_DIR] if arbio_data.available() else [])
+
+
+@pytest.mark.parametrize("pack_dir", PACKS)
+def test_smart_locks_split_into_devices_and_codes(pack_dir):
+    colls = collections_from_file(pack_dir / "smart_locks.json")
     assert set(colls) == {"smart_locks_devices", "smart_locks_accesscodes"}
 
 
-def test_whole_data_pack_matches_meta_counts():
-    tables = load_data_pack()
-    meta = json.loads((DATA_DIR / "_meta.json").read_text(encoding="utf-8"))["counts"]
+@pytest.mark.parametrize("pack_dir", PACKS)
+def test_whole_data_pack_matches_meta_counts(pack_dir):
+    tables = load_data_pack(data_dir=pack_dir)
+    meta = json.loads((pack_dir / "_meta.json").read_text(encoding="utf-8"))["counts"]
     for file, count in meta.items():
         stem = file.removesuffix(".json")
         if isinstance(count, dict):
@@ -43,7 +63,7 @@ def test_whole_data_pack_matches_meta_counts():
     assert "pack_conversations__messages" in tables
     # data/ is not in git and its README is optional: every document that is there must be loaded.
     loaded = {d["name"] for d in tables["pack_documents"]}
-    on_disk = {str(p.relative_to(DATA_DIR.parent)) for p in DATA_DIR.rglob("*")
+    on_disk = {str(p.relative_to(pack_dir.parent)) for p in pack_dir.rglob("*")
                if p.is_file() and p.suffix.lower() in (".md", ".txt")}
     assert on_disk | {"HOW_WE_WORK.md", "SITUATIONS.md"} == loaded
     res = infer_columns(tables["pack_reservations"])

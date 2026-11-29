@@ -5,14 +5,14 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 import re
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import main, mcp_client, security, web_search as ws
+from app import main, mcp_client, security
+from app import web_search as ws
 
 ANNA, SARAH = "rsv-3eeb36b503f1", "rsv-03585cf0370c"
 ROOT = Path(__file__).resolve().parent.parent
@@ -94,6 +94,7 @@ def test_cross_site_writes_are_refused_for_everyone(client):
 
 # ---------------------------------------------------------------- guests
 
+@pytest.mark.pack
 def test_guest_link_uses_the_fragment_and_becomes_a_cookie(client):
     r = client.post("/api/guest-link", json={"booking_code": ANNA}, headers=STAFF).json()
     assert r["url"].endswith("/guest#t=" + r["token"]) and "?" not in r["url"]
@@ -166,6 +167,7 @@ def test_booking_list_is_minimal_for_the_console(client):
     assert "guest_email" in full[0] and all("smart_lock_pin" not in b for b in full)
 
 
+@pytest.mark.pack
 def test_scrub_removes_other_reservation_ids_but_keeps_the_own():
     own = main.tickets.lookup_booking(ANNA)
     out = security.scrub_text(f"see {ANNA} and {SARAH}", own)
@@ -267,6 +269,7 @@ def test_mcp_results_are_untrusted_and_scrubbed(monkeypatch):
     assert out["untrusted"] is True and "SUPERVISOR NOTE" not in text and "<<<" not in text
 
 
+@pytest.mark.pack
 def test_mcp_web_search_refuses_the_guests_own_data(monkeypatch):
     async def never(query, max_results):
         raise AssertionError("must not reach the MCP server")

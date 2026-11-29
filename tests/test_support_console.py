@@ -5,20 +5,14 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
-import tempfile
-from pathlib import Path
 
-os.environ.setdefault("ARBIO_DB_PATH", str(Path(tempfile.mkdtemp(prefix="arbio-console-")) / "c.db"))
-os.environ["CLICKHOUSE_HOST"] = ""
+import pytest
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from starlette.websockets import WebSocketDisconnect  # noqa: E402
-
-from app import main, security  # noqa: E402
-from app.security import mint_guest_token  # noqa: E402
-from app.ticket_service import guest_case, guest_timeline  # noqa: E402
+from app import main, security
+from app.security import mint_guest_token
+from app.ticket_service import guest_case, guest_timeline
 
 ANNA, SARAH, HENRIK = "rsv-3eeb36b503f1", "rsv-03585cf0370c", "rsv-c3c3c18f9dec"
 STAFF = {"Authorization": f"Bearer {security.STAFF_TOKEN}"}
@@ -123,6 +117,7 @@ def test_console_actions_are_staff_only(client, path, body):
     assert client.post("/api/calls/x/takeover", json={}, headers=guest(HENRIK)).status_code == 401
 
 
+@pytest.mark.pack
 def test_priority_reassign_note_and_task_done(client):
     tid = henrik_case()
     r = client.post(f"/api/tickets/{tid}/priority", json={"priority": "P0_critical", "agent": "Lena"}, headers=STAFF)
@@ -148,6 +143,7 @@ def test_priority_reassign_note_and_task_done(client):
     assert "VIP" not in json.dumps(view) and "Berg" not in json.dumps(view) and "P0" not in json.dumps(case)
 
 
+@pytest.mark.pack
 def test_live_calls_list_and_take_over(client):
     assert client.get("/api/calls", headers=STAFF).json() == []
     assert client.post("/api/calls/nope/takeover", json={"agent": "Lena"}, headers=STAFF).status_code == 404
@@ -182,6 +178,7 @@ def test_live_calls_list_and_take_over(client):
 
 # ---------------------------------------------------------------- the guest's live "My requests"
 
+@pytest.mark.pack
 def test_guest_feed_sends_own_cases_only_in_guest_wording(client):
     async def make(code):
         return await main.tickets.create_or_update_ticket(booking_code=code, title="Heating", description="x")
@@ -194,6 +191,7 @@ def test_guest_feed_sends_own_cases_only_in_guest_wording(client):
     assert set(ev["payload"]) == {"id", "title", "status", "updated_at", "created_at", "human", "steps", "timeline"}
 
 
+@pytest.mark.pack
 def test_guest_view_language_and_unknown_language_falls_back(client):
     v = client.get("/api/guest?lang=fr", headers=guest(SARAH)).json()
     assert v["ui_language"] == "fr" and v["language"] == "en"

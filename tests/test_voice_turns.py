@@ -12,8 +12,15 @@ import asyncio
 import time
 from types import SimpleNamespace
 
+import pytest
+
 from app.decision_engine import DecisionOutcome
-from tests.test_live_guards import HENRIK, FakeEngine, FakeSession, outcome, session, ts  # noqa: F401  (ts is a fixture)
+from tests.test_live_guards import HENRIK, FakeEngine, FakeSession, make_ticket_system, outcome, session
+
+
+@pytest.fixture
+def ts(tmp_path, monkeypatch):
+    return make_ticket_system(tmp_path, monkeypatch)
 
 
 def msg(**content):
@@ -119,6 +126,7 @@ def test_handoff_waits_for_the_end_of_the_current_reply_and_is_said_once(ts):
     assert len(turns) == 1 and "HANDOFF NOW" in turns[0] and "do not repeat" in turns[0]
 
 
+@pytest.mark.pack
 def test_honesty_correction_is_one_short_continuation_and_never_talks_over_a_new_guest_turn(ts):
     c = session(ts, HENRIK, mode="voice")
     c.engine = FakeEngine()
@@ -200,6 +208,7 @@ def test_back_office_news_waits_until_mia_is_silent_and_the_guest_paused(ts):
     assert len(turns) == 1 and "14:00" in turns[0]
 
 
+@pytest.mark.pack
 def test_a_reply_that_only_announces_work_is_followed_by_the_work_once(ts):
     c = session(ts, HENRIK, mode="voice")
     c.transcript.append(("guest", "so when does someone come?"))

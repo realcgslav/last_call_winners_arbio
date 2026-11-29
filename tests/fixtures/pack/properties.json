@@ -1,0 +1,49 @@
+[
+  {
+    "resourceId": "prp-c0000000c001",
+    "layer": "city",
+    "pmsId": "9001",
+    "idReference": "CITY-TEST",
+    "parent": null,
+    "city": "Berlin",
+    "country": "DE",
+    "nearby": [],
+    "operationalInfo": {
+      "notes": null,
+      "faqs": []
+    }
+  },
+  {
+    "resourceId": "prp-c0000000p001",
+    "layer": "property",
+    "pmsId": "9001.9101",
+    "idReference": "PROP-TEST",
+    "parent": "9001",
+    "sku": "TST",
+    "city": "Berlin",
+    "country": "DE",
+    "nearby": [],
+    "profile": {
+      "name": "Testhof",
+      "address": {
+        "city": "Berlin",
+        "street": "Beispielweg",
+        "houseNumber": "1",
+        "zipCode": "10000",
+        "fullAddress": "Beispielweg 1, 10000 Berlin"
+      }
+    },
+    "accessInfo": {
+      "checkInSteps": []
+    },
+    "operationalInfo": {
+      "notes": "Synthetic building for tests.",
+      "faqs": [
+        {
+          "title": "Heating",
+          "description": "The heating is a gas boiler in each flat."
+        }
+      ]
+    }
+  }
+]

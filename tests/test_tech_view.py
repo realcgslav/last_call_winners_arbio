@@ -4,25 +4,18 @@ model choice and timings, and the ClickHouse sink's batch report (no loop, no co
 from __future__ import annotations
 
 import asyncio
-import os
-import tempfile
-from pathlib import Path
 from types import SimpleNamespace
 
-os.environ.setdefault("ARBIO_DB_PATH", str(Path(tempfile.mkdtemp(prefix="arbio-tech-")) / "t.db"))
-os.environ["CLICKHOUSE_HOST"] = ""
+import pytest
+from fastapi.testclient import TestClient
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-
-from app import live_agent, main, security  # noqa: E402
-from app.analytics import ClickHouseEventSink, sink_view  # noqa: E402
-from app.case_worker import CaseWorker  # noqa: E402
-from app.config import get_settings  # noqa: E402
-from app.live_agent import CallSession, telemetry_text  # noqa: E402
-from app.ticket_service import OpsEventHub, TicketSystem  # noqa: E402
-
-from tests.test_live_guards import FakeEngine, FakeSession, FakeWS  # noqa: E402
+from app import live_agent, main, security
+from app.analytics import ClickHouseEventSink, sink_view
+from app.case_worker import CaseWorker
+from app.config import get_settings
+from app.live_agent import CallSession, telemetry_text
+from app.ticket_service import OpsEventHub, TicketSystem
+from tests.test_live_guards import FakeEngine, FakeSession, FakeWS
 
 HENRIK = "rsv-c3c3c18f9dec"
 
@@ -60,6 +53,7 @@ def test_tech_page_is_staff_only():
 
 # ---------------------------------------------------------------- call telemetry
 
+@pytest.mark.pack
 def test_guest_and_agent_turns_are_published_short_and_scrubbed(ts):
     c = session(ts)
     q = ts.event_hub.subscribe()
@@ -163,6 +157,7 @@ def test_sink_reports_each_batch_once():
 
 def test_ops_snapshot_lists_the_calls_already_running(monkeypatch):
     import json
+
     from app import live_agent as la
     fake = SimpleNamespace(call_id="call-x", mode="voice", booking={"booking_code": HENRIK, "guest_name": "Henrik",
                                                                      "smart_lock_pin": "4711"},

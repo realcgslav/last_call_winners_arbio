@@ -1,0 +1,55 @@
+[
+  {
+    "_id": "p-team-cleaning",
+    "type": "Team",
+    "name": "CleanCrew Berlin",
+    "description": "Cleaning partner, Berlin.",
+    "parent": null,
+    "attributes": {
+      "city": "Berlin",
+      "availability": "every day 08:00 to 18:00",
+      "company": "CleanCrew Berlin"
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "p-cleaner-1",
+    "type": "Cleaner",
+    "name": "Nora Testova",
+    "description": "Cleaner.",
+    "parent": "p-team-cleaning",
+    "attributes": {
+      "city": "Berlin",
+      "availability": "every day except Wed"
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "p-tech-1",
+    "type": "Technician",
+    "name": "Rohrblitz Probe",
+    "description": "Heating and plumbing, Berlin.",
+    "parent": null,
+    "attributes": {
+      "city": "Berlin",
+      "availability": "Mon to Fri 07:00 to 16:00",
+      "company": "Rohrblitz Probe GmbH"
+    },
+    "contacts": [],
+    "status": "active"
+  },
+  {
+    "_id": "p-emp-1",
+    "type": "Employee",
+    "name": "Kai Beispiel",
+    "description": "Guest Communication.",
+    "parent": null,
+    "attributes": {
+      "city": "Berlin"
+    },
+    "contacts": [],
+    "status": "active"
+  }
+]

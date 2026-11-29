@@ -8,17 +8,28 @@ Turns the pack's reservations, units, locks and knowledge into the flat
 from __future__ import annotations
 
 import json
+import os
 import re
+from datetime import datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+from app.config import BASE_DIR  # also loads .env
+
+# Arbio's data pack is not part of the repository (see README, "Data pack"). ARBIO_DATA_DIR points elsewhere,
+# e.g. at the synthetic pack in tests/fixtures/pack.
+DATA_DIR = Path(os.getenv("ARBIO_DATA_DIR") or BASE_DIR / "data").resolve()
 SNAPSHOT_DATE = "2026-11-28"
 CLEANING_PARTNER = {"Berlin": "CleanCrew Berlin", "Wien": "Sauber & Co Wien"}
 
 
+class DataPackMissing(FileNotFoundError):
+    """A tool needed Arbio's data pack, which is not installed (the app then runs on its built-in sample bookings)."""
+
+
 def available() -> bool:
+    """True when the data pack is installed; without it the app runs on the small built-in sample bookings."""
     return (DATA_DIR / "reservations.json").exists()
 
 
@@ -60,6 +71,8 @@ def without_vendor_names(obj: Any) -> Any:
 
 @lru_cache(maxsize=1)
 def _pack() -> dict[str, Any]:
+    if not available():
+        raise DataPackMissing(f"Arbio's data pack is not installed in {DATA_DIR} (see README, 'Data pack')")
     load = lambda name: json.loads((DATA_DIR / f"{name}.json").read_text(encoding="utf-8"))
     pack = {
         name: load(name)
@@ -303,7 +316,7 @@ def flat_context(booking_code: str, issue: str = "") -> dict[str, Any]:
     for k in pack["knowledge"]:
         if k["status"] != "published":
             continue
-        if not any(l["resourceId"] in chain_ids for l in k["links"]):
+        if not any(link["resourceId"] in chain_ids for link in k["links"]):
             continue
         rev = k["latestRevision"]
         overlap = len(q & _words(rev["title"] + " " + rev["bodyMarkdown"] + " " + " ".join(rev.get("tags") or [])))
@@ -334,8 +347,6 @@ def flat_context(booking_code: str, issue: str = "") -> dict[str, Any]:
 # who is staying, is the problem bigger than this flat, who can help today,
 # what does the calendar allow, which flat could the guest move to.
 # ---------------------------------------------------------------------------
-
-from datetime import datetime, timedelta
 
 SNAPSHOT = datetime.fromisoformat("2026-11-28T10:00:00+01:00")
 ACTIVE_STATES = {"booked", "confirmed", "pre_checkin", "during_stay"}

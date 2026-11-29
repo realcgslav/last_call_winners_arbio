@@ -1,6 +1,10 @@
 """Stay-change engine against the Arbio data pack (S06, S07). Offline."""
 
+import pytest
+
 from app import arbio_data as a
+
+pytestmark = pytest.mark.pack   # every test here reads facts from Arbio's data pack
 
 
 def test_late_checkout_limited_by_next_arrival_and_cleaning_time():

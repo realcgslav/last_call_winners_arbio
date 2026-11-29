@@ -5,7 +5,16 @@ from __future__ import annotations
 
 import asyncio
 
-from tests.test_live_guards import ARJUN, HENRIK, SARAH, guest_says, session, ts  # noqa: F401  (ts is a fixture)
+import pytest
+
+from tests.test_live_guards import ARJUN, HENRIK, SARAH, guest_says, make_ticket_system, session
+
+pytestmark = pytest.mark.pack   # every test here reads facts from Arbio's data pack
+
+
+@pytest.fixture
+def ts(tmp_path, monkeypatch):
+    return make_ticket_system(tmp_path, monkeypatch)
 
 
 async def open_case_with_work(ts, booking, title="Maintenance > Plumbing · tap"):

@@ -12,15 +12,21 @@ from __future__ import annotations
 import asyncio
 import json
 from datetime import datetime, timedelta
-from pathlib import Path
+from functools import lru_cache
 from typing import Any
 
+from app import arbio_data
 from app.case_worker import CaseWorker, parse_due
 from app.decision_engine import ArbioDecisionEngine
 from app.sim_clock import SNAPSHOT, clock
 from app.ticket_service import TicketSystem
 
-SITUATIONS = json.loads((Path(__file__).resolve().parent.parent / "data" / "situations.json").read_text(encoding="utf-8"))
+
+@lru_cache(maxsize=1)
+def situations_pack() -> list[dict[str, Any]]:
+    """The pack's situations.json; empty when the data pack is not installed (replay then offers nothing)."""
+    path = arbio_data.DATA_DIR / "situations.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
 class Replay:
@@ -37,15 +43,15 @@ class Replay:
 
     def situations(self) -> list[dict[str, Any]]:
         return [{"id": s["id"], "title": s["title"], "events": len(s["whatCanStillHappen"]),
-                 "booking": (s["refs"].get("reservationResourceIds") or [None])[0]} for s in SITUATIONS]
+                 "booking": (s["refs"].get("reservationResourceIds") or [None])[0]} for s in situations_pack()]
 
     async def start(self, ids: list[str], speed: float = 120) -> dict[str, Any]:
         speed = max(1.0, min(float(speed or 120), 600.0))
         ids = [str(i)[:16] for i in ids[:30]]
         await self.reset(clear_cases=False)
         self.user_paused = self.held = False
-        self.selected = [s["id"] for s in SITUATIONS if s["id"] in ids]
-        for s in SITUATIONS:
+        self.selected = [s["id"] for s in situations_pack() if s["id"] in ids]
+        for s in situations_pack():
             if s["id"] not in self.selected:
                 continue
             main = (s["refs"].get("reservationResourceIds") or [None])[0]

@@ -39,6 +39,10 @@ security.install_log_redaction()   # access logs: no tokens, no guest text from 
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
 settings = get_settings()
+if not settings.gemini_api_key:
+    # Fail fast with one actionable line instead of the SDK's stack trace: every channel needs Gemini.
+    raise SystemExit("GEMINI_API_KEY is not set. Copy .env.example to .env and put your Gemini API key there "
+                     "(or export GEMINI_API_KEY), then start again.")
 hub = OpsEventHub(max_subscribers=256)
 tickets = TicketSystem(settings.db_path, hub, settings.ai_credit_limit_eur)
 engine = ArbioDecisionEngine(settings)
@@ -230,6 +234,11 @@ async def announce_console() -> None:
               f"[security] Ops console: {base}/login", flush=True)
     else:
         print(f"[security] Ops console: {base}/login (staff secret = ARBIO_STAFF_TOKEN from .env)", flush=True)
+    from app import arbio_data
+    if not arbio_data.available():
+        print(f"[setup] Arbio's data pack was not found in {arbio_data.DATA_DIR}: running on the built-in sample "
+              "bookings, without day replay, stay changes or the staff schedule. Copy the pack into data/ "
+              "(README, 'Data pack') and restart for the full demo.", flush=True)
 
 
 @app.on_event("startup")
@@ -581,7 +590,7 @@ async def analytics_reload() -> dict:
     try:
         return {"tables": await asyncio.to_thread(clickhouse.load_data_pack)}
     except Exception as exc:
-        raise HTTPException(502, f"ClickHouse reload failed (ref {security.log_exception('analytics reload', exc)})")
+        raise HTTPException(502, f"ClickHouse reload failed (ref {security.log_exception('analytics reload', exc)})") from None
 
 
 @app.on_event("startup")

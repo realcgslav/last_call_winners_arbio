@@ -1,0 +1,41 @@
+{
+  "devices": [
+    {
+      "resourceId": "sml-f1e70000l0c1",
+      "provider": "vendor_t",
+      "deviceKind": "smart_lock",
+      "status": "online",
+      "batteryLevel": 81
+    },
+    {
+      "resourceId": "sml-f1e70000l0c2",
+      "provider": "vendor_t",
+      "deviceKind": "smart_lock",
+      "status": "online",
+      "batteryLevel": 9
+    }
+  ],
+  "accessCodes": [
+    {
+      "resourceId": "slc-f1e7000000c1",
+      "smartLockResourceId": "sml-f1e70000l0c1",
+      "reservationResourceId": "rsv-f1e700000001",
+      "code": "731904",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-f1e7000000c2",
+      "smartLockResourceId": "sml-f1e70000l0c2",
+      "reservationResourceId": "rsv-f1e700000002",
+      "code": "618253",
+      "status": "active"
+    },
+    {
+      "resourceId": "slc-f1e7000000c3",
+      "smartLockResourceId": "sml-f1e70000l0c1",
+      "reservationResourceId": "rsv-f1e700000003",
+      "code": "905517",
+      "status": "expired"
+    }
+  ]
+}

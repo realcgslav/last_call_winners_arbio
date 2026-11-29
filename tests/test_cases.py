@@ -8,14 +8,16 @@ from app.ticket_service import OpsEventHub, TicketSystem
 def test_parallel_creation_gives_one_case(tmp_path):
     ts = TicketSystem(tmp_path / "t.db", OpsEventHub())
 
+    code = ts.list_bookings()[0]["booking_code"]   # any seeded booking: the data pack's or the built-in samples
+
     async def run():
         kw = dict(title="Heating", description="x", resolution_path="utilities_maintenance", status="in_progress")
-        ids = await asyncio.gather(*[ts.ensure_case("rsv-3eeb36b503f1", **kw) for _ in range(5)])
+        ids = await asyncio.gather(*[ts.ensure_case(code, **kw) for _ in range(5)])
         return ids
 
     ids = asyncio.run(run())
     assert len(set(ids)) == 1
-    assert len(ts.open_cases("rsv-3eeb36b503f1")) == 1
+    assert len(ts.open_cases(code)) == 1
 
 
 def test_update_keeps_specific_title_and_appends(tmp_path):

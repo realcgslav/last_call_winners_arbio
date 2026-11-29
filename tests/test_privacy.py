@@ -5,7 +5,8 @@ import json
 
 import pytest
 
-from app import arbio_data as a, security
+from app import arbio_data as a
+from app import security
 from app.live_agent import MAX_LOOKUPS, CallSession
 from app.ticket_service import OpsEventHub, TicketSystem
 
@@ -141,6 +142,7 @@ def test_unknown_callers_do_not_share_a_case(ts):
 
 # ---------- other guests' data ----------
 
+@pytest.mark.pack
 def test_neighbours_are_counted_not_quoted():
     w = a.wider_problem(S04, "no hot water, radiators cold")
     text = json.dumps(w, ensure_ascii=False)
@@ -153,6 +155,7 @@ def test_neighbours_are_counted_not_quoted():
             assert name not in text
 
 
+@pytest.mark.pack
 def test_redaction_keeps_the_own_guest():
     res = a._pack()["reservations"]
     own = a._reservation(S04)["guest"]["fullName"]

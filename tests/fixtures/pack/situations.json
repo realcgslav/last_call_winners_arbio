@@ -1,0 +1,20 @@
+[
+  {
+    "id": "T01",
+    "title": "The boiler shows E9",
+    "whatIsGoingOn": "Mara Quist reports no heating in Testhof Loft 1.",
+    "refs": {
+      "reservationResourceIds": [
+        "rsv-f1e700000001"
+      ]
+    },
+    "whatCanStillHappen": [
+      {
+        "at": "2026-11-28T11:00:00+01:00",
+        "kind": "guest_message",
+        "by": "Mara Quist",
+        "text": "Still cold, any news?"
+      }
+    ]
+  }
+]

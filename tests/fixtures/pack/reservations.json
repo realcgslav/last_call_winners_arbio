@@ -1,0 +1,95 @@
+[
+  {
+    "resourceId": "rsv-f1e700000001",
+    "isCurrent": true,
+    "externalId": "RSV-F1X700000001",
+    "unitResourceId": "unt-f1e7000000a1",
+    "channelName": "direct",
+    "listingName": "Testhof",
+    "lifecycleState": "during_stay",
+    "paymentState": "paid",
+    "arrivalDate": "2026-11-26",
+    "departureDate": "2026-12-01",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 480.0,
+    "totalPaid": 480.0,
+    "guest": {
+      "fullName": "Mara Quist",
+      "email": "mara.quist@example.test",
+      "phone": "+49 151 0000 1111",
+      "preferredLanguage": "en",
+      "composition": {
+        "adults": 2,
+        "children": 1,
+        "infants": 0
+      },
+      "country": "NL"
+    },
+    "operationalData": {
+      "guestNotes": "Travels with a toddler."
+    }
+  },
+  {
+    "resourceId": "rsv-f1e700000002",
+    "isCurrent": true,
+    "externalId": "RSV-F1X700000002",
+    "unitResourceId": "unt-f1e7000000b2",
+    "channelName": "direct",
+    "listingName": "Testhof",
+    "lifecycleState": "during_stay",
+    "paymentState": "paid",
+    "arrivalDate": "2026-11-27",
+    "departureDate": "2026-11-30",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 480.0,
+    "totalPaid": 480.0,
+    "guest": {
+      "fullName": "Tobias Fenn",
+      "email": "tobias.fenn@example.test",
+      "phone": "+49 151 0000 2222",
+      "preferredLanguage": "de",
+      "composition": {
+        "adults": 1,
+        "children": 0,
+        "infants": 0
+      },
+      "country": "DE"
+    },
+    "operationalData": {
+      "guestNotes": null
+    }
+  },
+  {
+    "resourceId": "rsv-f1e700000003",
+    "isCurrent": true,
+    "externalId": "RSV-F1X700000003",
+    "unitResourceId": "unt-f1e7000000a1",
+    "channelName": "direct",
+    "listingName": "Testhof",
+    "lifecycleState": "checked_out",
+    "paymentState": "paid",
+    "arrivalDate": "2026-11-12",
+    "departureDate": "2026-11-15",
+    "checkInTime": "15:00",
+    "checkOutTime": "11:00",
+    "totalPrice": 480.0,
+    "totalPaid": 480.0,
+    "guest": {
+      "fullName": "Ilse Varga",
+      "email": "ilse.varga@example.test",
+      "phone": "+43 660 0000 333",
+      "preferredLanguage": "de",
+      "composition": {
+        "adults": 2,
+        "children": 0,
+        "infants": 0
+      },
+      "country": "AT"
+    },
+    "operationalData": {
+      "guestNotes": null
+    }
+  }
+]

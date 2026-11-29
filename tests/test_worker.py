@@ -26,7 +26,7 @@ def test_unknown_due_is_not_chased():
 
 
 def test_quick_vs_serious_model_routing():
-    from app.case_worker import pick_model, MODEL_QUICK, MODEL_SERIOUS
+    from app.case_worker import MODEL_QUICK, MODEL_SERIOUS, pick_model
     assert pick_model({"kind": "task_overdue"}, None, None) == MODEL_QUICK
     assert pick_model({"kind": "guest_message"}, "ok", "P3_normal") == MODEL_QUICK
     assert pick_model({"kind": "guest_message"}, "heated", "P2_high") == MODEL_SERIOUS

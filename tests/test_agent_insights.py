@@ -5,7 +5,8 @@ import json
 
 import pytest
 
-from app import agent_insights as ai, mcp_client
+from app import agent_insights as ai
+from app import mcp_client
 
 ROW = {"problem_type": "access_lockout", "cases": 10, "resolved_pct": 80, "to_person_pct": 10, "urgent_pct": 60,
        "guest_name": "Anna Secret"}

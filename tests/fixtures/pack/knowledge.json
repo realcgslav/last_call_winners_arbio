@@ -1,0 +1,37 @@
+[
+  {
+    "resourceId": "kno-f1e700000001",
+    "status": "published",
+    "aiEligible": true,
+    "latestRevision": {
+      "title": "Testhof boiler resets",
+      "bodyMarkdown": "The Testotherm boilers show E9 after a pressure drop. Rohrblitz Probe fixed it last time. Tobias Fenn in Studio 2 reported the same once.",
+      "tags": [
+        "heating",
+        "boiler"
+      ],
+      "createdAt": "2026-10-01T09:00:00+02:00"
+    },
+    "links": [
+      {
+        "resourceId": "prp-c0000000p001"
+      }
+    ]
+  },
+  {
+    "resourceId": "kno-f1e700000002",
+    "status": "draft",
+    "aiEligible": false,
+    "latestRevision": {
+      "title": "Draft note",
+      "bodyMarkdown": "Not published.",
+      "tags": [],
+      "createdAt": "2026-10-02T09:00:00+02:00"
+    },
+    "links": [
+      {
+        "resourceId": "prp-c0000000p001"
+      }
+    ]
+  }
+]

@@ -1,0 +1,29 @@
+[project]
+name = "arbio-mia"
+version = "0.1.0"
+description = "Mia: voice-first guest support agent for Arbio (BIG BERLIN HACK 2026)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "pack: needs Arbio's real data pack in data/ (skipped when it is not installed)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = [".venv", "swarm/runs"]
+
+[tool.ruff.lint]
+# pycodestyle errors, pyflakes, bugbear, pyupgrade. Long lines are not reformatted (E501): the code keeps one
+# rule per line on purpose. Lambdas bound to names (E731) are used for tiny local loaders. FastAPI's Depends()
+# in defaults is the framework's idiom (B008).
+select = ["E", "F", "W", "B", "UP"]
+ignore = ["E501", "E731", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# Being edited for the demo rehearsal in parallel; cleaned up when that work is merged.
+"app/live_agent.py" = ["UP037", "B905"]
+"app/case_worker.py" = ["F401"]
+"app/scheduler.py" = ["F401"]

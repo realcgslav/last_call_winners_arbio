@@ -9,6 +9,8 @@ from app import scheduler as S
 from app.scheduler import Request
 from app.ticket_service import OpsEventHub, TicketSystem
 
+pytestmark = pytest.mark.pack   # people, hours and planned jobs come from Arbio's data pack
+
 SARAH, HENRIK, ANNA, CAMILLE, ARJUN, EMMA = ("rsv-03585cf0370c", "rsv-c3c3c18f9dec", "rsv-3eeb36b503f1",
                                              "rsv-02979f46a940", "rsv-42e3c5922f83", "rsv-a461f8854adb")
 T0 = datetime.fromisoformat("2026-11-28T10:00:00+01:00")   # Saturday, snapshot

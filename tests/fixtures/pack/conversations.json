@@ -1,0 +1,27 @@
+[
+  {
+    "id": "cnv-f1e700000001",
+    "source": "direct",
+    "externalId": "X1",
+    "externalReservationId": "RSV-F1X700000001",
+    "reservationResourceId": "rsv-f1e700000001",
+    "listingId": "unt-f1e7000000a1",
+    "type": "guest",
+    "recipientEmail": "mara.quist@example.test",
+    "recipientName": "Mara Quist",
+    "hostEmail": "host@example.test",
+    "guestEmail": "mara.quist@example.test",
+    "hasUnreadMessages": false,
+    "messageSentOn": "2026-11-28T08:00:00+01:00",
+    "messageReceivedOn": null,
+    "latestActivityAt": "2026-11-28T08:00:00+01:00",
+    "organisationId": "org-test",
+    "messages": [
+      {
+        "from": "guest",
+        "at": "2026-11-28T08:00:00+01:00",
+        "text": "The heating is off."
+      }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+[
+  {
+    "jobId": "job-f1e7000001",
+    "listingExternalId": "TESTHOF-LOFT-1",
+    "unitResourceId": "unt-f1e7000000a1",
+    "reservationResourceId": "rsv-f1e700000001",
+    "name": "Boiler repair",
+    "department": "maintenance",
+    "status": "not_started",
+    "statusName": "Not started",
+    "scheduledDate": "2026-11-28",
+    "scheduledTime": "14:00",
+    "finishedAt": null,
+    "assignees": [
+      "Rohrblitz Probe"
+    ],
+    "notes": "Bring a pressure gauge."
+  }
+]

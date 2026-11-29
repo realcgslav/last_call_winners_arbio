@@ -29,9 +29,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from app.arbio_data import DATA_DIR
 from app.config import BASE_DIR  # also loads .env
 
-DATA_DIR = BASE_DIR / "data"
 EXTRA_DOCS = [BASE_DIR / "HOW_WE_WORK.md", BASE_DIR / "SITUATIONS.md"]
 ID_KEYS = ("resourceId", "_id", "id", "jobId")
 EVENTS_TABLE = "mia_events"
@@ -58,7 +58,7 @@ class ClickHouseSettings:
         return bool(self.host)
 
     @classmethod
-    def from_env(cls) -> "ClickHouseSettings":
+    def from_env(cls) -> ClickHouseSettings:
         secure = os.getenv("CLICKHOUSE_SECURE", "0").strip().lower() in ("1", "true", "yes")
         return cls(
             host=os.getenv("CLICKHOUSE_HOST", "").strip(),
@@ -358,7 +358,7 @@ class ClickHouseStore:
     def query(self, sql: str) -> list[dict[str, Any]]:
         with self._lock:
             res = self.connect().query(sql)
-        return [dict(zip(res.column_names, row)) for row in res.result_rows]
+        return [dict(zip(res.column_names, row, strict=True)) for row in res.result_rows]
 
     async def read(self, sql: str) -> tuple[list[dict[str, Any]], str]:
         """Rows through the read-only ClickHouse MCP server, or directly when that server is not available."""

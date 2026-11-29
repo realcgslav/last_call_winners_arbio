@@ -6,22 +6,16 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
-import tempfile
 import time
-from pathlib import Path
 from types import SimpleNamespace
 
-os.environ.setdefault("ARBIO_DB_PATH", str(Path(tempfile.mkdtemp(prefix="arbio-live-")) / "l.db"))
-os.environ["CLICKHOUSE_HOST"] = ""
+import pytest
 
-import pytest  # noqa: E402
-
-from app import live_agent  # noqa: E402
-from app.config import get_settings  # noqa: E402
-from app.decision_engine import DecisionOutcome  # noqa: E402
-from app.live_agent import CallSession  # noqa: E402
-from app.ticket_service import OpsEventHub, TicketSystem  # noqa: E402
+from app import live_agent
+from app.config import get_settings
+from app.decision_engine import DecisionOutcome
+from app.live_agent import CallSession
+from app.ticket_service import OpsEventHub, TicketSystem
 
 HENRIK, SARAH, ANNA, ARJUN = "rsv-c3c3c18f9dec", "rsv-03585cf0370c", "rsv-3eeb36b503f1", "rsv-42e3c5922f83"
 
@@ -70,10 +64,15 @@ class FakeEngine:
         raise AssertionError("not in these tests")
 
 
-@pytest.fixture
-def ts(tmp_path, monkeypatch):
+def make_ticket_system(tmp_path, monkeypatch) -> TicketSystem:
+    """A fresh ticket system with one cleaner per partner (forces contention); shared by the live-call test modules."""
     monkeypatch.setenv("ARBIO_RESOURCE_CAPACITY", "1")
     return TicketSystem(tmp_path / "t.db", OpsEventHub(), 75)
+
+
+@pytest.fixture
+def ts(tmp_path, monkeypatch):
+    return make_ticket_system(tmp_path, monkeypatch)
 
 
 def session(ts, booking=HENRIK, mode="text"):
@@ -113,6 +112,7 @@ def texts(c):
 
 # ---------------------------------------------------------------- 1. book only on a clear yes
 
+@pytest.mark.pack
 def test_book_service_needs_a_clear_yes_after_the_offer(ts):
     c = session(ts)
 
@@ -172,6 +172,7 @@ def test_stay_change_needs_a_yes(ts):
         assert no["ok"] is False and yes["ok"]
 
 
+@pytest.mark.pack
 def test_goodwill_must_be_offered_then_accepted(ts):
     c = session(ts, SARAH)
 
@@ -187,6 +188,7 @@ def test_goodwill_must_be_offered_then_accepted(ts):
     assert direct["ok"] is False and ok["ok"] and ok["credit_eur"] == 30
 
 
+@pytest.mark.pack
 def test_yes_without_a_booking_gets_a_nudge(ts):
     c = session(ts)
 
@@ -205,6 +207,7 @@ def test_yes_without_a_booking_gets_a_nudge(ts):
 
 # ---------------------------------------------------------------- 3. cancel
 
+@pytest.mark.pack
 def test_cancel_service_needs_the_guest_to_ask_and_frees_the_slot(ts):
     c = session(ts)
 
@@ -227,6 +230,7 @@ def test_cancel_service_needs_the_guest_to_ask_and_frees_the_slot(ts):
 
 # ---------------------------------------------------------------- 13. Arbio's fault is rule-based
 
+@pytest.mark.pack
 def test_free_dispatch_only_with_fault_evidence(ts):
     c = session(ts, ANNA)
 
@@ -345,6 +349,7 @@ def test_conversation_ended_for_misuse_is_ended_not_transferred(ts):
 
 # ---------------------------------------------------------------- 7. reply watchdog and reconnect
 
+@pytest.mark.pack
 def test_watchdog_nudges_then_falls_back(ts, monkeypatch):
     c = session(ts)
     monkeypatch.setattr(live_agent, "REPLY_NUDGE_S", 0.0)
@@ -380,6 +385,7 @@ def test_tool_results_lost_in_a_drop_are_replayed(ts):
 
 # ---------------------------------------------------------------- 9. memory
 
+@pytest.mark.pack
 def test_memory_is_saved_every_turn_and_flagged_calls_are_not_facts(ts):
     c1 = session(ts, SARAH)
     c1.transcript = [("guest", "there is smoke in the kitchen!"), ("agent", "Leave the flat and call 112 now.")]
@@ -452,6 +458,7 @@ def test_written_reply_drops_internal_monologue_repeats_and_a_second_language(ts
     assert "Guest Experience" not in said and said.count("Oui, vous pouvez") == 1
 
 
+@pytest.mark.pack
 def test_case_worker_fault_gate_cancel_gate_and_fallback_reply(ts):
     from app.case_worker import CaseWorker
     w = CaseWorker(get_settings(), ts, FakeEngine())
@@ -477,6 +484,7 @@ def test_case_worker_fault_gate_cancel_gate_and_fallback_reply(ts):
     assert ts.messages(ANNA)[-1]["direction"] == "out"
 
 
+@pytest.mark.pack
 def test_yes_with_a_practical_question_is_a_yes_and_the_closest_offer_counts(ts):
     c = session(ts, "rsv-a461f8854adb")     # Emma, arrives today; the previous guest leaves 10:00
 
@@ -567,6 +575,7 @@ def test_locksmith_tasks_are_deduplicated(ts):
     assert len(tasks) == 1 and tasks[0]["metadata"]["due"] == "today 12:00"
 
 
+@pytest.mark.pack
 def test_past_stay_caller_can_switch_to_their_own_current_booking_only(ts):
     past = "rsv-4008fed7aa7f"   # Owen, stay over
     c = session(ts, past)
@@ -615,6 +624,7 @@ def test_guests_see_only_guest_safe_steps(ts):
     assert "Nasz zespół techniczny" in sent and "dziś do 11:30" in sent
 
 
+@pytest.mark.pack
 def test_vendor_names_never_reach_the_model_and_photo_requests_never_reach_the_guest(ts):
     c = session(ts, ANNA)
 
@@ -659,6 +669,7 @@ def test_short_english_insult_on_a_german_booking_is_answered_in_english(ts):
     assert "set a boundary" in note and "Reply in English" in note
 
 
+@pytest.mark.pack
 def test_case_worker_never_sends_its_own_thinking_or_vendor_names_to_the_guest(ts):
     from app.case_worker import CaseWorker
     w = CaseWorker(get_settings(), ts, FakeEngine())

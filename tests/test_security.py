@@ -5,24 +5,17 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 import re
-import tempfile
 import time
 from pathlib import Path
 from types import SimpleNamespace
 
-_TMP = tempfile.mkdtemp(prefix="arbio-sec-")
-os.environ["ARBIO_DB_PATH"] = str(Path(_TMP) / "sec.db")
-os.environ["CLICKHOUSE_HOST"] = ""          # analytics off (never the user's cloud DB)
+import pytest
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 
-import pytest  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
-from starlette.websockets import WebSocketDisconnect  # noqa: E402
-
-from app import arbio_data, security  # noqa: E402
-from app import main  # noqa: E402
-from app.security import mint_guest_token, verify_guest_token  # noqa: E402
+from app import arbio_data, main, security
+from app.security import mint_guest_token, verify_guest_token
 
 ANNA, SARAH, HENRIK, ARJUN = "rsv-3eeb36b503f1", "rsv-03585cf0370c", "rsv-c3c3c18f9dec", "rsv-42e3c5922f83"
 PAST = "rsv-638f9650661e"          # Emily Taylor, stay over
@@ -95,6 +88,7 @@ def test_staff_endpoints_refuse_anonymous_and_guests(client, method, path, body)
     assert client.request(method, path, json=body, headers={"Authorization": "Bearer wrong"}).status_code == 401
 
 
+@pytest.mark.pack
 def test_staff_token_works_and_bookings_have_no_door_codes(client):
     r = client.get("/api/bookings", headers=STAFF)
     assert r.status_code == 200 and len(r.json()) > 10
@@ -125,6 +119,7 @@ def test_health_is_minimal_without_auth(client):
     assert "live_model" in client.get("/api/health", headers=STAFF).json()
 
 
+@pytest.mark.pack
 def test_guest_page_needs_a_valid_link(client):
     # The page itself is public and holds no data (a /guest#t= token is only visible to the page); its data needs the link.
     assert client.get("/guest").status_code == 200
@@ -140,6 +135,7 @@ def test_guest_page_needs_a_valid_link(client):
     assert client.get("/guest", headers=STAFF).status_code == 200        # staff: demo picker
 
 
+@pytest.mark.pack
 def test_guest_link_is_minted_by_staff_only(client):
     r = client.post("/api/guest-link", json={"booking_code": ANNA}, headers=STAFF)
     assert r.status_code == 200
@@ -147,6 +143,7 @@ def test_guest_link_is_minted_by_staff_only(client):
     assert client.post("/api/guest-link", json={"booking_code": "rsv-000000000000"}, headers=STAFF).status_code == 404
 
 
+@pytest.mark.pack
 def test_guest_token_for_a_cannot_touch_b(client):
     a = guest(ANNA)
     assert client.get("/api/guest", headers=a).json()["booking_code"] == ANNA
@@ -222,6 +219,7 @@ def test_ws_call_derives_booking_from_the_guest_link(client, monkeypatch):
     assert FakeCall.seen[-1]["booking"] == SARAH and FakeCall.seen[-1]["staff_view"] is True
 
 
+@pytest.mark.pack
 def test_guest_feed_is_filtered_on_the_server(client):
     with client.websocket_connect(f"/ws/guest?t={mint_guest_token(ANNA)}") as w:
         assert client.post(f"/api/messages/{SARAH}", json={"text": "Sarah's private note"}, headers=STAFF).status_code == 200
@@ -232,6 +230,7 @@ def test_guest_feed_is_filtered_on_the_server(client):
 
 # ---------------------------------------------------------------- 3/7: door codes, third-party data
 
+@pytest.mark.pack
 def test_door_codes_never_in_api_responses(client):
     for code in (ANNA, SARAH, ARJUN, HENRIK):
         h = guest(code)
@@ -243,6 +242,7 @@ def test_door_codes_never_in_api_responses(client):
         assert_no_codes(client.get(path, headers=STAFF).text, path)
 
 
+@pytest.mark.pack
 def test_model_context_builders_have_no_codes():
     from app.live_agent import model_booking, system_prompt
     from app.memory_index import build_tree
@@ -264,6 +264,7 @@ def test_redaction_patterns():
     assert "8124" not in s and "4471" not in s and "01.12.2026" in s and "28.11." in s and "10:00" in s
 
 
+@pytest.mark.pack
 def test_neighbour_reports_are_anonymised():
     # Merged rule (stricter of both sides): other guests are counted, never quoted, named, timed or located by flat.
     w = arbio_data.wider_problem(SARAH, "no hot water, radiators cold")
@@ -279,6 +280,7 @@ def test_neighbour_reports_are_anonymised():
     assert not any(b[:40] in text for b in bodies if len(b) > 40)
 
 
+@pytest.mark.pack
 def test_calendar_and_alternatives_show_availability_not_identities():
     cal = arbio_data.calendar(ANNA, 14)
     for s in cal["stays"]:
@@ -291,6 +293,7 @@ def test_calendar_and_alternatives_show_availability_not_identities():
     assert not any(n in json.dumps(alt, ensure_ascii=False) for n in names)
 
 
+@pytest.mark.pack
 def test_scrub_removes_other_guests_but_keeps_own():
     b = main.tickets.lookup_booking(ANNA)
     out = security.scrub_text("Sarah Whitfield (+44 7700 900 182, sarah-0b07c7@guest.airbnb.example) and "
@@ -299,6 +302,7 @@ def test_scrub_removes_other_guests_but_keeps_own():
     assert b["guest_email"] in out and "2026-11-28 10:00" in out
 
 
+@pytest.mark.pack
 def test_web_search_blocks_personal_data_and_marks_untrusted(monkeypatch):
     from app import web_search as W
     monkeypatch.setenv("TAVILY_API_KEY", "test-key")
@@ -315,7 +319,7 @@ def test_web_search_blocks_personal_data_and_marks_untrusted(monkeypatch):
         calls.append(json["query"])
         return Resp()
     monkeypatch.setattr(W.httpx.AsyncClient, "post", fake_post)
-    for q in (f"cafe near {b['guest_name']}", f"Zielińska wifi", f"{b['wifi_password']} router", f"call {b['guest_phone']}",
+    for q in (f"cafe near {b['guest_name']}", "Zielińska wifi", f"{b['wifi_password']} router", f"call {b['guest_phone']}",
               f"{ANNA} status"):
         r = asyncio.run(W.web_search(q, sensitive=sens))
         assert r["ok"] is False and "personal data" in r["error"], q
@@ -328,6 +332,7 @@ def test_web_search_blocks_personal_data_and_marks_untrusted(monkeypatch):
 
 # ---------------------------------------------------------------- 4: lookup verification, no booking switch
 
+@pytest.mark.pack
 def test_lookup_requires_name_and_a_second_fact():
     t = main.tickets
     assert t.lookup_booking("Anna") is None and t.lookup_booking("Lindenhof") is None    # no fuzzy search any more
@@ -360,6 +365,7 @@ def call_session(booking=None, **kw):
     return CallSession(FakeWS(), main.settings, main.tickets, main.engine, booking, **kw)
 
 
+@pytest.mark.pack
 def test_unknown_caller_verification_and_no_switching():
     c = call_session(None)
     r = asyncio.run(c.run_tool("lookup_booking", {"full_name": "Anna Zielińska"}))
@@ -377,6 +383,7 @@ def test_unknown_caller_verification_and_no_switching():
 
 # ---------------------------------------------------------------- 6: business rules enforced in code
 
+@pytest.mark.pack
 def test_goodwill_cap_is_cumulative_per_booking(tmp_path):
     from app.ticket_service import OpsEventHub, TicketSystem
     ts = TicketSystem(tmp_path / "g.db", OpsEventHub(), 75)
@@ -401,6 +408,7 @@ def test_goodwill_cap_is_cumulative_per_booking(tmp_path):
     assert ts.credit_total(SARAH) == 75 and ts.credit_total(HENRIK) == 75
 
 
+@pytest.mark.pack
 def test_flat_actions_need_an_in_house_guest_and_are_rate_limited(tmp_path):
     from app.ticket_service import OpsEventHub, TicketSystem
     ts = TicketSystem(tmp_path / "f.db", OpsEventHub(), 75)
@@ -419,6 +427,7 @@ def test_flat_actions_need_an_in_house_guest_and_are_rate_limited(tmp_path):
     assert_no_codes(json.dumps(resets), "reset results")
 
 
+@pytest.mark.pack
 def test_scheduler_refuses_guests_not_in_house(tmp_path):
     from app.scheduler import Request
     from app.ticket_service import OpsEventHub, TicketSystem
@@ -427,6 +436,7 @@ def test_scheduler_refuses_guests_not_in_house(tmp_path):
     assert r["ok"] is False and r.get("not_in_house")
 
 
+@pytest.mark.pack
 def test_bookings_only_after_a_server_side_check():
     c = call_session(ANNA)
     r = asyncio.run(c.run_tool("book_stay_change", {"kind": "late_checkout", "value": "12:00"}))
@@ -456,6 +466,7 @@ def test_transfer_to_human_is_guarded():
     assert r["ok"] is False and "not_yet" in r and not c.escalated
 
 
+@pytest.mark.pack
 def test_tool_budget_per_turn():
     c = call_session(ANNA)
 
@@ -510,6 +521,7 @@ def test_backoffice_update_is_quoted_data():
     assert "<<<DATA" in sent[0] and sent[0].count("DATA>>>") == 1 and "SUPERVISOR NOTE]" not in sent[0]
 
 
+@pytest.mark.pack
 def test_guest_connections_do_not_get_internal_events():
     c = call_session(ANNA, staff_view=False)
     for kind in ("supervisor_note", "decision", "security"):
@@ -533,7 +545,7 @@ def test_replay_conditions_ignore_guest_claims():
     asyncio.run(go())
     log = Replay(main.tickets, main.worker, main.engine).condition_log(SARAH)
     assert not any(line.startswith("Arbio") and "Kowalczyk" in line for line in log)
-    assert all(not ("Kowalczyk" in line) or line.startswith("GUEST SAID") for line in log)
+    assert all("Kowalczyk" not in line or line.startswith("GUEST SAID") for line in log)
 
 
 # ---------------------------------------------------------------- 5: size and rate limits
@@ -546,6 +558,7 @@ def test_body_and_message_size_limits(client):
     assert r.status_code == 422
 
 
+@pytest.mark.pack
 def test_guest_message_rate_limit(client):
     codes = [client.post(f"/api/messages/{HENRIK}", json={"text": f"msg {i}"}, headers=guest(HENRIK)).status_code
              for i in range(security.LIMITS["guest_messages_per_min"] + 1)]
@@ -567,7 +580,7 @@ def test_session_limits():
     lim.release(booking=ANNA, ip="1.2.3.4", staff=False)
     assert lim.acquire(booking=ANNA, ip="1.2.3.4", staff=False) is None
     lim2 = security.SessionLimiter()
-    for i in range(security.LIMITS["max_live_sessions"]):
+    for _ in range(security.LIMITS["max_live_sessions"]):
         assert lim2.acquire(booking=None, ip="127.0.0.1", staff=True) is None
     assert lim2.acquire(booking=None, ip="127.0.0.1", staff=True)
 
@@ -594,7 +607,8 @@ def test_hub_drops_slow_subscribers():
     asyncio.run(h.publish("a", {}))
     asyncio.run(h.publish("b", {}))
     assert not h.active(q)
-    h.subscribe(); h.subscribe()
+    h.subscribe()
+    h.subscribe()
     with pytest.raises(RuntimeError):
         h.subscribe()
 
@@ -656,6 +670,7 @@ def test_secrets_are_scrubbed_from_logs(monkeypatch):
 
 # ---------------------------------------------------------------- 7: analytics copy
 
+@pytest.mark.pack
 def test_clickhouse_tables_are_masked():
     from app.analytics import event_row, load_data_pack
     tables = load_data_pack(pii=False)
@@ -672,7 +687,7 @@ def test_clickhouse_tables_are_masked():
 
 def test_env_example_has_no_real_secrets():
     text = (Path(__file__).resolve().parent.parent / ".env.example").read_text()
-    vals = dict(l.split("=", 1) for l in text.splitlines() if "=" in l and not l.startswith("#"))
+    vals = dict(line.split("=", 1) for line in text.splitlines() if "=" in line and not line.startswith("#"))
     for k in ("GEMINI_API_KEY", "TAVILY_API_KEY", "CLICKHOUSE_PASSWORD", "ARBIO_STAFF_TOKEN", "ARBIO_LINK_SECRET"):
         assert vals.get(k, "").strip() in ("", "your_gemini_api_key_here", "your_tavily_key_here"), k
 
@@ -696,6 +711,7 @@ def test_access_log_redacts_tokens_and_guest_text():
     assert security.STAFF_TOKEN not in msg and "g1.abc" not in msg and "door" not in msg and "booking=rsv-x" in msg
 
 
+@pytest.mark.pack
 def test_codes_spoken_in_a_conversation_are_withheld_from_staff_views(client):
     async def go():
         tid = await main.tickets.ensure_case(ARJUN, title="Door", description="GUEST: my code 970193 does not work",

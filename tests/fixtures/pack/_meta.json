@@ -1,0 +1,21 @@
+{
+  "snapshotAt": "2026-11-28T10:00:00+01:00",
+  "timezone": "Europe/Berlin",
+  "synthetic": true,
+  "note": "Synthetic test pack in the shape of Arbio's data pack. Every name, address, code and text is invented.",
+  "counts": {
+    "properties.json": 2,
+    "units.json": 2,
+    "reservations.json": 3,
+    "conversations.json": 1,
+    "knowledge.json": 2,
+    "people.json": 4,
+    "smart_locks.json": {
+      "devices": 2,
+      "accessCodes": 3
+    },
+    "cleaning_and_repairs.json": 1,
+    "emails.json": 1,
+    "situations.json": 1
+  }
+}

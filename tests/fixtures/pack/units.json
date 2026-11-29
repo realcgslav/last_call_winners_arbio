@@ -1,0 +1,111 @@
+[
+  {
+    "resourceId": "unt-f1e7000000a1",
+    "layer": "unit",
+    "pmsId": "9001.9101.1",
+    "idReference": "TESTHOF-LOFT-1",
+    "parent": "9001.9101",
+    "sku": "TST",
+    "listingType": "apartment",
+    "maxOccupancy": 4,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "balconies": 0,
+    "profile": {
+      "name": "Testhof Loft 1",
+      "floor": 1,
+      "locationInBuilding": "floor 1, left",
+      "technical": {
+        "heating": "gas central heating",
+        "boiler": "Testotherm 24"
+      },
+      "facilities": {
+        "laundry": "washing machine in the bathroom"
+      },
+      "wifiDetails": {
+        "ssid": "Testhof-1",
+        "password": "synthetic-wifi-1"
+      }
+    },
+    "nearby": [],
+    "operationalInfo": {
+      "notes": "",
+      "faqs": []
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "lock": {
+            "smartLockResourceId": "sml-f1e70000l0c1"
+          }
+        }
+      ]
+    },
+    "equipmentAndAmenities": [
+      {
+        "name": "Gas boiler",
+        "status": "defective",
+        "statusNote": "error E9 since the night",
+        "location": "hallway",
+        "instructions": [
+          "Press reset for 5 seconds"
+        ]
+      },
+      {
+        "name": "Dishwasher",
+        "status": "operational",
+        "location": "kitchen"
+      }
+    ]
+  },
+  {
+    "resourceId": "unt-f1e7000000b2",
+    "layer": "unit",
+    "pmsId": "9001.9101.2",
+    "idReference": "TESTHOF-STUDIO-2",
+    "parent": "9001.9101",
+    "sku": "TST",
+    "listingType": "apartment",
+    "maxOccupancy": 4,
+    "bedrooms": 1,
+    "bathrooms": 1,
+    "balconies": 0,
+    "profile": {
+      "name": "Testhof Studio 2",
+      "floor": 2,
+      "locationInBuilding": "floor 2, left",
+      "technical": {
+        "heating": "gas central heating",
+        "boiler": "Testotherm 24"
+      },
+      "facilities": {
+        "laundry": "washing machine in the bathroom"
+      },
+      "wifiDetails": {
+        "ssid": "Testhof-2",
+        "password": "synthetic-wifi-2"
+      }
+    },
+    "nearby": [],
+    "operationalInfo": {
+      "notes": "",
+      "faqs": []
+    },
+    "accessInfo": {
+      "checkInSteps": [
+        {
+          "lock": {
+            "smartLockResourceId": "sml-f1e70000l0c2"
+          }
+        }
+      ]
+    },
+    "equipmentAndAmenities": [
+      {
+        "name": "Gas boiler",
+        "status": "operational",
+        "location": "bathroom"
+      }
+    ]
+  }
+]
