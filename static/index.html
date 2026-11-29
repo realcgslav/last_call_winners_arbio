@@ -4,412 +4,798 @@
 <link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arbio Guest Line</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<title>Arbio · Guest support</title>
 <style>
+@font-face { font-family: "Neue Haas Grotesk Display Pro"; src: url("/static/fonts/Neue-Haas-Grotesk-Display-Pro-400.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Neue Haas Grotesk Display Pro"; src: url("/static/fonts/Neue-Haas-Grotesk-Display-Pro-500.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "ABC Monument Grotesk Mono"; src: url("/static/fonts/ABC-Monument-Grotesk-Mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+/* Arbio tokens (guest reservation page mock-up); light set, dark set as in /tech. Explicit text/background pairs. */
 :root {
-  --bg: #eef1f0; --panel: #f9fbfa; --fg: #17201e; --muted: #5b6965; --line: #d3dbd8; --accent: #0b6e69;
-  --ok: #2f855a; --tense: #b7791f; --angry: #c53030; --p0: #c53030; --p1: #dd6b20; --p2: #b7791f; --p3: #718096;
-  --guest: #e6ecff; --agent: #e3f4f1; --note: #fff6e0;
-  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
-  --f-body: "IBM Plex Sans", system-ui, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --brand: #ddf299; --ink: #121212; --d80: #161616; --d60: #212121; --d40: #2c2c2c;
+  --l100: #ffffff; --l80: #f3f3f3; --l60: #e2e2e2; --l20: #939393;
+  --bg: #ffffff; --panel: #f3f3f3; --card: #ffffff; --soft: #e2e2e2; --text: #121212; --subtle: #6b6b6b;
+  --line: rgba(18,18,18,.1); --line2: rgba(18,18,18,.18); --inv-bg: #121212; --inv-text: #ffffff;
+  --p0: #d92d20; --p1: #f26a1b; --warn: #c2410c; --ok: #2f6b2f;
+  --display: "Neue Haas Grotesk Display Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "ABC Monument Grotesk Mono", ui-monospace, "SFMono-Regular", monospace;
+  --r-card: 20px; --r-lg: 8px; --r-xl: 12px; --ease: cubic-bezier(.4,0,.2,1); --ease-out: cubic-bezier(0,0,.2,1);
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root {
-  --bg: #0f1514; --panel: #151d1c; --fg: #e3ebe8; --muted: #8fa19c; --line: #26322f; --accent: #3cc2b6;
-  --ok: #5cc48a; --tense: #e3ae4e; --angry: #f26b6b; --p0: #f26b6b; --p1: #f6a05a; --p2: #e3ae4e; --p3: #9aa8b5;
-  --guest: #1d2540; --agent: #13302c; --note: #33290f; color-scheme: dark } }
+  --bg: #121212; --panel: #161616; --card: #212121; --soft: #2c2c2c; --text: #ffffff; --subtle: #939393;
+  --line: rgba(255,255,255,.1); --line2: rgba(255,255,255,.18); --inv-bg: #ffffff; --inv-text: #121212;
+  --p0: #ff6b5e; --p1: #fb8a4c; --warn: #fb8a4c; --ok: #9fd39f; color-scheme: dark; } }
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--fg); font: 14px/1.45 var(--f-body); }
-header { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
-h1 { margin: 0; font: 600 19px var(--f-display); }
-.badge { font: 12px var(--f-mono); color: var(--muted); }
-.badge b { color: var(--fg); font-weight: 500; }
-main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 0; height: calc(100% - 46px); }
-section { min-width: 0; overflow-y: auto; padding: 16px; }
-section + section { border-left: 1px solid var(--line); }
-h2 { margin: 0 0 10px; font: 600 11px var(--f-display); text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 400 14px/1.4 var(--display); -webkit-font-smoothing: antialiased; overflow: hidden; }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
+a { color: inherit; text-decoration: none; }
+.mono { font-family: var(--mono); font-variant-numeric: slashed-zero tabular-nums; }
+.eb { font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); }
+.dot-eb { display: inline-flex; align-items: center; gap: 8px; }
+.dot-eb::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+.brandmark { width: 64px; height: 22px; color: var(--text); display: block; }
+
+/* ---------- header ---------- */
+.top { height: 64px; display: flex; align-items: center; gap: 28px; padding: 0 24px; border-bottom: 1px solid var(--line); }
+.top .who { display: flex; align-items: center; gap: 14px; }
+.top .title { font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
+.stats { display: flex; gap: 28px; margin-left: 12px; }
+.stat { display: grid; gap: 4px; }
+.stat b { font: 500 22px/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; transition: color .3s; }
+.stat b.hot { color: var(--p0); }
+.links { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.lk { height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); border: 1px solid transparent; }
+.lk:hover { color: var(--text); border-color: var(--line2); }
+.lk.solid { background: var(--inv-bg); color: var(--inv-text); }
+.lk.me { color: var(--text); border-color: var(--line2); }
+.clock { font: 13px var(--mono); color: var(--subtle); min-width: 46px; text-align: right; }
+.conn { width: 8px; height: 8px; border-radius: 50%; background: #5bbd4a; }
+.conn.off { background: var(--p0); }
+
+/* ---------- layout ---------- */
+.grid { height: calc(100% - 64px); display: grid; grid-template-columns: minmax(300px, 26fr) minmax(400px, 40fr) minmax(360px, 34fr); }
+.col { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+.col:last-child { border-right: 0; }
+.colh { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 12px; }
+.colh h2 { font-weight: 400; font-size: 20px; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 10px; }
+.colh h2 small { font: 12px var(--mono); color: var(--subtle); }
+.scroll { overflow-y: auto; min-height: 0; padding: 0 20px 20px; scrollbar-width: thin; }
+
+/* ---------- live calls ---------- */
+.calls { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: 10px; flex: 0 1 auto; max-height: 68%; }
+.call { border-radius: var(--r-card); background: var(--panel); padding: 12px 16px 12px 18px; display: grid; gap: 8px; position: relative; overflow: hidden; animation: rise .5s var(--ease-out); transition: opacity .6s var(--ease); }
+.call::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--brand); }
+.call.l-heated::before { background: var(--p1); } .call.l-angry::before { background: var(--p0); }
+.call.ended { opacity: .45; }
+.call.handed::before { background: var(--text); }
+.c-top { display: flex; align-items: center; gap: 10px; }
+.call > * { min-width: 0; }
+.c-name { font-weight: 500; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.c-flat { color: var(--subtle); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 0; min-width: 0; }
+.c-mode { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--text); flex: none; }
+.c-mode i { width: 7px; height: 7px; border-radius: 50%; background: #5bbd4a; animation: blink 1.6s var(--ease) infinite; }
+.c-mode .t { color: var(--subtle); }
+@keyframes blink { 50% { opacity: .3; } }
+.c-about { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.c-about .topic { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+.emo { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.emo .bars { display: inline-flex; gap: 2px; }
+.emo .bars i { width: 5px; height: 12px; border-radius: 1px; background: var(--line2); transition: background-color .4s; }
+.emo .bars i.on { background: var(--text); }
+.emo.l-heated .bars i.on { background: var(--p1); } .emo.l-angry .bars i.on { background: var(--p0); }
+.emo .lbl { font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--subtle); min-width: 52px; }
+.doing { display: flex; align-items: center; gap: 8px; font: 12px/1.2 var(--mono); color: var(--text); }
+.doing .pulse { width: 14px; height: 14px; border-radius: 50%; background: var(--brand); flex: none; animation: breathe 1.4s var(--ease) infinite; }
+@keyframes breathe { 50% { transform: scale(.7); } }
+.doing.tool .pulse { animation-duration: .6s; }
+.say { font-size: 14px; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.8em; }
+.say .who { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--subtle); margin-right: 6px; }
+.say.fresh { animation: fadein .4s var(--ease-out); }
+@keyframes fadein { from { opacity: .2; } }
+.c-act { display: flex; gap: 8px; }
+.btn { height: 32px; padding: 0 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; border: 1px solid var(--line2); color: var(--text); background: transparent; white-space: nowrap; transition: background-color .15s, border-color .15s; }
+.btn:hover { border-color: var(--text); }
+.btn.dark { background: var(--inv-bg); color: var(--inv-text); border-color: transparent; }
+.btn.lime { background: var(--brand); color: var(--ink); border-color: transparent; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.sm { height: 28px; padding: 0 11px; }
+.empty-calls { border: 1px dashed var(--line2); border-radius: var(--r-card); padding: 22px 16px; color: var(--subtle); text-align: center; font-size: 13px; }
+
+.feedh { padding: 16px 20px 8px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+.feed { flex: 1; }
+.feed li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); animation: drop .45s var(--ease-out); }
+@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+.feed .tm { font: 11px/1.6 var(--mono); color: var(--subtle); }
+.feed .tx { font-size: 13px; line-height: 1.4; min-width: 0; overflow-wrap: anywhere; }
+.feed .tx b { font-weight: 500; }
+.feed .fk { font: 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; padding: 3px 6px; border-radius: 4px; background: var(--soft); color: var(--text); margin-right: 6px; vertical-align: 1px; }
+.feed .fk-bump, .feed .fk-handoff { background: var(--inv-bg); color: var(--inv-text); }
+.feed .fk-booked, .feed .fk-reply { background: var(--brand); color: var(--ink); }
+.feed .fk-flag { background: var(--p0); color: #fff; }
+
+/* ---------- case board ---------- */
+.filters { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.filters button { height: 28px; padding: 0 12px; border-radius: 999px; font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); }
+.filters button[aria-pressed=true] { background: var(--inv-bg); color: var(--inv-text); }
+.cases { display: grid; gap: 10px; }
+.case { border-radius: var(--r-card); background: var(--card); border: 1px solid var(--line2); padding: 14px 16px; display: grid; gap: 10px; transition: border-color .6s var(--ease), opacity .3s; }
+.case.new { animation: slidein .7s var(--ease-out); }
+@keyframes slidein { from { opacity: 0; transform: translateX(-18px); } }
+.case.flash { border-color: var(--text); }
+.case.human { border-color: var(--text); box-shadow: inset 4px 0 0 var(--text); }
+.case.resolved { opacity: .55; background: transparent; }
+.k-top { display: flex; align-items: center; gap: 8px; }
+.prio { height: 22px; min-width: 30px; padding: 0 7px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font: 11px/1 var(--mono); }
+.prio.P0_critical { background: var(--p0); color: #fff; } .prio.P1_urgent { background: var(--p1); color: #121212; }
+.prio.P2_high { background: var(--brand); color: #121212; } .prio.P3_normal { background: var(--soft); color: var(--text); }
+.prio.pop, .stt.pop { animation: pop .7s var(--ease-out); }
+@keyframes pop { 30% { transform: scale(1.15); } }
+.kid { font: 11px var(--mono); color: var(--subtle); }
+.stt { font: 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 5px 7px; border-radius: 5px; border: 1px solid var(--line2); color: var(--text); }
+.stt.escalated_human { background: var(--inv-bg); color: var(--inv-text); border-color: transparent; }
+.stt.resolved { color: var(--subtle); }
+.sla { margin-left: auto; font: 12px var(--mono); color: var(--subtle); white-space: nowrap; }
+.sla.warn { color: var(--warn); } .sla.over { color: var(--p0); }
+.k-title { font-size: 17px; line-height: 1.25; letter-spacing: -.01em; }
+.k-cat { font: 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); display: block; margin-bottom: 5px; }
+.k-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--subtle); }
+.k-meta b { color: var(--text); font-weight: 500; }
+.tasks { display: grid; gap: 4px; }
+.task { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: start; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--line); }
+.task .box { width: 14px; height: 14px; margin-top: 2px; border: 1.5px solid var(--text); border-radius: 3px; display: grid; place-items: center; }
+.task.done { color: var(--subtle); text-decoration: line-through; }
+.task.done .box { background: var(--text); }
+.task.done .box::after { content: ""; width: 4px; height: 7px; border: solid var(--bg); border-width: 0 1.5px 1.5px 0; transform: translateY(-1px) rotate(45deg); }
+.task .team { font: 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); display: block; margin-bottom: 3px; }
+.task .due { font: 12px var(--mono); white-space: nowrap; }
+.task .due.moved { color: var(--warn); }
+.handoff { border-radius: var(--r-xl); background: var(--panel); padding: 10px 12px; font-size: 13px; }
+.handoff .eb { display: block; margin-bottom: 6px; color: var(--text); }
+.handoff pre { margin: 0; white-space: pre-wrap; font: 12px/1.45 var(--mono); max-height: 150px; overflow: auto; }
+.k-act { display: flex; flex-wrap: wrap; gap: 6px; }
+details.tl summary { cursor: pointer; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); list-style: none; }
+details.tl summary::-webkit-details-marker { display: none; }
+details.tl[open] summary { margin-bottom: 6px; }
+.ev { display: grid; grid-template-columns: 56px 1fr; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.ev span { font: 11px var(--mono); color: var(--subtle); }
+.ev b { font-weight: 500; }
+.ev.note { background: var(--panel); }
+.notebox { display: flex; gap: 6px; }
+.notebox input { flex: 1; min-width: 0; height: 32px; border-radius: 999px; border: 1px solid var(--line2); background: var(--bg); padding: 0 12px; font-size: 13px; }
+.empty-board { border: 1px dashed var(--line2); border-radius: var(--r-card); padding: 40px 20px; text-align: center; color: var(--subtle); }
+
+/* ---------- menu (priority / assign) ---------- */
+.menu { position: fixed; z-index: 40; min-width: 220px; background: var(--card); color: var(--text); border: 1px solid var(--line2); border-radius: var(--r-xl); padding: 6px; box-shadow: 0 18px 40px rgba(0,0,0,.14); animation: fadein .15s; }
+.menu button.opt { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; text-align: left; font-size: 13px; }
+.menu button.opt:hover { background: var(--panel); }
+.menu .sep { height: 1px; background: var(--line); margin: 6px 4px; }
+.menu input { width: 100%; height: 32px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg); padding: 0 10px; font-size: 13px; margin: 4px 0; }
+
+/* ---------- schedule ---------- */
+.bumps { display: grid; gap: 8px; margin-bottom: 12px; }
+.bump { border-radius: var(--r-xl); background: var(--inv-bg); color: var(--inv-text); padding: 11px 13px; font-size: 13px; line-height: 1.4; animation: slidedown .6s var(--ease-out); }
+.bump .eb { color: var(--brand); display: block; margin-bottom: 5px; }
+.bump.old { background: var(--panel); color: var(--text); }
+.bump.old .eb { color: var(--subtle); }
+@keyframes slidedown { from { opacity: 0; transform: translateY(-10px); } }
+.gantt { display: grid; gap: 0; }
+.g-head, .g-row { display: grid; grid-template-columns: 112px 1fr; align-items: center; }
+.g-free { border-top: 1px solid var(--line); padding: 10px 0 0; font-size: 12px; color: var(--subtle); line-height: 1.5; }
+.g-free b { font: 10px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--subtle); font-weight: 400; margin-right: 6px; }
+.g-head .ticks { position: relative; height: 20px; }
+.g-head .ticks span { position: absolute; top: 4px; transform: translateX(-50%); font: 10px var(--mono); color: var(--subtle); }
+.g-row { min-height: 46px; border-top: 1px solid var(--line); }
+.g-row .nm { font-size: 13px; line-height: 1.2; padding-right: 8px; min-width: 0; }
+.g-row .nm small { display: block; font: 10px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--subtle); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track { position: relative; height: 46px; }
+.track .hr { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.track .now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--p0); z-index: 3; }
+.job { position: absolute; top: 6px; height: 34px; border-radius: 6px; padding: 3px 6px; overflow: hidden; font-size: 11px; line-height: 1.15; white-space: nowrap; z-index: 2; transition: left .8s var(--ease), width .8s var(--ease); cursor: default; }
+.job small { display: block; font: 9.5px var(--mono); opacity: .75; overflow: hidden; text-overflow: ellipsis; }
+.job.plan { background: var(--soft); color: var(--text); }
+.job.paid { background: var(--brand); color: #121212; }
+.job.free { background: var(--inv-bg); color: var(--inv-text); }
+.job.P0, .job.P1 { box-shadow: inset 3px 0 0 var(--p0); }
+.job.moved { outline: 1.5px dashed var(--p1); outline-offset: 1px; }
+.job.flash { animation: jobflash 1.6s var(--ease-out); }
+@keyframes jobflash { 0%, 40% { transform: scale(1.06); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 70%, transparent); } }
+.ghost { position: absolute; top: 6px; height: 34px; border-radius: 6px; border: 1px dashed var(--line2); z-index: 1; }
+.legend { display: flex; gap: 14px; margin-top: 12px; font: 10px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--subtle); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+/* ---------- follow drawer + demo tools ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(18,18,18,.35); z-index: 20; animation: fadein .2s; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 92vw); z-index: 21; background: var(--bg); color: var(--text); border-left: 1px solid var(--line2); display: flex; flex-direction: column; animation: drawer .35s var(--ease-out); }
+@keyframes drawer { from { transform: translateX(40px); opacity: 0; } }
+.drawer .dh { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.drawer .dh h3 { font-weight: 400; font-size: 20px; }
+.drawer .db { overflow-y: auto; padding: 16px 20px 24px; display: grid; gap: 18px; align-content: start; }
+.x { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line2); font-size: 16px; }
+.tr { display: grid; gap: 10px; }
+.tr .l { max-width: 88%; padding: 8px 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tr .l.guest { justify-self: end; background: var(--panel); }
+.tr .l.agent { justify-self: start; background: var(--brand); color: #121212; }
+.tr .l.sys { justify-self: center; font: 11px var(--mono); color: var(--subtle); text-transform: uppercase; letter-spacing: .04em; }
+.tool-box { border: 1px solid var(--line2); border-radius: var(--r-card); padding: 14px; display: grid; gap: 10px; }
+.tool-box h4 { margin: 0; font-weight: 500; font-size: 15px; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-select, input[type=text] { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); min-width: 0; }
-select { flex: 1 1 260px; }
-button { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
-button:hover { border-color: var(--accent); }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 600; }
-button.danger { background: var(--angry); border-color: var(--angry); color: #fff; font-weight: 600; }
-button:disabled { opacity: .45; cursor: default; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.status { margin-top: 8px; font-size: 13px; color: var(--muted); min-height: 20px; }
-.status b { color: var(--fg); }
-.hp { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
-.mic.paused i { background: var(--muted); }
-.msg.ignored { opacity: .45; text-decoration: line-through; }
-.mic { height: 4px; background: var(--line); border-radius: 2px; margin-top: 6px; overflow: hidden; }
-.mic i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .08s; }
-.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
-.emo-label { font: 600 26px var(--f-display); text-transform: capitalize; }
-.emo-label.ok { color: var(--ok); } .emo-label.tense { color: var(--tense); } .emo-label.angry { color: var(--angry); }
-.meter { position: relative; height: 10px; border-radius: 5px; margin: 10px 0 4px; background: linear-gradient(90deg, var(--ok) 0 46.6%, var(--tense) 46.6% 66.6%, var(--p1) 66.6% 86.6%, var(--angry) 86.6% 100%); opacity: .9; }
-.meter .needle { position: absolute; top: -4px; width: 3px; height: 18px; background: var(--fg); border-radius: 2px; left: 0; transition: left .4s; }
-.scale { display: flex; justify-content: space-between; font: 10.5px var(--f-mono); color: var(--muted); }
-.kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 3px 8px; font-size: 12.5px; margin-top: 8px; }
-.kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
-svg.spark { width: 100%; height: 36px; display: block; margin-top: 6px; }
-.triggers { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: var(--muted); }
-.feed { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
-.msg { padding: 7px 10px; border-radius: 8px; max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere; }
-.msg.guest { background: var(--guest); align-self: flex-end; }
-.msg.agent { background: var(--agent); align-self: flex-start; }
-.msg.note, .msg.tool, .msg.sys { background: var(--note); align-self: center; max-width: 96%; font-size: 12px; color: var(--muted); border: 1px dashed var(--line); }
-.msg.tool { background: transparent; font-family: var(--f-mono); font-size: 11.5px; }
-.msg.flag { background: transparent; border: 1.5px solid var(--angry); color: var(--angry); align-self: center; max-width: 96%; font-size: 12px; }
-.msg.handoff { background: var(--angry); color: #fff; align-self: stretch; max-width: none; font-weight: 600; }
-.msg small { display: block; font: 10.5px var(--f-mono); color: var(--muted); margin-bottom: 2px; }
-.say { margin-top: 10px; display: flex; gap: 8px; }
-.say input { flex: 1; }
-.replay { margin-bottom: 4px; }
-.clock { font: 600 16px var(--f-mono); }
+.row select, .row input[type=text] { flex: 1 1 220px; min-width: 0; height: 34px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg); padding: 0 10px; font-size: 13px; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.chips button { padding: 3px 8px; font-size: 12px; }
-.chips button[aria-pressed=true] { background: var(--accent); color: var(--panel); border-color: var(--accent); }
-.rp-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; }
-.rp-events, .rp-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 300px; overflow-y: auto; font-size: 12px; }
-.rp-events li, .rp-feed li { padding: 4px 6px; border-radius: 5px; background: var(--bg); overflow-wrap: anywhere; }
+.chips button { font: 11px var(--mono); padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line2); }
+.chips button[aria-pressed=true] { background: var(--inv-bg); color: var(--inv-text); border-color: transparent; }
+.sim-feed { display: grid; gap: 6px; max-height: 300px; overflow-y: auto; }
+.sim-feed .m { padding: 6px 10px; border-radius: 10px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sim-feed .m.guest { background: var(--panel); justify-self: end; max-width: 88%; }
+.sim-feed .m.agent { background: var(--brand); color: #121212; justify-self: start; max-width: 88%; }
+.sim-feed .m.note, .sim-feed .m.tool, .sim-feed .m.sys, .sim-feed .m.flag, .sim-feed .m.handoff { font: 11px/1.4 var(--mono); color: var(--subtle); border: 1px dashed var(--line2); }
+.sim-feed .m.flag, .sim-feed .m.handoff { color: var(--p0); border-color: var(--p0); }
+.sim-feed .m.ignored { opacity: .45; text-decoration: line-through; }
+.sim-feed small { display: block; font: 10px var(--mono); opacity: .7; }
+.micbar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.micbar i { display: block; height: 100%; width: 0; background: var(--text); transition: width .08s; }
+.rp-events { display: grid; gap: 4px; max-height: 200px; overflow-y: auto; font-size: 12px; }
+.rp-events li { padding: 4px 6px; border-radius: 6px; background: var(--panel); }
 .rp-events li.pending { opacity: .5; } .rp-events li.skipped { opacity: .45; text-decoration: line-through; }
-.rp-events li.delivered { border-left: 3px solid var(--accent); } .rp-events li.running { border-left: 3px solid var(--tense); }
-.rp-events small, .rp-feed small { display: block; font: 10.5px var(--f-mono); color: var(--muted); }
-.rp-feed li.reply { border-left: 3px solid var(--ok); } .rp-feed li.contact { border-left: 3px solid var(--p2); }
-.rp-feed li.task, .rp-feed li.task_done { border-left: 3px solid var(--accent); } .rp-feed li.handoff { border-left: 3px solid var(--angry); }
-.rp-feed li.decision { border-left: 3px solid var(--tense); } .rp-feed li.error { border-left: 3px solid var(--angry); color: var(--angry); }
-@media (max-width: 1200px) { .rp-cols { grid-template-columns: 1fr; } }
-.boardhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-.boardhead h2 { margin: 0; }
-#btn-clear { padding: 4px 10px; font-size: 12px; }
-#btn-clear.armed { background: var(--angry); border-color: var(--angry); color: #fff; }
-.tasks { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 12.5px; }
-.tasks li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 6px; }
-.tasks li::before { content: ""; width: 10px; height: 10px; margin-top: 4px; border: 1.5px solid var(--muted); border-radius: 2px; }
-.tasks b { font-weight: 600; }
-.emo-label.heated { color: var(--p1); }
-.tickets { display: flex; flex-direction: column; gap: 10px; }
-.tk { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--p3); border-radius: 8px; padding: 10px 12px; }
-.tk.P0_critical { border-left-color: var(--p0); } .tk.P1_urgent { border-left-color: var(--p1); } .tk.P2_high { border-left-color: var(--p2); }
-.tk.flash { animation: flash 1.2s; }
-@keyframes flash { from { box-shadow: 0 0 0 3px var(--accent); } to { box-shadow: none; } }
-.tk h3 { margin: 2px 0; font-size: 14.5px; }
-.tk .meta { font-size: 12px; color: var(--muted); display: flex; gap: 4px 10px; flex-wrap: wrap; }
-.pill { font: 500 11px var(--f-mono); padding: 1px 7px; border-radius: 99px; border: 1px solid currentColor; }
-.pill.P0_critical { color: var(--p0); } .pill.P1_urgent { color: var(--p1); } .pill.P2_high { color: var(--p2); } .pill.P3_normal { color: var(--p3); }
-.pill.human { color: #fff; background: var(--angry); border-color: var(--angry); }
-.pill.resolved { color: var(--ok); }
-.tk details { margin-top: 6px; font-size: 12.5px; }
-.tk summary { cursor: pointer; color: var(--accent); }
-.tk pre { white-space: pre-wrap; font: 12px var(--f-mono); background: var(--bg); padding: 8px; border-radius: 6px; overflow-wrap: anywhere; }
-.ev { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px; padding: 3px 0; border-top: 1px solid var(--line); }
-.ev span { font: 10.5px var(--f-mono); color: var(--muted); }
-.tk .actions { margin-top: 8px; display: flex; gap: 6px; }
-.tk .actions button { padding: 4px 10px; font-size: 12px; }
-.empty { color: var(--muted); }
-.sc-decision { font-size: 12.5px; padding: 6px 8px; border-radius: 6px; background: var(--note); border: 1px dashed var(--line); margin-bottom: 6px; overflow-wrap: anywhere; }
-.sc-decision:empty { display: none; }
-.sc-res { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 12px; }
-.sc-res small, .sc-job small { display: block; font: 10.5px var(--f-mono); color: var(--muted); }
-.sc-jobs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
-.sc-job { padding: 2px 7px; border-radius: 5px; background: var(--bg); border-left: 3px solid var(--p3); min-width: 0; overflow-wrap: anywhere; }
-.sc-job.plan { opacity: .6; border-left-color: var(--line); }
-.sc-job.fault { border-left-color: var(--p1); }
-.sc-job.bumped { outline: 1px dashed var(--tense); }
-.sc-job.flash { animation: flash 1.2s; }
-@media (max-width: 600px) { .sc-res { grid-template-columns: 1fr; } }
-@media (max-width: 900px) { main { grid-template-columns: 1fr; height: auto; } section + section { border-left: 0; border-top: 1px solid var(--line); } .grid2 { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.rp-events li.running { box-shadow: inset 3px 0 0 var(--p1); } .rp-events li.delivered { box-shadow: inset 3px 0 0 var(--text); }
+.rp-events small { display: block; font: 10px var(--mono); color: var(--subtle); }
+.status { font-size: 13px; color: var(--subtle); }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--inv-bg); color: var(--inv-text); border-radius: 999px; padding: 10px 18px; font: 12px var(--mono); z-index: 50; animation: rise .3s var(--ease-out); }
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 10px); } }
+.call { animation-name: callin; } @keyframes callin { from { opacity: 0; transform: translateY(10px); } }
+@media (max-width: 1360px) { .stats { gap: 18px; } .links .lk.opt { display: none; } .g-head, .g-row { grid-template-columns: 100px 1fr; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Arbio Guest Line</h1>
-  <span class="badge">voice <b id="m-live">gemini-3.8-live</b></span>
-  <span class="badge">decisions <b id="m-dec">gemini-decision-1</b></span>
-  <span class="badge" id="health"></span>
-  <a class="badge" id="guest-link" href="/guest" target="_blank" rel="noopener" style="margin-left:auto;color:var(--accent)">Open the guest page →</a>
-  <button type="button" onclick="fetch('/api/logout', { method: 'POST' }).then(() => location.href = '/login')" style="padding:3px 10px;font-size:12px">Log out</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="brandmark" viewBox="0 0 186 62"><path fill="currentColor" d="M63.4507 17.0561V24.2409H63.6178C66.2077 20.0637 70.7191 16.5548 76.4837 16.5548C77.7369 16.5548 78.4052 16.7219 79.2407 17.0561V23.5726H78.9901C77.9875 23.2384 77.3192 23.1549 75.9824 23.1549C69.2989 23.1549 63.4507 28.1675 63.4507 36.2714V60.2488H56.6836V17.0561H63.4507Z M105.9 61.5017C100.052 61.5017 95.7909 59.4131 92.282 54.5675H92.1149V60.2486H85.3478V0.513992H92.1149V23.2382H92.282C95.5403 18.8103 99.8846 16.0533 106.15 16.0533C117.095 16.0533 124.53 24.4078 124.53 38.7775C124.53 52.646 117.596 61.5017 105.9 61.5017ZM105.399 55.8207C113.67 55.8207 117.596 48.6358 117.596 38.8611C117.596 29.1699 113.67 21.8179 105.482 21.8179C96.0416 21.8179 91.6972 29.5041 91.6972 38.8611C91.6972 48.5523 96.2086 55.8207 105.399 55.8207Z M130.906 60.2486V17.0559H137.673V60.2486H130.906ZM130.906 8.86848V0.513992H137.673V8.86848H130.906Z M164.984 61.4181C152.118 61.4181 144.098 51.2257 144.098 38.6939C144.098 26.1622 152.118 15.9697 164.984 15.9697C177.934 15.9697 185.787 26.1622 185.787 38.6939C185.787 51.2257 177.934 61.4181 164.984 61.4181ZM164.984 55.7371C174.174 55.7371 178.853 48.218 178.853 38.6939C178.853 29.1698 174.174 21.5672 164.984 21.5672C155.794 21.5672 151.032 29.1698 151.032 38.6939C151.032 48.218 155.794 55.7371 164.984 55.7371Z M41.889 39.5985V60.2327H48.8652V34.3502L28.3845 0.498245H20.6977L0.212929 34.3502V60.2327H7.18921V39.5985H41.889ZM8.55379 33.4983L24.4684 7.03044H24.6097L40.5244 33.5024H8.55379V33.4983Z"/></symbol></svg>
+
+<header class="top">
+  <div class="who"><svg class="brandmark"><use href="#brandmark"/></svg><span class="title">Guest support</span></div>
+  <div class="stats">
+    <div class="stat"><span class="eb">Live now</span><b id="s-live">0</b></div>
+    <div class="stat"><span class="eb">Open cases</span><b id="s-open">0</b></div>
+    <div class="stat"><span class="eb">Need a person</span><b id="s-human">0</b></div>
+    <div class="stat"><span class="eb">P0 / P1</span><b id="s-urgent">0</b></div>
+    <div class="stat"><span class="eb">SLA at risk</span><b id="s-sla">0</b></div>
+  </div>
+  <nav class="links">
+    <a class="lk" href="/tech" target="_blank" rel="noopener">Technical view</a>
+    <a class="lk opt" href="/analytics" target="_blank" rel="noopener">Analytics</a>
+    <button class="lk me" id="me" type="button" title="Your name on the cases you touch">You · <span id="me-n"></span></button>
+    <button class="lk solid" id="open-tools" type="button">Demo tools</button>
+    <span class="conn" id="conn" title="Live connection"></span><span class="clock" id="clock"></span>
+  </nav>
 </header>
-<main>
-  <section>
-    <h2>Incoming call · simulated caller ID</h2>
-    <div class="row">
-      <select id="caller" aria-label="Caller"></select>
-      <button class="primary" id="btn-call">Call Arbio</button>
-      <button class="danger" id="btn-hang" disabled>Hang up</button>
-    </div>
-    <label class="hp"><input type="checkbox" id="headphones"> I'm using headphones (mic stays open, so I can interrupt Mia)</label>
-    <div class="status" id="status">Pick who is calling, then press Call. Allow the microphone.</div>
-    <div class="mic" id="micbar"><i id="mic"></i></div>
 
-    <div class="grid2">
-      <div class="card">
-        <h2>Caller emotion · Decision 1</h2>
-        <div class="emo-label ok" id="emo">—</div>
-        <div class="meter"><div class="needle" id="needle"></div></div>
-        <div class="scale"><span>0 calm</span><span>1.4 tense</span><span>2.0 heated</span><span>2.6 extreme</span></div>
-        <svg class="spark" id="spark" viewBox="0 0 300 36" preserveAspectRatio="none" aria-label="Frustration per caller turn"></svg>
-        <dl class="kv"><dt>P(angry)</dt><dd id="p-anger">—</dd><dt>Voice tone</dt><dd id="tone">—</dd></dl>
-      </div>
-      <div class="card">
-        <h2>Routing · Decision 1</h2>
-        <dl class="kv">
-          <dt>Path</dt><dd id="d-path">—</dd>
-          <dt>Priority</dt><dd id="d-prio">—</dd>
-          <dt>Human?</dt><dd id="d-esc">—</dd>
-          <dt>Case</dt><dd id="d-case">—</dd>
-          <dt>Latency</dt><dd id="d-lat">—</dd>
-        </dl>
-        <ul class="triggers" id="d-trig"></ul>
-      </div>
-    </div>
-
-    <div class="feed" id="feed" aria-live="polite"></div>
-    <form class="say" id="say">
-      <input type="text" id="say-text" placeholder="No mic? Type what the caller says…" autocomplete="off" disabled>
-      <button type="submit" id="say-btn" disabled>Say</button>
-    </form>
+<div class="grid">
+  <section class="col" aria-labelledby="h-live">
+    <div class="colh"><h2 id="h-live">Live conversations <small id="live-n"></small></h2><span class="eb dot-eb">Mia answers</span></div>
+    <div class="scroll calls" id="calls"></div>
+    <div class="feedh"><span class="eb dot-eb">What Mia does in the back office</span><span class="eb" id="sim-clock"></span></div>
+    <ol class="scroll feed" id="feed"></ol>
   </section>
 
-  <section>
-    <div class="replay card">
-      <div class="boardhead"><h2>Day replay · situations from the data pack</h2><span class="clock" id="rp-clock">Sat 28.11. 10:00</span></div>
+  <section class="col" aria-labelledby="h-cases">
+    <div class="colh"><h2 id="h-cases">Cases <small id="case-n"></small></h2>
+      <div class="filters" id="filters" role="group" aria-label="Filter cases">
+        <button type="button" data-f="open" aria-pressed="true">Open</button><button type="button" data-f="human" aria-pressed="false">Need a person</button><button type="button" data-f="all" aria-pressed="false">All</button></div></div>
+    <div class="scroll"><div class="cases" id="cases"></div></div>
+  </section>
+
+  <section class="col" aria-labelledby="h-sched">
+    <div class="colh"><h2 id="h-sched">Staff today <small id="sc-now"></small></h2><span class="eb" id="sc-cap"></span></div>
+    <div class="scroll">
+      <div class="bumps" id="bumps"></div>
+      <div class="gantt" id="gantt"><p class="eb">Loading…</p></div>
+      <div class="legend"><span><i style="background:var(--brand)"></i>Paid extra</span><span><i style="background:var(--inv-bg)"></i>Free fix</span><span><i style="background:var(--soft)"></i>Planned</span><span><i style="outline:1.5px dashed var(--p1)"></i>Moved by priority</span></div>
+    </div>
+  </section>
+</div>
+
+<div id="menu" class="menu" hidden></div>
+<div id="scrim" class="scrim" hidden></div>
+
+<aside class="drawer" id="follow" hidden aria-label="Conversation">
+  <div class="dh"><div><span class="eb" id="f-eb">Live conversation</span><h3 id="f-title"></h3></div><button class="x" type="button" data-close>&times;</button></div>
+  <div class="db"><div class="tr" id="f-tr"></div><div class="row"><button class="btn dark" id="f-take" type="button">Take over</button><span class="status" id="f-st"></span></div></div>
+</aside>
+
+<aside class="drawer" id="tools" hidden aria-label="Demo tools">
+  <div class="dh"><div><span class="eb">For the demo team</span><h3>Demo tools</h3></div><button class="x" type="button" data-close>&times;</button></div>
+  <div class="db">
+    <div class="tool-box">
+      <h4>Guest page</h4>
+      <div class="row"><select id="gl-pick" aria-label="Reservation"></select></div>
+      <div class="row"><a class="btn dark" id="gl-open" href="/guest" target="_blank" rel="noopener">Open as this guest</a><button class="btn" id="gl-copy" type="button">Copy guest link</button></div>
+    </div>
+    <div class="tool-box">
+      <h4>Call simulator</h4>
+      <div class="row"><select id="caller" aria-label="Caller"></select></div>
+      <div class="row"><button class="btn dark" id="btn-call" type="button">Call Arbio</button><button class="btn" id="btn-hang" type="button" disabled>Hang up</button>
+        <label class="status"><input type="checkbox" id="headphones"> headphones</label></div>
+      <div class="status" id="status">Pick a caller, press Call, allow the microphone.</div>
+      <div class="micbar"><i id="mic"></i></div>
+      <div class="sim-feed" id="simfeed" aria-live="polite"></div>
+      <form class="row" id="say"><input type="text" id="say-text" placeholder="No mic? Type what the caller says…" autocomplete="off" disabled><button class="btn" type="submit" id="say-btn" disabled>Say</button></form>
+    </div>
+    <div class="tool-box">
+      <h4>Day replay <span class="eb" id="rp-clock" style="margin-left:8px"></span></h4>
       <div class="chips" id="rp-sits"></div>
-      <div class="row" style="margin-top:8px">
-        <label class="badge">speed <select id="rp-speed"><option value="60">60×</option><option value="120" selected>120×</option><option value="300">300×</option></select></label>
-        <button type="button" class="primary" id="rp-start">Start day</button>
-        <button type="button" id="rp-pause">Pause</button>
-        <button type="button" id="rp-next">Next event</button>
-        <button type="button" id="rp-reset">Reset</button>
-      </div>
-      <div class="rp-cols">
-        <div><h2 style="margin-top:12px">What happens</h2><ol class="rp-events" id="rp-events"></ol></div>
-        <div><h2 style="margin-top:12px">What Mia does in the back office</h2><ol class="rp-feed" id="rp-feed"></ol></div>
-      </div>
+      <div class="row"><select id="rp-speed" aria-label="Speed" style="flex:0 0 90px"><option value="60">60×</option><option value="120" selected>120×</option><option value="300">300×</option></select>
+        <button class="btn dark" id="rp-start" type="button">Start day</button><button class="btn" id="rp-pause" type="button">Pause</button><button class="btn" id="rp-next" type="button">Next</button><button class="btn" id="rp-reset" type="button">Reset</button></div>
+      <ol class="rp-events" id="rp-events"></ol>
     </div>
-
-    <div class="card" style="margin-top:16px">
-      <div class="boardhead"><h2>Staff schedule · one person, one job at a time</h2><span class="badge" id="sc-cap"></span></div>
-      <div class="sc-decision" id="sc-decision"></div>
-      <div id="sc-rows"><p class="empty">Loading…</p></div>
+    <div class="tool-box">
+      <h4>Reset</h4>
+      <div class="row"><button class="btn" id="btn-clear" type="button">Clear all cases</button><a class="btn" href="/analytics" target="_blank" rel="noopener">Analytics</a><button class="btn" id="logout" type="button">Log out</button></div>
     </div>
-
-    <div class="boardhead" style="margin-top:16px">
-      <h2>Live cases · Guest Communication board</h2>
-      <button type="button" id="btn-clear">Clear all cases</button>
-    </div>
-    <div class="tickets" id="tickets"><p class="empty">No cases yet.</p></div>
-  </section>
-</main>
+  </div>
+</aside>
 
 <script src="/static/aec.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PATH_NAMES = {};
+const post = (u, body) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+function toast(msg) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+let ME = 'Support lead';
+try { ME = localStorage.getItem('arbio.me') || ME; } catch (e) {}
+$('me-n').textContent = ME;
+$('me').onclick = () => { const v = (prompt('Your name (shown on the cases you take)', ME) || '').trim().slice(0, 60); if (v) { ME = v; $('me-n').textContent = v; try { localStorage.setItem('arbio.me', v); } catch (e) {} } };
+setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); tickSla(); tickCalls(); }, 1000);
 
-// ---------- boot ----------
-fetch('/api/health').then(r => r.json()).then(h => {
-  if (!h.live_model) { $('health').textContent = 'Not signed in: log in at /login'; return; }
-  $('m-live').textContent = h.live_model; $('m-dec').textContent = h.decision_model;
-  $('health').textContent = h.api_key ? 'API key loaded' : 'GEMINI_API_KEY missing in .env';
-});
-fetch('/api/playbooks').then(r => r.json()).then(ps => ps.forEach(p => PATH_NAMES[p.id] = p.title));
+const PATHS = {}, BOOK = {};
+fetch('/api/playbooks').then(r => r.json()).then(ps => ps.forEach(p => PATHS[p.id] = p.title));
 fetch('/api/bookings').then(r => r.json()).then(bs => {
-  const sel = $('caller');
-  sel.innerHTML = bs.filter(b => b.booking_code !== 'UNVERIFIED-CALLER').map(b =>
-    `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)} · ${esc(b.guest_phone)}</option>`).join('')
-    + '<option value="">Unknown number (agent must identify the guest)</option>';
-  const anna = bs.find(b => b.guest_name.startsWith('Anna Zieli'));
-  if (anna) sel.value = anna.booking_code;
-  syncGuestLink();
+  bs.forEach(b => BOOK[b.booking_code] = b);
+  const real = bs.filter(b => b.booking_code !== 'UNVERIFIED-CALLER');
+  const opts = real.map(b => `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)}</option>`).join('');
+  $('gl-pick').innerHTML = opts;
+  $('caller').innerHTML = real.map(b => `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)} · ${esc(b.guest_phone)}</option>`).join('') + '<option value="">Unknown number (Mia must identify the guest)</option>';
+  const anna = real.find(b => b.guest_name.startsWith('Anna Zieli')); if (anna) $('caller').value = anna.booking_code;
+  const henrik = real.find(b => b.guest_name.startsWith('Henrik')); if (henrik) $('gl-pick').value = henrik.booking_code;
+  syncGuestLink(); renderCases(); renderCalls();
 });
-// The guest page opened from here gets the demo picker (staff cookie) preset to the selected caller;
-// the page then uses a signed guest link minted by the server, exactly like a real guest.
-function syncGuestLink() { const v = $('caller').value; $('guest-link').href = '/guest' + (v ? '?booking=' + encodeURIComponent(v) : ''); }
-$('caller').addEventListener('change', syncGuestLink);
+const guestName = code => (BOOK[code] || {}).guest_name || '';
+const first = n => String(n || '').split(' ')[0];
 
-// ---------- ops board ----------
-const TK = new Map();
+// ---------- live conversations ----------
+const CALLS = new Map();   // call_id -> {call_id, booking, mode, start, lines[], emotion, level, doing, tool, topic, ended, handed, ticket_id}
+const TOOL_LABEL = { get_flat_details: 'Reading the flat file', check_wider_problem: 'Checking the building', web_search: 'Searching the web',
+  check_calendar: 'Checking the calendar', find_alternative_flats: 'Looking for another flat', check_stay_change: 'Pricing a stay change',
+  book_stay_change: 'Booking the stay change', check_service: 'Finding a staff slot', book_service: 'Booking the service', cancel_service: 'Cancelling a booking',
+  create_or_update_ticket: 'Writing the case', assign_team_task: 'Giving a team a task', run_flat_action: 'Acting on the flat',
+  send_access_instructions: 'Sending access instructions', contact: 'Contacting a partner', lookup_booking: 'Identifying the caller',
+  recall: 'Remembering earlier talks', get_guest_history: 'Reading the guest history', check_case_patterns: 'Checking similar cases',
+  transfer_to_human: 'Handing to a person', resolve_ticket: 'Closing the case', end_conversation: 'Saying goodbye' };
+const LEVELS = { ok: ['Calm', 1], tense: ['Tense', 2], heated: ['Heated', 3], angry: ['Angry', 4] };
+function emotionOf(answers, prev) {
+  const emo = answers.guest_emotion || {}, probs = emo.probabilities || {};
+  const fr = +((answers.guest_frustration || {}).score || 0), pa = +(probs.angry || 0);
+  const hot = ['angry', 'frustrated', 'distressed'].reduce((s, k) => s + (+(probs[k] || 0)), 0), label = emo.choice || 'calm';
+  if ((pa >= 0.6 && fr >= 2.6) || (hot >= 0.55 && ['heated', 'angry'].includes(prev))) return 'angry';
+  if (hot >= 0.55 || fr >= 2.0) return 'heated';
+  if (fr >= 1.4 || ['frustrated', 'worried', 'distressed'].includes(label)) return 'tense';
+  return 'ok';
+}
+function upsertCall(id, patch) {
+  const c = CALLS.get(id) || { call_id: id, lines: [], level: 'ok', start: Date.now(), doing: 'Listening', fresh: true };
+  Object.assign(c, patch); CALLS.set(id, c); return c;
+}
+async function pollCalls() {
+  try {
+    const r = await fetch('/api/calls'); if (!r.ok) return;
+    const list = await r.json(), ids = new Set(list.map(c => c.call_id));
+    list.forEach(x => {
+      const c = upsertCall(x.call_id, { booking: x.booking, mode: x.mode, ticket_id: x.ticket_id, handed: x.escalated, ended: false });
+      if (!c.polled) c.start = Date.now() - x.age_s * 1000; c.polled = true;
+      if (x.level) c.level = x.level;
+      if (x.path) c.topic = c.topic || PATHS[x.path];
+      if (x.lines && x.lines.length && (!c.lines.length || c.lines.length < x.lines.length)) c.lines = x.lines;
+    });
+    for (const [id, c] of CALLS) if (!ids.has(id) && !c.ended && c.polled) endCall_(id);
+    renderCalls();
+  } catch (e) {}
+}
+setInterval(pollCalls, 4000); pollCalls();
+function endCall_(id, escalated) {
+  const c = CALLS.get(id); if (!c) return;
+  c.ended = true; c.doing = escalated || c.handed ? 'Handed to a colleague' : 'Conversation ended';
+  setTimeout(() => { CALLS.delete(id); renderCalls(); }, 9000);
+}
+function topicOf(c) {
+  const code = c.booking && c.booking.booking_code;
+  const k = [...TK.values()].filter(t => t.booking_code === code && t.status !== 'resolved').sort((a, b) => b.updated_at.localeCompare(a.updated_at))[0];
+  return (k && k.title.split(' · ')[0].split(' > ').slice(-1)[0]) || c.topic || 'Listening to the guest';
+}
+function callAge(c) { const s = Math.max(0, Math.floor((Date.now() - c.start) / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+function tickCalls() { document.querySelectorAll('.call[data-id] .t').forEach(el => { const c = CALLS.get(el.closest('.call').dataset.id); if (c && !c.ended) el.textContent = callAge(c); }); }
+function renderCalls() {
+  const list = [...CALLS.values()].filter(c => c.booking || c.lines.length).sort((a, b) => a.start - b.start);
+  const live = list.filter(c => !c.ended).length;
+  $('s-live').textContent = live; $('live-n').textContent = live ? `${live}` : '';
+  if (!list.length) { $('calls').innerHTML = '<div class="empty-calls">No live conversations. When a guest talks to Mia, the call appears here.</div>'; return; }
+  $('calls').innerHTML = list.map(c => {
+    const b = c.booking || {}, last = c.lines[c.lines.length - 1], [lbl, n] = LEVELS[c.level] || LEVELS.ok;
+    return `<article class="call l-${esc(c.level)} ${c.ended ? 'ended' : ''} ${c.handed ? 'handed' : ''}" data-id="${esc(c.call_id)}" style="${c.fresh ? '' : 'animation:none'}">
+      <div class="c-top"><span class="c-name">${esc(b.guest_name || 'Unknown caller')}</span><span class="c-flat">${esc(b.flat_name || '')}</span>
+        <span class="c-mode">${c.ended ? '' : '<i></i>'}${esc(c.mode === 'text' ? 'Chat' : 'Voice')} <span class="t">${esc(callAge(c))}</span></span></div>
+      <div class="c-about"><span class="topic">${esc(topicOf(c))}</span>
+        <span class="emo l-${esc(c.level)}" title="Guest emotion (Decision 1)"><span class="bars">${[1, 2, 3, 4].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span><span class="lbl">${esc(lbl)}</span></span></div>
+      <div class="doing ${c.tool ? 'tool' : ''}"><span class="pulse"></span>${esc(c.doing || '')}</div>
+      <div class="say ${c.sayFresh ? 'fresh' : ''}">${last ? `<span class="who">${last.role === 'guest' ? esc(first(b.guest_name) || 'Guest') : 'Mia'}</span>${esc(last.text)}` : '<span class="who">…</span>'}</div>
+      <div class="c-act"><button class="btn sm" data-follow="${esc(c.call_id)}" type="button">Follow live</button>
+        <button class="btn sm dark" data-take="${esc(c.call_id)}" type="button" ${c.ended || c.handed ? 'disabled' : ''}>${c.handed ? 'With a colleague' : 'Take over'}</button></div>
+    </article>`;
+  }).join('');
+  list.forEach(c => { c.fresh = false; c.sayFresh = false; });
+  if (FOLLOW) renderFollow();
+}
+$('calls').addEventListener('click', e => {
+  const f = e.target.closest('[data-follow]'), t = e.target.closest('[data-take]');
+  if (f) openFollow(f.dataset.follow);
+  if (t) takeOver(t.dataset.take, t);
+});
+async function takeOver(id, btn) {
+  if (btn) btn.disabled = true;
+  const r = await post(`/api/calls/${encodeURIComponent(id)}/takeover`, { agent: ME });
+  const d = await r.json().catch(() => ({}));
+  if (r.ok) { const c = CALLS.get(id); if (c) { c.handed = true; c.doing = `Handing over · ${d.ticket_id}`; } toast(`Mia is handing the guest over · ${d.ticket_id}`); renderCalls(); }
+  else { toast(d.detail || 'Could not take over'); if (btn) btn.disabled = false; }
+}
+let FOLLOW = null;
+function openFollow(id) { FOLLOW = id; $('follow').hidden = false; $('scrim').hidden = false; renderFollow(); }
+function renderFollow() {
+  const c = CALLS.get(FOLLOW); if (!c) return;
+  const b = c.booking || {};
+  $('f-title').textContent = `${b.guest_name || 'Unknown caller'} · ${b.flat_name || ''}`;
+  $('f-eb').textContent = `${c.mode === 'text' ? 'Chat' : 'Voice'} · ${c.ended ? 'ended' : 'live'} · ${c.doing || ''}`;
+  $('f-tr').innerHTML = c.lines.map(l => `<div class="l ${l.role === 'guest' ? 'guest' : 'agent'}">${esc(l.text)}</div>`).join('') || '<div class="l sys">Waiting for the first words</div>';
+  $('f-take').disabled = c.ended || c.handed;
+  const tr = $('f-tr').parentElement; tr.scrollTop = tr.scrollHeight;
+}
+$('f-take').onclick = () => takeOver(FOLLOW, $('f-take'));
+
+// ---------- back-office activity ----------
+function feed(kind, text, at) {
+  const li = document.createElement('li');
+  const tm = at || new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  li.innerHTML = `<span class="tm">${esc(tm)}</span><span class="tx"><span class="fk fk-${esc(kind)}">${esc(kind)}</span>${text}</span>`;
+  $('feed').prepend(li);
+  while ($('feed').children.length > 60) $('feed').lastChild.remove();
+}
+const WORKER_KIND = { reply: 'reply', contact: 'contact', task: 'task', task_done: 'done', case: 'case', handoff: 'handoff', decision: 'triage', error: 'flag' };
+
+// ---------- cases ----------
+const TK = new Map(), seenCase = new Set(), prevState = new Map();
+let FILTER = 'open', firstSnap = true;
+const PR = { P0_critical: 0, P1_urgent: 1, P2_high: 2, P3_normal: 3 };
+const PSHORT = { P0_critical: 'P0', P1_urgent: 'P1', P2_high: 'P2', P3_normal: 'P3' };
+const STATUS = { open: 'Open', in_progress: 'Mia working', waiting_team: 'With a team', escalated_human: 'Needs a person', resolved: 'Resolved' };
+const TEAMS = { guest_communication: 'Guest Communication', property_management: 'Property Management', cleaning_partner: 'Cleaning partner',
+  guest_experience: 'Guest Experience', central_ops: 'Central Ops', finops: 'FinOps' };
+$('filters').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; FILTER = b.dataset.f; for (const x of $('filters').children) x.setAttribute('aria-pressed', String(x === b)); renderCases(); };
+function slaLeft(t) { return (new Date(t.created_at).getTime() + (t.sla_minutes || 0) * 60000 - Date.now()) / 60000; }
+function slaText(t) {
+  if (t.status === 'resolved') return ['', 'Resolved'];
+  const m = slaLeft(t), r = Math.round(Math.abs(m));
+  const s = r >= 60 ? `${Math.floor(r / 60)} h ${r % 60} min` : `${r} min`;
+  return [m < 0 ? 'over' : m < t.sla_minutes * 0.25 ? 'warn' : '', m < 0 ? `SLA over by ${s}` : `SLA ${s} left`];
+}
+function tickSla() {
+  document.querySelectorAll('.case[data-id] .sla').forEach(el => { const t = TK.get(el.closest('.case').dataset.id); if (!t) return; const [c, s] = slaText(t); el.className = 'sla ' + c; el.textContent = s; });
+  const open = [...TK.values()].filter(t => t.status !== 'resolved');
+  $('s-sla').textContent = open.filter(t => slaLeft(t) < t.sla_minutes * 0.25).length;
+  $('s-sla').classList.toggle('hot', open.some(t => slaLeft(t) < 0));
+}
+function tasksOf(t) {
+  const ts = (t.events || []).filter(e => e.event_type === 'task');
+  return ts.sort((a, b) => a.id - b.id);
+}
+function titleHtml(t) {
+  const parts = String(t.title || '').split(' · ')[0].split(' > ');
+  return (parts.length > 1 ? `<span class="k-cat">${esc(parts[0])}</span>` : '') + esc(parts.slice(-1)[0] || t.title);
+}
+function renderCases(flashId) {
+  const all = [...TK.values()];
+  const open = all.filter(t => t.status !== 'resolved');
+  $('s-open').textContent = open.length;
+  $('s-human').textContent = open.filter(t => t.escalated_to_human || t.status === 'escalated_human').length;
+  $('s-human').classList.toggle('hot', open.some(t => t.escalated_to_human));
+  $('s-urgent').textContent = open.filter(t => PR[t.priority] <= 1).length;
+  let list = FILTER === 'all' ? all : FILTER === 'human' ? open.filter(t => t.escalated_to_human || t.status === 'escalated_human') : open;
+  list = list.sort((a, b) => (a.status === 'resolved') - (b.status === 'resolved') || (b.escalated_to_human - a.escalated_to_human) || PR[a.priority] - PR[b.priority] || b.updated_at.localeCompare(a.updated_at));
+  $('case-n').textContent = `${list.length}`;
+  const openDetails = new Set([...document.querySelectorAll('.case details[open]')].map(d => d.dataset.id));
+  const noteOpen = new Set([...document.querySelectorAll('.case .notebox:not([hidden])')].map(d => d.dataset.id));
+  if (!list.length) { $('cases').innerHTML = `<div class="empty-board">${FILTER === 'human' ? 'Nobody waiting for a person.' : 'No open cases. New ones slide in here the moment Mia opens them.'}</div>`; return; }
+  $('cases').innerHTML = list.map(t => {
+    const isNew = !seenCase.has(t.id) && !firstSnap; seenCase.add(t.id);
+    const prev = prevState.get(t.id) || {}, popP = prev.priority && prev.priority !== t.priority, popS = prev.status && prev.status !== t.status;
+    prevState.set(t.id, { priority: t.priority, status: t.status });
+    const [sc, st] = slaText(t), human = t.escalated_to_human || t.status === 'escalated_human';
+    const tasks = tasksOf(t);
+    return `<article class="case ${human && t.status !== 'resolved' ? 'human' : ''} ${t.status === 'resolved' ? 'resolved' : ''} ${isNew ? 'new' : ''} ${t.id === flashId && !isNew ? 'flash' : ''}" data-id="${esc(t.id)}">
+      <div class="k-top"><span class="prio ${esc(t.priority)} ${popP ? 'pop' : ''}">${esc(PSHORT[t.priority] || t.priority)}</span>
+        <span class="stt ${esc(t.status)} ${popS ? 'pop' : ''}">${esc(STATUS[t.status] || t.status)}</span><span class="kid">${esc(t.id)}</span>
+        <span class="sla ${sc}">${esc(st)}</span></div>
+      <div class="k-title">${titleHtml(t)}</div>
+      <div class="k-meta"><span><b>${esc(t.guest_name)}</b> · ${esc(t.flat_name)}</span><span>${esc(t.assigned_team || '')}</span><span>${esc(t.assigned_agent || 'Unassigned')}</span>${t.credit_applied_eur ? `<span>Credit €${esc(t.credit_applied_eur)}</span>` : ''}</div>
+      ${tasks.length ? `<div class="tasks">${tasks.map(e => { const m = e.metadata || {}; return `<div class="task ${m.done ? 'done' : ''}">
+        <button class="box" type="button" data-done="${esc(e.id)}" data-case="${esc(t.id)}" aria-label="Mark done" ${m.done ? 'disabled' : ''}></button>
+        <span><span class="team">${esc(TEAMS[m.team] || m.team || '')}</span>${esc(m.task || '')}</span>
+        <span class="due ${m.rescheduled_from ? 'moved' : ''}" title="${m.rescheduled_from ? 'moved from ' + esc(m.rescheduled_from) : ''}">${esc(m.due || '')}</span></div>`; }).join('')}</div>` : ''}
+      ${t.handoff_summary ? `<div class="handoff"><span class="eb">Handoff from Mia${t.escalation_reason ? ' · ' + esc(t.escalation_reason) : ''}</span><pre>${esc(t.handoff_summary)}</pre></div>` : ''}
+      ${t.status !== 'resolved' ? `<div class="k-act">
+        <button class="btn sm dark" type="button" data-act="take" data-id="${esc(t.id)}">Take over</button>
+        <button class="btn sm" type="button" data-act="assign" data-id="${esc(t.id)}">Reassign</button>
+        <button class="btn sm" type="button" data-act="prio" data-id="${esc(t.id)}">Priority</button>
+        <button class="btn sm" type="button" data-act="note" data-id="${esc(t.id)}">Note</button>
+        <button class="btn sm" type="button" data-act="resolve" data-id="${esc(t.id)}">Resolve</button></div>
+      <form class="notebox" data-id="${esc(t.id)}" ${noteOpen.has(t.id) ? '' : 'hidden'}><input type="text" maxlength="1000" placeholder="Internal note (the guest never sees it)"><button class="btn sm dark" type="submit">Add</button></form>` : ''}
+      <details class="tl" data-id="${esc(t.id)}" ${openDetails.has(t.id) ? 'open' : ''}><summary>Timeline · ${(t.events || []).length} steps</summary>
+        ${(t.events || []).slice().sort((a, b) => b.id - a.id).map(e => `<div class="ev ${e.event_type === 'staff_note' ? 'note' : ''}"><span>${esc(String(e.created_at).slice(11, 16))}</span><div><b>${esc(e.actor)}</b> · ${esc(e.message)}</div></div>`).join('')}
+      </details>
+    </article>`;
+  }).join('');
+  firstSnap = false;
+  tickSla();
+}
+async function act(url, body, okMsg) {
+  const r = await post(url, { ...body, agent: ME });
+  if (!r.ok) { const d = await r.json().catch(() => ({})); toast(typeof d.detail === 'string' ? d.detail : 'Action failed'); return; }
+  const t = await r.json(); if (t && t.id) { TK.set(t.id, t); renderCases(t.id); }
+  if (okMsg) toast(okMsg);
+}
+$('cases').addEventListener('click', e => {
+  const done = e.target.closest('[data-done]');
+  if (done) return act(`/api/tickets/${encodeURIComponent(done.dataset.case)}/tasks/${done.dataset.done}/done`, { outcome: `done (${ME})` });
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, u = `/api/tickets/${encodeURIComponent(id)}`;
+  if (b.dataset.act === 'take') act(u + '/status', { status: 'in_progress', note: `${ME} took over the case.` }, `${id} is yours`);
+  if (b.dataset.act === 'resolve') act(u + '/status', { status: 'resolved', note: `Resolved by ${ME}.` }, `${id} resolved`);
+  if (b.dataset.act === 'note') { const f = document.querySelector(`.notebox[data-id="${CSS.escape(id)}"]`); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); }
+  if (b.dataset.act === 'prio') menu(b, Object.keys(PR).map(p => `<button class="opt" type="button" data-p="${p}"><span class="prio ${p}">${PSHORT[p]}</span>${{ P0_critical: 'Critical · danger', P1_urgent: 'Urgent', P2_high: 'High', P3_normal: 'Normal' }[p]}</button>`).join(''),
+    m => m.onclick = ev => { const o = ev.target.closest('[data-p]'); if (o) { closeMenu(); act(u + '/priority', { priority: o.dataset.p }, `${id} → ${PSHORT[o.dataset.p]}`); } });
+  if (b.dataset.act === 'assign') menu(b, Object.entries(TEAMS).map(([k, v]) => `<button class="opt" type="button" data-team="${esc(v)}">${esc(v)}</button>`).join('')
+    + `<div class="sep"></div><form id="as-f"><input id="as-p" type="text" maxlength="120" placeholder="…or a person, e.g. Marcus Weber"></form>`,
+    m => { m.onclick = ev => { const o = ev.target.closest('[data-team]'); if (o) { closeMenu(); act(u + '/assign', { team: o.dataset.team }, `${id} → ${o.dataset.team}`); } };
+      $('as-f').onsubmit = ev => { ev.preventDefault(); const v = $('as-p').value.trim(); if (v) { closeMenu(); act(u + '/assign', { to: v }, `${id} → ${v}`); } }; });
+});
+$('cases').addEventListener('submit', e => {
+  const f = e.target.closest('.notebox'); if (!f) return; e.preventDefault();
+  const v = f.querySelector('input').value.trim(); if (!v) return;
+  f.hidden = true; act(`/api/tickets/${encodeURIComponent(f.dataset.id)}/note`, { text: v }, 'Note added');
+});
+function menu(anchor, html, wire) {
+  const m = $('menu'); m.innerHTML = html; m.hidden = false;
+  const r = anchor.getBoundingClientRect();
+  m.style.left = Math.min(r.left, innerWidth - 240) + 'px';
+  m.style.top = (r.bottom + 6 + 320 > innerHeight ? Math.max(8, r.top - m.offsetHeight - 6) : r.bottom + 6) + 'px';
+  wire(m);
+}
+function closeMenu() { $('menu').hidden = true; }
+document.addEventListener('mousedown', e => { if (!$('menu').hidden && !e.target.closest('#menu') && !e.target.closest('[data-act]')) closeMenu(); });
+
+// ---------- staff schedule (Gantt) ----------
+let SCHED = null, lastDecisionId = null;
+const BUMPS = [];
+const wall = iso => { const m = String(iso).match(/(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : NaN; };
+const labelWall = (lbl, year) => { const m = String(lbl).match(/(\d{1,2})\.(\d{1,2})\.\s+(\d{1,2}):(\d{2})/); return m ? Date.UTC(year, +m[2] - 1, +m[1], +m[3], +m[4]) : NaN; };
+function renderSchedule(sc, flash) {
+  if (!sc || !Array.isArray(sc.resources)) { $('gantt').innerHTML = '<p class="eb">Staff schedule unavailable.</p>'; return; }
+  SCHED = sc;
+  const anyIso = sc.resources.flatMap(r => r.bookings).map(b => b.start).find(Boolean) || '2026-11-28T10:00';
+  const year = +String(anyIso).slice(0, 4) || 2026;
+  const now = labelWall(sc.now, year);
+  $('sc-now').textContent = String(sc.now).replace(/^\w+ /, '');
+  $('sc-cap').textContent = sc.capacity_override ? `${sc.capacity_override} person per partner` : '';
+  const from = now - 30 * 60000, to = now + 7.5 * 60 * 60000, span = to - from, pct = v => ((v - from) / span * 100);
+  const hours = []; for (let h = Math.ceil(from / 3600000) * 3600000; h <= to; h += 3600000) hours.push(h);
+  const d = sc.last_decision, moved = new Set((d?.bumped || []).map(x => x.booking_id));
+  const rows = sc.resources.map(r => {
+    const jobs = r.bookings.map(b => {
+      const s = wall(b.start), um = String(b.until).match(/(\d{1,2}):(\d{2})/);
+      let e = um ? Date.UTC(new Date(s).getUTCFullYear(), new Date(s).getUTCMonth(), new Date(s).getUTCDate(), +um[1], +um[2]) : s + 3600000;
+      if (e <= s) e += 86400000;
+      return { b, s, e };
+    }).filter(j => j.e > from && j.s < to);
+    return { r, jobs };
+  }).sort((a, b) => (b.jobs.some(j => j.b.source === 'mia') - a.jobs.some(j => j.b.source === 'mia')) || a.r.kind.localeCompare(b.r.kind));
+  const busyRows = rows.filter(x => x.jobs.length), freeRows = rows.filter(x => !x.jobs.length);
+  const ticks = hours.filter((h, i) => i % 2 === 0).map(h => `<span style="left:${pct(h)}%">${String(new Date(h).getUTCHours()).padStart(2, '0')}:00</span>`).join('');
+  $('gantt').innerHTML = `<div class="g-head"><span></span><div class="ticks">${ticks}</div></div>` + busyRows.map(({ r, jobs }) => `<div class="g-row">
+      <div class="nm">${esc(r.name)}<small>${esc(r.kind.replace('_', ' '))} · ${esc(r.city)}</small></div>
+      <div class="track">${hours.map(h => `<i class="hr" style="left:${pct(h)}%"></i>`).join('')}<i class="now" style="left:${pct(now)}%"></i>
+        ${jobs.map(({ b, s, e }) => {
+          const left = Math.max(0, pct(s)), width = Math.max(1.2, Math.min(100, pct(e)) - left);
+          const cls = b.source === 'plan' ? 'plan' : (b.paid ? 'paid' : 'free') + ' ' + (String(b.priority || '').match(/P[01]/) || [''])[0];
+          const fl = flash && (b.id === d?.booking_id || moved.has(b.id));
+          const ghost = b.bumped_from ? (() => { const g = labelWall(b.bumped_from, year); return isNaN(g) ? '' : `<span class="ghost" style="left:${Math.max(0, pct(g))}%;width:${width}%" title="was here"></span>`; })() : '';
+          const tip = b.source === 'plan' ? `${b.slot}-${b.until} ${b.job} · ${b.flat} (planned)` : `${b.slot}-${b.until} ${b.job} · ${b.flat} · ${first(b.guest)} · ${b.priority}${b.case_id ? ' · ' + b.case_id : ''}${b.bumped_from ? ' · moved from ' + b.bumped_from + (b.bump_reason ? ': ' + b.bump_reason : '') : ''}`;
+          return `${ghost}<span class="job ${cls} ${b.bumped_from ? 'moved' : ''} ${fl ? 'flash' : ''}" style="left:${left}%;width:${width}%" title="${esc(tip)}">${esc(b.job)}<small>${esc(b.source === 'plan' ? b.flat : (first(b.guest) + ' · ' + b.flat))}</small></span>`;
+        }).join('')}</div></div>`).join('')
+    + (freeRows.length ? `<div class="g-free"><b>Free until ${esc(String(new Date(to).getUTCHours()).padStart(2, '0'))}:00</b>${freeRows.map(x => esc(x.r.name)).join(' · ')}</div>` : '');
+}
+function renderBumps() {
+  $('bumps').innerHTML = BUMPS.slice(0, 3).map((b, i) => `<div class="bump ${i ? 'old' : ''}" style="${b.shown ? 'animation:none' : ''}"><span class="eb">Priority decision · ${esc(b.at)}</span>
+    <b>${esc(b.job)}</b> for ${esc(first(b.guest))} moved <b>${esc(b.from.replace(/^\w+ /, ''))} → ${esc(b.to.replace(/^\w+ /, ''))}</b> (${esc(b.who)}).
+    The slot went to a ${esc(b.by_priority)} job${b.by ? ` for ${esc(first(guestName(b.by)))}` : ''}. ${esc(first(b.guest))} was told${b.goodwill ? '; goodwill task for Guest Experience' : ''}.</div>`).join('');
+  BUMPS.forEach(b => b.shown = true);
+}
+fetch('/api/schedule').then(r => r.ok ? r.json() : null).then(sc => renderSchedule(sc)).catch(() => renderSchedule(null));
+
+// ---------- the live event stream ----------
 function connectOps() {
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/ops`);
-  ws.onmessage = e => {
-    const ev = JSON.parse(e.data);
-    if (ev.type === 'snapshot') ev.payload.tickets.forEach(t => TK.set(t.id, t));
-    else if (ev.type === 'tickets.cleared') { TK.clear(); }
-    else if (ev.type === 'schedule.updated') { renderSchedule(ev.payload); return; }
-    else if (ev.type === 'replay.state') { renderReplay(ev.payload); return; }
-    else if (ev.type === 'replay.clock') { $('rp-clock').textContent = ev.payload.clock; return; }
-    else if (ev.type === 'worker.action') { addFeed(ev.payload); return; }
-    else if (ev.type === 'security.flag') { if (ev.payload.channel === 'message') addFeed({ ...ev.payload, kind: 'error', sim_at: 'flag', text: `${ev.payload.what} → ${ev.payload.action}: ${ev.payload.text}` }); return; }
-    else if (ev.type === 'message.new' || ev.type.startsWith('call.') || ev.type === 'decision.evaluated' || ev.type === 'ops.action_executed') return;
-    else if (ev.type.startsWith('ticket.')) { TK.set(ev.payload.id, ev.payload); renderTickets(ev.payload.id); return; }
-    renderTickets();
-  };
-  ws.onclose = () => setTimeout(connectOps, 1500);
+  ws.onopen = () => $('conn').classList.remove('off');
+  ws.onmessage = e => handle(JSON.parse(e.data));
+  ws.onclose = () => { $('conn').classList.add('off'); setTimeout(connectOps, 1500); };
+}
+function handle(ev) {
+  {
+    const p = ev.payload || {}, ty = ev.type;
+    if (ty === 'snapshot') { TK.clear(); p.tickets.forEach(t => TK.set(t.id, t)); firstSnap = true; renderCases(); return; }
+    if (ty === 'tickets.cleared') { TK.clear(); renderCases(); feed('case', 'All cases cleared'); return; }
+    if (ty.startsWith('ticket.')) {
+      const was = TK.get(p.id); TK.set(p.id, p); renderCases(p.id); renderCalls();
+      if (ty === 'ticket.created') feed('case', `<b>${esc(p.id)}</b> opened for ${esc(first(p.guest_name))}: ${esc(p.title)}`);
+      if (ty === 'ticket.escalated') feed('handoff', `<b>${esc(p.id)}</b> handed to ${esc(p.assigned_agent)} · ${esc(p.escalation_reason || '')}`);
+      else if (was && was.status !== p.status && p.status === 'resolved') feed('done', `<b>${esc(p.id)}</b> resolved`);
+      return;
+    }
+    if (ty === 'schedule.updated') {
+      const d = p.last_decision, isNew = d && d.booking_id !== lastDecisionId && lastDecisionId !== null;
+      if (d && lastDecisionId !== null && d.booking_id !== lastDecisionId) feed('booked', `${esc(d.who)} → <b>${esc(d.job)}</b> · ${esc(d.flat)} at ${esc(String(d.slot).replace(/^\w+ /, ''))} (${esc(d.priority)})`);
+      lastDecisionId = d ? d.booking_id : lastDecisionId === null ? -1 : lastDecisionId;
+      renderSchedule(p, isNew); return;
+    }
+    if (ty === 'schedule.bumped') {
+      BUMPS.unshift({ at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), job: p.job, guest: p.guest, from: p.from, to: p.to, who: p.who, by_priority: p.by_priority, by: p.by_booking_code, goodwill: p.goodwill_task });
+      renderBumps();
+      feed('bump', `<b>${esc(p.job)}</b> for ${esc(first(p.guest))} moved ${esc(String(p.from).replace(/^\w+ /, ''))} → ${esc(String(p.to).replace(/^\w+ /, ''))} for a ${esc(p.by_priority)} job`);
+      return;
+    }
+    if (ty === 'schedule.cancelled') { feed('task', `Booking cancelled · ${esc(first(guestName(p.booking_code)))}`); return; }
+    if (ty === 'worker.action') {
+      if (p.kind === 'model') return;
+      feed(WORKER_KIND[p.kind] || p.kind, `${p.booking_code ? `<b>${esc(first(guestName(p.booking_code)))}</b> · ` : ''}${esc(p.text)}`, String(p.sim_at || '').slice(-5));
+      return;
+    }
+    if (ty === 'security.flag') { feed('flag', `${esc(p.what)} → ${esc(p.action)}${p.booking_code ? ' · ' + esc(first(guestName(p.booking_code))) : ''}`); return; }
+    if (ty === 'replay.state') { renderReplay(p); return; }
+    if (ty === 'replay.clock') { $('rp-clock').textContent = p.clock; $('sim-clock').textContent = p.running ? 'Day replay ' + p.clock : ''; return; }
+    // live conversations
+    if (ty === 'call.started') { upsertCall(p.call_id, { booking: p.booking, mode: p.mode || 'voice', start: Date.now(), ended: false, fresh: true }); renderCalls(); return; }
+    if (ty === 'call.identified') { upsertCall(p.call_id, { booking: p.booking }); renderCalls(); return; }
+    if (ty === 'call.turn') {
+      const c = upsertCall(p.call_id, {});
+      c.lines.push({ role: p.role, text: p.text }); if (c.lines.length > 40) c.lines.shift();
+      c.doing = p.role === 'guest' ? 'Thinking about the answer' : (c.mode === 'text' ? 'Waiting for the guest' : 'Listening'); c.tool = null; c.sayFresh = true;
+      renderCalls(); return;
+    }
+    if (ty === 'call.tool') {
+      const c = upsertCall(p.call_id, {});
+      if (p.phase === 'start') { c.tool = p.name; c.doing = TOOL_LABEL[p.name] || p.name; }
+      else { c.tool = null; c.doing = p.ok === false ? `${TOOL_LABEL[p.name] || p.name}: failed` : 'Answering';
+        if (/^(book_|send_access|run_flat|cancel_service)/.test(p.name) && p.ok !== false) feed('booked', `<b>${esc(first((c.booking || {}).guest_name))}</b> · ${esc(TOOL_LABEL[p.name] || p.name)}${p.detail ? ' · ' + esc(p.detail) : ''}`); }
+      renderCalls(); return;
+    }
+    if (ty === 'call.ended') { endCall_(p.call_id, p.escalated); renderCalls(); return; }
+    if (ty === 'decision.evaluated' && p.call_id) {
+      const c = CALLS.get(p.call_id); if (!c) return;
+      c.level = emotionOf(p.answers || {}, c.level);
+      const issue = ((p.answers || {}).arbio_issue || {}).choice;
+      c.topic = PATHS[p.recommended_path] || issue || c.topic;
+      renderCalls(); return;
+    }
+  }
 }
 connectOps();
-const PR = { P0_critical: 0, P1_urgent: 1, P2_high: 2, P3_normal: 3 };
-function renderTickets(flashId) {
-  const list = [...TK.values()].sort((a, b) => (a.status === 'resolved') - (b.status === 'resolved') || b.escalated_to_human - a.escalated_to_human || PR[a.priority] - PR[b.priority] || b.updated_at.localeCompare(a.updated_at));
-  const open = new Set([...document.querySelectorAll('.tk details[open]')].map(d => d.dataset.id));
-  $('tickets').innerHTML = list.length ? list.map(t => `
-    <article class="tk ${esc(t.priority)} ${t.id === flashId ? 'flash' : ''}">
-      <div class="meta"><b>${esc(t.id)}</b><span class="pill ${esc(t.priority)}">${esc(String(t.priority).replace('_', ' '))}</span>
-        ${t.escalated_to_human ? '<span class="pill human">HUMAN NOW</span>' : ''}
-        <span class="pill ${t.status === 'resolved' ? 'resolved' : ''}">${esc(t.status)}</span>
-        <span>SLA ${esc(t.sla_minutes)} min</span></div>
-      <h3>${esc(t.title)}</h3>
-      <div class="meta"><span>${esc(t.guest_name)} · ${esc(t.flat_name)}</span><span>team ${esc(t.assigned_team)}</span><span>${esc(t.assigned_agent || 'unassigned')}</span>${t.credit_applied_eur ? `<span>credit EUR ${esc(t.credit_applied_eur)}</span>` : ''}</div>
-      ${(() => { const ts = (t.events || []).filter(e => e.event_type === 'task').sort((a, b) => a.id - b.id);
-        return ts.length ? `<ul class="tasks">${ts.map(e => `<li><span><b>${esc(e.metadata.team)}</b> · due ${esc(e.metadata.due)} · ${esc(e.metadata.task)}</span></li>`).join('')}</ul>` : ''; })()}
-      ${t.handoff_summary ? `<details data-id="${esc(t.id)}-h" ${open.has(t.id + '-h') || t.id === flashId ? 'open' : ''}><summary>Handoff summary for the human agent</summary><pre>${esc(t.handoff_summary)}</pre></details>` : ''}
-      <details data-id="${esc(t.id)}" ${open.has(t.id) ? 'open' : ''}><summary>Timeline · ${(t.events || []).length}</summary>
-        ${(t.events || []).slice().sort((a, b) => b.id - a.id).map(e => `<div class="ev"><span>${esc(String(e.created_at).slice(11, 19))}</span><div><b>${esc(e.actor)}</b> · ${esc(e.message)}</div></div>`).join('')}
-      </details>
-      ${t.status !== 'resolved' ? `<div class="actions">
-        <button data-act="in_progress" data-id="${esc(t.id)}">Take over</button>
-        <button data-act="resolved" data-id="${esc(t.id)}">Mark resolved</button></div>` : ''}
-    </article>`).join('') : '<p class="empty">No cases yet.</p>';
-}
-// ---------- staff schedule ----------
-let lastSchedId = null;
-fetch('/api/schedule').then(async r => { if (!r.ok) throw new Error(r.status === 401 ? 'not signed in' : 'HTTP ' + r.status); return r.json(); })
-  .then(renderSchedule)
-  .catch(err => { $('sc-cap').textContent = ''; $('sc-rows').innerHTML = `<p class="empty">Staff schedule unavailable (${esc(err.message)}). Open the console link with the staff token, or check the server.</p>`; });
-function renderSchedule(sc) {
-  if (!sc || !Array.isArray(sc.resources)) {
-    $('sc-rows').innerHTML = '<p class="empty">Staff schedule unavailable (unexpected answer from the server).</p>'; return;
-  }
-  $('sc-cap').textContent = `now ${sc.now}` + (sc.capacity_override ? ` · capacity forced to ${sc.capacity_override} per partner` : '');
-  const d = sc.last_decision;
-  $('sc-decision').innerHTML = d ? `<b>${esc(d.slot)}</b> · ${esc(d.who)} → ${esc(d.job)} · ${esc(d.flat)} <small class="badge">${esc(d.priority)}</small>`
-    + (d.bumped || []).map(b => `<br>Priority decision: moved <b>${esc(b.job)} · ${esc(b.flat)}</b> (${esc(b.priority)}) from ${esc(b.from)} to <b>${esc(b.to)}</b> (${esc(b.who)}); that guest was told.`).join('') : '';
-  const flashId = d && d.booking_id !== lastSchedId ? d.booking_id : null; lastSchedId = d ? d.booking_id : null;
-  const moved = new Set((d?.bumped || []).map(b => b.booking_id));
-  const rows = sc.resources.filter(r => r.kind === 'cleaner' || r.bookings.some(b => b.source === 'mia'));
-  $('sc-rows').innerHTML = rows.map(r => `<div class="sc-res"><div><b>${esc(r.name)}</b><small>${esc(r.partner)} · ${esc(r.city)}</small><small>${esc(r.availability)}</small></div>
-    <div class="sc-jobs">${r.bookings.map(b => b.source === 'plan'
-      ? `<span class="sc-job plan">${esc(b.slot)}–${esc(b.until)} ${esc(b.job)}<small>planned in the data pack</small></span>`
-      : `<span class="sc-job ${b.paid ? '' : 'fault'} ${b.bumped_from ? 'bumped' : ''} ${b.id === flashId || moved.has(b.id) ? 'flash' : ''}">${esc(b.slot)}–${esc(b.until)} ${esc(b.job)} · ${esc(b.flat)}<small>${esc((b.guest || '').split(' ')[0])} · ${esc(b.priority)} · ${esc(b.case_id || '')}${b.bumped_from ? ' · moved from ' + esc(b.bumped_from) : ''}</small></span>`).join('') || '<span class="empty">free</span>'}</div></div>`).join('') || '<p class="empty">No staff data.</p>';
-}
+
+// ---------- drawers ----------
+function closeDrawers() { $('follow').hidden = true; $('tools').hidden = true; $('scrim').hidden = true; FOLLOW = null; }
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeDrawers);
+$('scrim').onclick = closeDrawers;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); closeDrawers(); } });
+$('open-tools').onclick = () => { $('tools').hidden = false; $('scrim').hidden = false; };
+$('logout').onclick = () => post('/api/logout').then(() => location.href = '/login');
+
+// guest page: the server mints a signed guest link (the page opened from here behaves exactly like that guest)
+function syncGuestLink() { const v = $('gl-pick').value; $('gl-open').href = '/guest' + (v ? '?booking=' + encodeURIComponent(v) : ''); }
+$('gl-pick').onchange = syncGuestLink;
+$('gl-copy').onclick = async () => {
+  const r = await post('/api/guest-link', { booking_code: $('gl-pick').value }); if (!r.ok) return toast('Could not create a link');
+  const { url } = await r.json();
+  try { await navigator.clipboard.writeText(url); toast('Guest link copied'); } catch (e) { prompt('Guest link', url); }
+};
+
+let clearTimer;
+$('btn-clear').onclick = async () => {
+  const b = $('btn-clear');
+  if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Click again to delete all'; clearTimer = setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Clear all cases'; }, 4000); return; }
+  clearTimeout(clearTimer); b.classList.remove('armed'); b.textContent = 'Clearing…';
+  try { await fetch('/api/tickets', { method: 'DELETE' }); TK.clear(); BUMPS.length = 0; renderBumps(); renderCases(); } finally { b.textContent = 'Clear all cases'; }
+};
 
 // ---------- day replay ----------
 let SITS = [], pickedSits = new Set(['S01', 'S09']);
 fetch('/api/situations').then(r => r.json()).then(ss => { SITS = ss; renderSits(); });
 fetch('/api/replay/state').then(r => r.json()).then(renderReplay);
 function renderSits() {
-  $('rp-sits').innerHTML = SITS.map(x => `<button type="button" aria-pressed="${pickedSits.has(x.id)}" data-sid="${esc(x.id)}" title="${esc(x.title)} · ${esc(x.events)} events">${esc(x.id)} · ${esc(x.title.length > 32 ? x.title.slice(0, 31) + '…' : x.title)}</button>`).join('');
+  $('rp-sits').innerHTML = SITS.map(x => `<button type="button" aria-pressed="${pickedSits.has(x.id)}" data-sid="${esc(x.id)}" title="${esc(x.title)} · ${esc(x.events)} events">${esc(x.id)} · ${esc(x.title.length > 28 ? x.title.slice(0, 27) + '…' : x.title)}</button>`).join('');
 }
 $('rp-sits').onclick = e => { const b = e.target.closest('[data-sid]'); if (!b) return; pickedSits.has(b.dataset.sid) ? pickedSits.delete(b.dataset.sid) : pickedSits.add(b.dataset.sid); renderSits(); };
-const post = (u, body) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }).then(r => r.json());
-$('rp-start').onclick = async () => { $('rp-feed').innerHTML = ''; renderReplay(await post('/api/replay/start', { situations: [...pickedSits], speed: +$('rp-speed').value })); };
-$('rp-pause').onclick = async () => { const st = await fetch('/api/replay/state').then(r => r.json()); renderReplay(await post('/api/replay/' + (st.running ? 'pause' : 'resume'))); };
-$('rp-next').onclick = async () => renderReplay(await post('/api/replay/next'));
-$('rp-reset').onclick = async () => { $('rp-feed').innerHTML = ''; renderReplay(await post('/api/replay/reset')); };
+const postJ = (u, body) => post(u, body).then(r => r.json());
+$('rp-start').onclick = async () => renderReplay(await postJ('/api/replay/start', { situations: [...pickedSits], speed: +$('rp-speed').value }));
+$('rp-pause').onclick = async () => { const st = await fetch('/api/replay/state').then(r => r.json()); renderReplay(await postJ('/api/replay/' + (st.running ? 'pause' : 'resume'))); };
+$('rp-next').onclick = async () => renderReplay(await postJ('/api/replay/next'));
+$('rp-reset').onclick = async () => renderReplay(await postJ('/api/replay/reset'));
 function renderReplay(st) {
   if (!st) return;
-  $('rp-clock').textContent = st.clock + (st.thinking ? ' · Mia is working…' : '');
+  $('rp-clock').textContent = st.clock + (st.thinking ? ' · Mia is working' : '');
   $('rp-pause').textContent = st.running ? 'Pause' : 'Resume';
-  $('rp-events').innerHTML = (st.events || []).map(e => `<li class="${esc(e.status)}"><small>${esc(e.sid)} · ${esc(String(e.at).slice(5, 16).replace('T', ' '))} · ${esc(e.kind.replace(/_/g, ' '))}${e.by ? ' · ' + esc(e.by) : ''} · ${esc(e.status)}${e.why ? ' · ' + esc(e.why) : ''}</small>${esc(e.text)}</li>`).join('') || '<li class="pending">Pick situations and press Start day.</li>';
-  const cur = $('rp-events').querySelector('.running, .delivered:last-of-type'); 
-}
-function addFeed(a) {
-  const li = document.createElement('li'); li.className = String(a.kind || '');
-  li.innerHTML = `<small>${esc(a.sim_at)} · ${esc(String(a.booking_code || '').slice(-6))} · ${esc(a.kind.replace('_', ' '))}</small>${esc(a.text)}`;
-  $('rp-feed').prepend(li);
-  while ($('rp-feed').children.length > 80) $('rp-feed').lastChild.remove();
+  $('rp-events').innerHTML = (st.events || []).map(e => `<li class="${esc(e.status)}"><small>${esc(e.sid)} · ${esc(String(e.at).slice(5, 16).replace('T', ' '))} · ${esc(String(e.kind).replace(/_/g, ' '))}${e.by ? ' · ' + esc(e.by) : ''} · ${esc(e.status)}${e.why ? ' · ' + esc(e.why) : ''}</small>${esc(e.text)}</li>`).join('') || '<li class="pending">Pick situations and press Start day.</li>';
 }
 
-let clearTimer;
-$('btn-clear').onclick = async () => {
-  const b = $('btn-clear');
-  if (!b.classList.contains('armed')) {
-    b.classList.add('armed'); b.textContent = 'Click again to delete all cases';
-    clearTimer = setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Clear all cases'; }, 4000);
-    return;
-  }
-  clearTimeout(clearTimer); b.classList.remove('armed'); b.textContent = 'Clearing…';
-  try { await fetch('/api/tickets', { method: 'DELETE' }); TK.clear(); renderTickets(); }
-  finally { b.textContent = 'Clear all cases'; }
-};
-$('tickets').addEventListener('click', e => {
-  const b = e.target.closest('button[data-act]'); if (!b) return;
-  fetch(`/api/tickets/${b.dataset.id}/status`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status: b.dataset.act, agent: 'You (Guest Communication)', note: b.dataset.act === 'resolved' ? 'Resolved by human agent.' : 'Human agent took over the case.' }) });
-});
-
-// ---------- call ----------
-let callWs = null, micCtx = null, micStream = null, playCtx = null, playAt = 0, sources = [], frust = [];
-let bubble = { guest: null, agent: null }, lastTurn = 0, aec = null;
-
+// ---------- call simulator (staff test call with the full staff view) ----------
+let callWs = null, micCtx = null, micStream = null, playCtx = null, playAt = 0, sources = [], bubble = { guest: null, agent: null }, aec = null, audioRate = 24000;
 function say(kind, text, label) {
-  const d = document.createElement('div'); d.className = 'msg ' + kind;
-  d.innerHTML = (label ? `<small>${esc(label)}</small>` : '') + `<span></span>`;
-  d.querySelector('span').textContent = text;
-  $('feed').appendChild(d); d.scrollIntoView({ block: 'nearest' }); return d;
+  const d = document.createElement('div'); d.className = 'm ' + kind;
+  if (label) { const s = document.createElement('small'); s.textContent = label; d.appendChild(s); }
+  const sp = document.createElement('span'); sp.textContent = text; d.appendChild(sp);
+  $('simfeed').appendChild(d); $('simfeed').scrollTop = $('simfeed').scrollHeight; return d;
 }
 function stream(role, text, final) {
-  if (final) { if (text && !bubble[role]) say(role, text, role === 'guest' ? 'Caller (typed)' : 'Mia · Arbio AI'); bubble[role] = null; return; }
-  text = text.replace(/<[^>]*>|\{[^}]*\}/g, '');
-  if (!text.trim() && !bubble[role]) return;
-  if (!bubble[role]) bubble[role] = say(role, '', role === 'guest' ? 'Caller' : 'Mia · Arbio AI');
-  const s = bubble[role].querySelector('span'); s.textContent += text; bubble[role].scrollIntoView({ block: 'nearest' });
+  if (final) { if (text && !bubble[role]) say(role, text, role === 'guest' ? 'Caller (typed)' : 'Mia'); bubble[role] = null; return; }
+  text = text.replace(/<[^>]*>|\{[^}]*\}/g, ''); if (!text.trim() && !bubble[role]) return;
+  if (!bubble[role]) bubble[role] = say(role, '', role === 'guest' ? 'Caller' : 'Mia');
+  bubble[role].querySelector('span').textContent += text; $('simfeed').scrollTop = $('simfeed').scrollHeight;
 }
-
 $('btn-call').onclick = startCall;
 $('btn-hang').onclick = () => endCall('You hung up.');
-$('say').onsubmit = e => {
-  e.preventDefault(); const t = $('say-text').value.trim();
-  if (t && callWs?.readyState === 1) { callWs.send(JSON.stringify({ type: 'text', text: t })); $('say-text').value = ''; }
-};
-
+$('say').onsubmit = e => { e.preventDefault(); const v = $('say-text').value.trim(); if (v && callWs?.readyState === 1) { callWs.send(JSON.stringify({ type: 'text', text: v })); $('say-text').value = ''; } };
 async function startCall() {
-  $('feed').innerHTML = ''; frust = []; lastTurn = 0; drawSpark(); resetPanels();
+  $('simfeed').innerHTML = '';
   $('btn-call').disabled = true; $('btn-hang').disabled = false; $('say-text').disabled = false; $('say-btn').disabled = false;
-  $('status').innerHTML = 'Dialling…';
+  $('status').textContent = 'Dialling…';
   playCtx = new AudioContext({ sampleRate: 24000 }); playAt = 0;
-  aec = await ArbioAEC.create(playCtx);   // full duplex on speakers if the browser's echo canceller can see Mia
-  say('sys', aec ? 'Echo cancellation on: you can interrupt Mia, also on speakers.' : 'Echo cancellation unavailable: the mic pauses while Mia speaks (use headphones to interrupt).');
-  const booking = $('caller').value;
-  callWs = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/call?booking=${encodeURIComponent(booking)}`);
+  aec = await ArbioAEC.create(playCtx);
+  say('sys', aec ? 'Echo cancellation on: you can interrupt Mia, also on speakers.' : 'No echo cancellation: the mic pauses while Mia speaks (use headphones to interrupt).');
+  callWs = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/call?booking=${encodeURIComponent($('caller').value)}`);
   callWs.binaryType = 'arraybuffer';
   callWs.onmessage = e => typeof e.data === 'string' ? onEvent(JSON.parse(e.data)) : play(e.data);
   callWs.onclose = () => endCall();
-  try { await startMic(); }
-  catch (err) { say('sys', 'Microphone not available (' + err.message + '). You can type as the caller below.'); }
+  try { await startMic(); } catch (err) { say('sys', 'Microphone not available. Type as the caller below.'); }
 }
-
 async function startMic() {
   micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
   micCtx = new AudioContext();
   const worklet = `class Cap extends AudioWorkletProcessor { process(i) { if (i[0][0]) this.port.postMessage(i[0][0].slice(0)); return true; } } registerProcessor('cap', Cap);`;
   await micCtx.audioWorklet.addModule(URL.createObjectURL(new Blob([worklet], { type: 'application/javascript' })));
-  const node = new AudioWorkletNode(micCtx, 'cap');
-  micCtx.createMediaStreamSource(micStream).connect(node);
+  const node = new AudioWorkletNode(micCtx, 'cap'); micCtx.createMediaStreamSource(micStream).connect(node);
   const ratio = micCtx.sampleRate / 16000; let pending = [], pos = 0;
   node.port.onmessage = ({ data }) => {
     let peak = 0;
     for (; pos < data.length; pos += ratio) { const v = data[Math.floor(pos)]; pending.push(v); peak = Math.max(peak, Math.abs(v)); }
     pos -= data.length;
-    // Echo guard: on speakers, Mia's voice leaks into the mic and she starts answering herself.
-    // While she is audible (plus a short tail) we send silence instead of the mic, unless on headphones.
     const muted = !aec && !$('headphones').checked && playCtx && playCtx.currentTime < playAt + 0.4;
-    $('micbar').classList.toggle('paused', !!muted);
-    $('mic').style.width = Math.min(100, peak * 160) + '%';
-    if (pending.length >= 1600 && callWs?.readyState === 1) {   // 100 ms chunks
+    $('mic').style.width = (muted ? 0 : Math.min(100, peak * 160)) + '%';
+    if (pending.length >= 1600 && callWs?.readyState === 1) {
       const pcm = new Int16Array(pending.length);
       if (!muted) pending.forEach((v, i) => pcm[i] = Math.max(-1, Math.min(1, v)) * 0x7fff);
       callWs.send(pcm.buffer); pending = [];
     }
   };
 }
-
 function play(buf) {
+  if (!playCtx) return;
   const pcm = new Int16Array(buf), f = new Float32Array(pcm.length);
   for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 0x8000;
   const b = playCtx.createBuffer(1, f.length, audioRate); b.copyToChannel(f, 0);
@@ -417,9 +803,7 @@ function play(buf) {
   playAt = Math.max(playAt, playCtx.currentTime + 0.03); s.start(playAt); playAt += b.duration;
   sources.push(s); s.onended = () => sources = sources.filter(x => x !== s);
 }
-let audioRate = 24000;   // the server announces changes (audio_rate event) so pitch never shifts
 function stopPlayback() { sources.forEach(s => { try { s.stop(); } catch (e) {} }); sources = []; playAt = 0; }
-
 function endCall(msg) {
   if (!callWs && !micCtx) return;
   try { callWs?.readyState === 1 && callWs.send(JSON.stringify({ type: 'hangup' })); callWs?.close(); } catch (e) {}
@@ -430,76 +814,29 @@ function endCall(msg) {
   setTimeout(() => pc?.close(), Math.max(500, (playAt - (pc?.currentTime || 0)) * 1000 + 500));
   $('btn-call').disabled = false; $('btn-hang').disabled = true; $('say-text').disabled = true; $('say-btn').disabled = true;
   $('mic').style.width = 0;
-  if (msg) $('status').innerHTML = msg; else if (!$('status').textContent.includes('Transferred')) $('status').innerHTML = 'Call ended.';
+  $('status').textContent = msg || ($('status').textContent.includes('Transferred') ? $('status').textContent : 'Call ended.');
 }
-
 function onEvent(ev) {
   switch (ev.type) {
     case 'status':
       if (ev.state === 'reconnecting') say('sys', 'Network dropped: resuming the same Live session…');
-      if (ev.state === 'reconnected') say('sys', 'Resumed. Conversation continues.');
-      if (ev.state === 'retrying') $('status').innerHTML = `Still connecting (attempt ${esc(ev.attempt)})…`;
-      if (ev.state === 'live') $('status').innerHTML = `<b>Live</b> · ${esc(ev.call_id)} · speak now`;
+      if (ev.state === 'reconnected') say('sys', 'Resumed.');
+      if (ev.state === 'live') $('status').textContent = `Live · ${ev.call_id} · speak now`;
       if (ev.state === 'identified') say('sys', `Booking identified: ${ev.booking.guest_name} · ${ev.booking.flat_name}`);
       break;
     case 'transcript': stream(ev.role, ev.text, ev.final); break;
     case 'audio_rate': audioRate = ev.rate || 24000; break;
     case 'interrupted': stopPlayback(); bubble.agent = null; break;
-    case 'ignored': {
-      const last = [...document.querySelectorAll('.msg.guest')].pop();
-      if (last) { last.classList.add('ignored'); last.title = 'Ignored: ' + ev.reason; }
-      bubble.guest = null; break;
-    }
-    case 'tool': say('tool', `${ev.name}(${JSON.stringify(ev.args)}) → ${ev.result.ok === false ? 'FAILED: ' + (ev.result.error || '') : 'ok'}`); break;
-    case 'supervisor_note': say('note', ev.text, 'Supervisor note → agent (private)'); break;
-    case 'decision': if (ev.turn >= lastTurn || ev.should_escalate) { lastTurn = ev.turn; showDecision(ev); } break;
-    case 'ticket': if (ev.ticket) $('d-case').textContent = `${ev.ticket.id} · ${ev.ticket.status}`; break;
-    case 'handoff':
-      say('handoff', `Routing to a real person now: ${ev.agent}\nPriority case ${ev.ticket.id} (${ev.ticket.priority}) · ${ev.reason}`);
-      $('status').innerHTML = `<b>Handing over</b> to ${esc(ev.agent)}…`; break;
-    case 'ended': { const why = ev.reason ? ` (${esc(ev.reason)})` : ' after saying goodbye'; const done = () => { if (playCtx && playCtx.state !== 'closed' && playCtx.currentTime < playAt + 0.3) return setTimeout(done, 200); endCall(`<b>Mia ended the conversation</b>${why}.`); }; done(); break; }
-    case 'security': say('flag', `${ev.what} · Decision 1 P=${(+ev.p).toFixed(2)} → ${ev.action.replace('_', ' + ')}\n"${ev.text}"`, 'FLAGGED by Decision 1'); break;
-    case 'transferred': {
-      // Let Mia finish her transfer sentence before the AI leaves the call.
-      const done = () => {
-        if (playCtx && playCtx.state !== 'closed' && playCtx.currentTime < playAt + 0.3) return setTimeout(done, 200);
-        endCall(`<b>Transferred</b> to the human queue · case ${esc(ev.ticket_id)}. The AI has left the call.`);
-      };
-      done(); break;
-    }
+    case 'ignored': { const last = [...document.querySelectorAll('#simfeed .m.guest')].pop(); if (last) { last.classList.add('ignored'); last.title = 'Ignored: ' + ev.reason; } bubble.guest = null; break; }
+    case 'tool': say('tool', `${ev.name}(${JSON.stringify(ev.args)}) → ${ev.result && ev.result.ok === false ? 'FAILED: ' + (ev.result.error || '') : 'ok'}`); break;
+    case 'supervisor_note': say('note', ev.text, 'Supervisor note → Mia (private)'); break;
+    case 'decision': { const e = ev.emotion || {}; say('note', `${e.label || '—'} (${e.level || 'ok'}) · ${PATHS[ev.recommended_path] || ev.recommended_path} · ${ev.recommended_priority}${ev.should_escalate ? ' · HAND TO PERSON' : ''} · ${ev.latency_ms} ms`, `Decision 1 · turn ${ev.turn}`); break; }
+    case 'handoff': say('handoff', `Routing to a person: ${ev.agent} · case ${ev.ticket.id} · ${ev.reason}`); $('status').textContent = `Handing over to ${ev.agent}…`; break;
+    case 'security': say('flag', `${ev.what} · P=${(+ev.p).toFixed(2)} → ${ev.action}\n"${ev.text}"`, 'Flagged by Decision 1'); break;
+    case 'ended': { const why = ev.reason ? ` (${ev.reason})` : ' after saying goodbye'; const done = () => { if (playCtx && playCtx.state !== 'closed' && playCtx.currentTime < playAt + 0.3) return setTimeout(done, 200); endCall(`Mia ended the conversation${why}.`); }; done(); break; }
+    case 'transferred': { const done = () => { if (playCtx && playCtx.state !== 'closed' && playCtx.currentTime < playAt + 0.3) return setTimeout(done, 200); endCall(`Transferred to the human queue · case ${ev.ticket_id}.`); }; done(); break; }
     case 'error': say('sys', ev.message); break;
   }
-}
-
-function resetPanels() {
-  ['d-path','d-prio','d-esc','d-case','d-lat','p-anger','tone'].forEach(id => $(id).textContent = '—');
-  $('emo').textContent = '—'; $('emo').className = 'emo-label ok'; $('needle').style.left = '0%'; $('d-trig').innerHTML = '';
-}
-function showDecision(d) {
-  const e = d.emotion || {};
-  $('emo').textContent = e.label || '—'; $('emo').className = 'emo-label ' + (e.level || 'ok');
-  $('needle').style.left = `calc(${Math.min(100, (e.frustration || 0) / 3 * 100)}% - 1px)`;
-  $('p-anger').textContent = e.p_anger != null ? (e.p_anger * 100).toFixed(0) + '%' : '—';
-  $('tone').textContent = d.used_audio ? 'audio + words' : 'words only';
-  $('d-path').textContent = PATH_NAMES[d.recommended_path] || d.recommended_path;
-  $('d-prio').innerHTML = `<span class="pill ${esc(d.recommended_priority)}">${esc(d.recommended_priority)}</span>`;
-  $('d-esc').textContent = d.should_escalate ? `YES → ${d.escalation_queue}` : 'no, AI continues';
-  $('d-lat').textContent = `${d.latency_ms} ms · turn ${d.turn}`;
-  $('d-trig').innerHTML = (d.escalation_triggers || []).map(t => `<li>${esc(t)}</li>`).join('');
-  const fv = Number(e.frustration) || 0;   // a number, never markup (it ends up in an SVG attribute)
-  if (frust.length && d.turn === frust.turn) frust[frust.length - 1] = fv; else frust.push(fv);
-  frust.turn = d.turn; drawSpark();
-}
-function drawSpark() {
-  const svg = $('spark'), W = 300, H = 36, y = v => H - 3 - v / 3 * (H - 6);
-  if (!frust.length) { svg.innerHTML = ''; return; }
-  const x = i => frust.length === 1 ? W / 2 : 4 + i * (W - 8) / (frust.length - 1);
-  const pts = frust.map((v, i) => `${x(i)},${y(v)}`).join(' ');
-  svg.innerHTML = `<line x1="0" x2="${W}" y1="${y(2.6)}" y2="${y(2.6)}" stroke="var(--angry)" stroke-dasharray="3 3" stroke-width="1"/>
-    <line x1="0" x2="${W}" y1="${y(2.0)}" y2="${y(2.0)}" stroke="var(--p1)" stroke-dasharray="3 3" stroke-width="1"/>
-    <line x1="0" x2="${W}" y1="${y(1.4)}" y2="${y(1.4)}" stroke="var(--tense)" stroke-dasharray="3 3" stroke-width="1"/>
-    <polyline points="${pts}" fill="none" stroke="var(--fg)" stroke-width="1.6"/>
-    ${frust.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${v >= 2.6 ? 'var(--angry)' : v >= 2.0 ? 'var(--p1)' : v >= 1.4 ? 'var(--tense)' : 'var(--ok)'}"/>`).join('')}`;
 }
 </script>
 </body>
