@@ -909,7 +909,7 @@ class CallSession:
         if danger:
             return {"ok": False, "error": f"{', '.join(danger)} is an emergency case: the duty lead closes it after checking "
                                           "the flat is safe. Tell the guest a colleague confirms it."}
-        if not await self.guest_confirms_closing([cases[i]["title"] for i in wanted]):
+        if not await self.guest_confirms_closing():
             return {"ok": False, "not_confirmed": True, "error": (
                 "Not closed: the guest has not said this is fixed or no longer needed. Ask which request is done, and "
                 "close it after their answer. Do not say it is closed.")}
@@ -933,13 +933,14 @@ class CallSession:
                 "visits_cancelled": [f"{b['title']} {b['slot']}" for b in visits if b["booking_id"] not in left],
                 "note": "Tell the guest in one short sentence that it is closed" + (" and what is still open." if still else ".")}
 
-    async def guest_confirms_closing(self, titles: list[str]) -> bool:
-        """Decision 1 on the conversation: did the GUEST say these requests are solved or no longer needed?"""
+    async def guest_confirms_closing(self) -> bool:
+        """Decision 1 on the conversation: did the GUEST ask to close requests, or say they are solved or not needed?
+        Which case that is, is Mia's reading of the conversation (case titles are internal and often say little)."""
         try:
             r = await self.engine.ask(
-                f"CONVERSATION:\n{self.transcript_text(8)}\n\nREQUESTS TO CLOSE: " + " | ".join(t[:120] for t in titles),
-                {"closes": "Has the GUEST said in this conversation that these requests are fixed, solved, obsolete or no "
-                           "longer needed, or asked to close them (or to close all their requests)?"})
+                f"CONVERSATION:\n{self.transcript_text(8)}",
+                {"closes": "In their recent messages, has the GUEST asked to close one or more of their requests, or said "
+                           "that a request is fixed, solved, obsolete or no longer needed?"})
         except Exception as exc:
             security.log_exception("close_cases check", exc)
             return False
