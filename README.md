@@ -90,7 +90,7 @@ Edit `.env`. The secrets in `.env.example` are empty, so fill them in:
 | Setting | What to do |
 |---|---|
 | `GEMINI_API_KEY` | Required. |
-| `ARBIO_STAFF_TOKEN` | Paste a generated value: this is the staff secret for `/login`. If it is empty, a new one is made at each start and the console link is printed. |
+| `ARBIO_STAFF_TOKEN` | Paste a generated value: this is the staff secret for `/login`. If it is empty, a new one is made at each start and written to `.staff_token`. |
 | `ARBIO_LINK_SECRET` | Paste the other generated value. If it is empty, guest links stop working at each restart. |
 | `TAVILY_API_KEY` | Your key, or leave it empty to run without web search. |
 | `CLICKHOUSE_HOST` | Leave it empty unless you run ClickHouse. |
@@ -101,7 +101,7 @@ Edit `.env`. The secrets in `.env.example` are empty, so fill them in:
 uvicorn app.main:app --port 8000
 ```
 
-Open http://localhost:8000 and log in with the staff secret (`ARBIO_STAFF_TOKEN`), or open the console link printed at startup. Allow the microphone to talk to Mia, or type instead. Browsers allow the microphone only on `localhost` or over HTTPS.
+Open http://localhost:8000 and log in with the staff secret (`ARBIO_STAFF_TOKEN`), or open `/?token=<secret>` once. Allow the microphone to talk to Mia, or type instead. Browsers allow the microphone only on `localhost` or over HTTPS.
 
 ## Using the app
 
@@ -293,14 +293,14 @@ All access rules live in one module, `app/security.py`.
 | A guest | A personal link `/guest#t=<token>`. The token is `g1.<booking>.<expiry>.<HMAC-SHA256>`, signed with `ARBIO_LINK_SECRET` and valid for `ARBIO_GUEST_LINK_TTL_H` hours (default 72). It sits after `#`, so it never reaches a server log or a `Referer`. The page swaps it for the HttpOnly cookie `arbio_guest` (`POST /api/guest-session`), which expires with the token. Scripts send `X-Guest-Token: <token>` or `?t=<token>`. An old `/guest?t=` link still works: it is moved into the cookie and removed from the address bar. | Only their own booking: `/api/guest`, `/api/guest/<own>`, `/api/messages/<own>`, `/ws/guest`, and `/ws/call` for their own booking. The server takes the booking from the token, so another booking id gets 403 |
 | Anyone | nothing | The pages `/guest` and `/login` (neither holds data), `/api/health` (`{"ok": true}`), `/api/taxonomy`, `/api/me`, and static assets. HTML under `/static/` is only served through its route |
 
-- `ARBIO_STAFF_PASSWORD` is accepted as another name for the staff secret. With neither set, a random secret is made at each start, and the console link is printed once.
+- `ARBIO_STAFF_PASSWORD` is accepted as another name for the staff secret. With neither set, a random secret is made at each start and written to `.staff_token` (mode 600, git-ignored). It is never printed or logged.
 - A staff browser that once opened a guest page stays staff. The guest cookie counts only on requests without staff credentials. The guest page's demo picker uses a freshly minted guest token, so it sees exactly what that guest sees.
 - Every state-changing request and every websocket must come from the same origin, which stops cross-site requests and websocket hijacking. Pages send a CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy` and a `Permissions-Policy`. API responses are `no-store`. There is no CORS, and `/docs` and `/openapi.json` are off. Access logs show `token=***` and `t=***`. Use HTTPS outside localhost, which makes the cookies `Secure`.
 
 **For scripts (and the swarm harness)**
 
 ```bash
-TOKEN=$(grep ^ARBIO_STAFF_TOKEN= .env | cut -d= -f2-)          # or the one printed at startup
+TOKEN=$(grep ^ARBIO_STAFF_TOKEN= .env | cut -d= -f2-)          # or: cat .staff_token
 curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/api/tickets
 # mint a guest link (staff only); returns {"booking_code", "token", "url", "path", "expires_at"}
 curl -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
@@ -405,7 +405,7 @@ All settings are in `.env`. [`.env.example`](.env.example) explains each one.
 | Setting | Default | Purpose |
 |---|---|---|
 | `GEMINI_API_KEY` | – | Required |
-| `ARBIO_STAFF_TOKEN` (alias `ARBIO_STAFF_PASSWORD`) | random at start, console link printed | Staff secret: `/login`, `/?token=`, `Authorization: Bearer` |
+| `ARBIO_STAFF_TOKEN` (alias `ARBIO_STAFF_PASSWORD`) | random at start, in `.staff_token` | Staff secret: `/login`, `/?token=`, `Authorization: Bearer` |
 | `ARBIO_LINK_SECRET` | random at start | Signs guest links |
 | `ARBIO_GUEST_LINK_TTL_H` | `72` | How long a guest link is valid |
 | `ARBIO_PUBLIC_URL` | `http://localhost:8000` | Base URL printed with the console link |
@@ -470,7 +470,7 @@ The tests run offline, without API keys, ClickHouse or network. They need the `d
 | `FileNotFoundError: …/data/situations.json` at start | The `data/` folder is missing or in the wrong place. See [Add the data folder](#2-add-the-data-folder). |
 | A file in `data/` is missing later, or the data has changed but old bookings show | Complete or replace `data/`, stop the server, delete `arbio_support.db` with its `-wal` and `-shm` files, and start again. This also deletes all cases and messages. |
 | "GEMINI_API_KEY missing in .env", or an API key error at start | Set the key in `.env` and restart. |
-| You don't know the staff secret | It is `ARBIO_STAFF_TOKEN` (or `ARBIO_STAFF_PASSWORD`) in `.env`. When both are empty, the console link with a new one is printed at startup. |
+| You don't know the staff secret | It is `ARBIO_STAFF_TOKEN` (or `ARBIO_STAFF_PASSWORD`) in `.env`. When both are empty, a new one is written to `.staff_token` at each start. |
 | "Too many attempts" at login | 5 wrong secrets lock the client for a minute. Wait and try again. |
 | A guest link stopped working | It is older than `ARBIO_GUEST_LINK_TTL_H` (72 h), or `ARBIO_LINK_SECRET` is empty or has changed. Copy a new link from the guest page. |
 | No microphone | Use `localhost` or HTTPS, and allow the microphone. Typing always works. |
