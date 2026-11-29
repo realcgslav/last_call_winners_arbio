@@ -13,8 +13,7 @@ fetch('/api/playbooks').then(r => r.json()).then(ps => ps.forEach(p => PATHS[p.i
 fetch('/api/bookings').then(r => r.json()).then(bs => {
   bs.forEach(b => BOOK[b.booking_code] = b);
   const real = bs.filter(b => b.booking_code !== 'UNVERIFIED-CALLER');
-  const opts = real.map(b => `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)}</option>`).join('');
-  $('gl-pick').innerHTML = opts;
+  $('gl-pick').innerHTML = real.map(b => `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)}</option>`).join('');
   $('caller').innerHTML = real.map(b => `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)} · ${esc(b.guest_phone)}</option>`).join('') + '<option value="">Unknown number (Mia must identify the guest)</option>';
   const anna = real.find(b => b.guest_name.startsWith('Anna Zieli')); if (anna) $('caller').value = anna.booking_code;
   const henrik = real.find(b => b.guest_name.startsWith('Henrik')); if (henrik) $('gl-pick').value = henrik.booking_code;
@@ -249,8 +248,10 @@ $('cases').addEventListener('submit', e => {
   const v = f.querySelector('input').value.trim(); if (!v) return;
   f.hidden = true; act(`/api/tickets/${encodeURIComponent(f.dataset.id)}/note`, { text: v }, 'Note added');
 });
+// Parses trusted, already-escaped markup into inert nodes (DOMParser never runs scripts) and swaps it into `el`.
+function setMarkup(el, html) { el.replaceChildren(...new DOMParser().parseFromString(html, 'text/html').body.childNodes); }
 function menu(anchor, html, wire) {
-  const m = $('menu'); m.innerHTML = html; m.hidden = false;
+  const m = $('menu'); setMarkup(m, html); m.hidden = false;
   const r = anchor.getBoundingClientRect();
   m.style.left = Math.min(r.left, innerWidth - 240) + 'px';
   m.style.top = (r.bottom + 6 + 320 > innerHeight ? Math.max(8, r.top - m.offsetHeight - 6) : r.bottom + 6) + 'px';

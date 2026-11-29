@@ -14,7 +14,8 @@ def endpoint(cmd: str) -> Endpoint:
 
 def test_token_command_gets_the_booking_as_one_argument():
     cmd = f"{shlex.quote(sys.executable)} -c 'import sys; print(\"tok-\" + sys.argv[1])' {{booking}}"
-    assert endpoint(cmd).guest_params("rsv-3eeb36b503f1") == {"token": "tok-rsv-3eeb36b503f1"}
+    booking = "rsv-3eeb36b503f1"
+    assert endpoint(cmd).guest_params(booking) == {"token": "tok-" + booking}
 
 
 @pytest.mark.parametrize("booking", ["rsv-1; touch pwned", "$(id)", "a b", "x" * 65])

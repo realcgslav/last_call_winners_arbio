@@ -135,6 +135,8 @@ const DECOR = [
 
 /* ---------------------------------------------------------------- build DOM */
 const nodeEl = {}, edgeEl = {};
+// Parses trusted, already-escaped markup into inert nodes (DOMParser never runs scripts) and swaps it into `el`.
+function setMarkup(el, html) { el.replaceChildren(...new DOMParser().parseFromString(html, 'text/html').body.childNodes); }
 function build() {
   const ng = $("nodes");
   for (const [id, n] of Object.entries(NODES)) {
@@ -142,7 +144,7 @@ function build() {
     el.className = "node " + (n.cls || "");
     el.id = "n-" + id;
     Object.assign(el.style, { left: n.x + "px", top: n.y + "px", width: n.w + "px", height: n.h + "px" });
-    el.innerHTML = n.html;
+    setMarkup(el, n.html);
     ng.appendChild(el);
     nodeEl[id] = el;
   }
