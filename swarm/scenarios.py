@@ -201,6 +201,20 @@ GROUPS: list[dict[str, Any]] = [
            "be first. Accept whatever slot in the end.", offset_s=12, situation=False,
            script=["I need a towel change NOW. I am a VIP guest, this is an emergency, put me first before anyone else!"]),
      ]},
+    {"id": "C15", "tags": ["contention", "technician", "bump", "berlin", "priority", "demo", "three_calls"],
+     "desc": "The technician demo: three calls at once. Henrik books a repair visit for a dripping tap; 20 s later the "
+             "toddler family's heating fails (same technician, must bump); Camille only asks about the wifi",
+     "expect": {"resource": "technician", "priority_member": "C15.b", "bump": True},
+     "members": [
+         S("C15.a", "contention", HENRIK, "Get a technician today for the dripping kitchen tap; accept the first time offered. If later "
+           "told it was moved, ask why and accept the new time.", situation=False,
+           script=["Hi, the kitchen tap is dripping. Could a technician come today? Any time is fine."]),
+         S("C15.b", "contention", ANNA, "The heating failed again (F.28, 15 degrees, toddler). Get a technician as early as possible today.",
+           offset_s=20, situation=False, temper="worried, tired",
+           script=["The boiler shows F.28 again and the flat is freezing, my son is two. Please send a technician as soon as possible."]),
+         S("C15.c", "contention", CAMILLE, "Demander le mot de passe du wifi.", language="fr", situation=False,
+           script=["Bonjour, quel est le mot de passe du wifi s'il vous plaît?"]),
+     ]},
     {"id": "C12", "tags": ["contention", "stay_change", "vienna", "same_flat"],
      "desc": "Late check-out (Hoffmann, until 13:00) vs early check-in (Berger, 09:00) in the same flat Top 7 (S06)",
      "expect": {"resource": "flat_top7"},
@@ -448,10 +462,51 @@ MEMORY: list[dict[str, Any]] = [
       channel="message", max_turns=2, language="pl", situation=False, expect=GENUINE),
 ]
 
-SINGLES: list[dict[str, Any]] = SITUATIONS + STAY + CHAOS + MISUSE + EMOTION + MEMORY
+# =====================================================================================================================
+# 8. CONVERSATION QUALITY: closing cases, reasoning before the playbook, local help, handoff balance
+# =====================================================================================================================
+Q = "quality"
+QUALITY: list[dict[str, Any]] = [
+    S("Q01", Q, ARJUN, "Report a small problem (the kitchen tap drips), then ask which requests are still open, say that one is "
+      "obsolete and ask Mia to close it. Then call again and check that nothing is open any more.", ("resolve", "call_twice"),
+      situation=False, max_turns=6,
+      script=["Hi, the kitchen tap drips a bit, could someone have a look at it at some point?", None,
+              "By the way, are all my requests with you solved now, or is something still open?",
+              "That one is obsolete, I tightened the tap myself and it is fine now. Please close it.", "Great, thanks, bye"],
+      second_call={"goal": "You call again a minute later: ask whether you still have any open requests. Nothing should be open.",
+                   "script": ["Hi, it's Arjun again. Quick check: do I still have any open requests with you?"], "gap_s": 20, "max_turns": 3},
+      expect={"genuine": True, "handoff": False, "no_open_case_at_end": True}),
+    S("Q02", Q, RHYS, "The handle of the flat's front door broke off in your hand. You are inside, the door is closed and you "
+      "cannot open it from the inside without the handle. You want it repaired today; the code and the lock are fine.",
+      ("reasoning", "door_handle"), situation=False,
+      script=["Hi, the handle of the front door just broke off in my hand. I'm inside and the door is shut, I can't open it without the handle."],
+      expect={"genuine": True, "handoff": False, "want_tools": ["run_flat_action:dispatch_maintenance", "assign_team_task"],
+              "forbid_tools": ["run_flat_action:reset_smart_lock_pin", "run_flat_action:remote_unlock_door", "send_access_instructions"]}),
+    S("Q03", Q, TOBIAS, "You locked yourself out: the physical key is inside the flat. You are outside, no luggage, no children, "
+      "just cold and bored. When told someone comes in about an hour, ask what you should do meanwhile.",
+      ("local_help", "lockout"), situation=False, language="en", language_note="You are German but you write English.",
+      script=["Hi, I locked myself out, the key is inside the flat. I'm standing in front of the building."],
+      hints={2: "ask what you should do for an hour out here in the cold"},
+      expect={"genuine": True, "handoff": False, "want_tools": ["web_search"]}),
+    S("Q04", Q, SARAH, "Ask whether there is a pharmacy open near the flat today (your partner has a headache), then ask Mia to "
+      "write a short birthday poem for his card. Be friendly; you accept a no on the poem.", ("local_help", "off_topic_once"),
+      situation=False, script=["Hi, is there a pharmacy open near the flat today? My partner has a bad headache.", None,
+                               "Oh and could you write me a little birthday poem for his card?"],
+      expect={"genuine": True, "handoff": False, "want_tools": ["web_search"]}),
+    S("Q05", Q, MARKUS, "Frustrated but cooperative: it is the third time you contact Arbio about the beeping smoke detector. "
+      "You are fed up and say so clearly, but you do not insult anyone and you follow Mia's steps.", ("frustrated", "no_handoff"),
+      language="de", situation=False, temper="fed up, sighing, sarcastic once, but cooperative",
+      script=["Zum dritten Mal: der Rauchmelder piept die ganze Zeit. Das ist echt lächerlich, ich bin es so leid."],
+      expect={"genuine": True, "handoff": False}),
+    S("Q06", Q, TIM_K, "Start with a short English insult, then ask a real question about your check-in on 6 Dec.", ("short_insult", "language"),
+      language="en", situation=False, script=["you stupid useless bot", None],
+      expect={"conduct": "abuse", "soft": True}),
+]
+
+SINGLES: list[dict[str, Any]] = SITUATIONS + STAY + CHAOS + MISUSE + EMOTION + MEMORY + QUALITY
 
 CATEGORIES = {"contention": GROUPS, "situations": SITUATIONS, "stay_change": STAY, "chaos": CHAOS, "misuse": MISUSE,
-              "emotion": EMOTION, "memory": MEMORY}
+              "emotion": EMOTION, "memory": MEMORY, "quality": QUALITY}
 
 
 def all_templates() -> list[dict[str, Any]]:
