@@ -19,9 +19,10 @@ COPY app ./app
 COPY static ./static
 COPY HOW_WE_WORK.md SITUATIONS.md NOTICE ./
 
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN useradd --system --uid 10001 --home-dir /var/lib/arbio arbio \
-    && mkdir -p /var/lib/arbio && chown arbio:arbio /var/lib/arbio
-USER arbio
+    && mkdir -p /var/lib/arbio && chown arbio:arbio /var/lib/arbio \
+    && chmod 755 /usr/local/bin/docker-entrypoint.sh
 VOLUME /var/lib/arbio
 EXPOSE 8000
 
@@ -30,4 +31,6 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
 
 # Behind the platform's reverse proxy (TLS ends there): trust its X-Forwarded-* headers so cookies are marked Secure
 # and per-IP limits see the real client. The container port is not published directly.
+# Starts as root only to take ownership of the mounted volume, then runs the app as the unprivileged user `arbio`.
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
