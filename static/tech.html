@@ -74,6 +74,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   background: var(--d40); color: var(--l60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
 .pill.hot { background: var(--c); color: var(--ink); }
 .pill.human { background: var(--l100); color: var(--ink); }
+.pill.warn { background: var(--warn); color: var(--ink); }
 .lpath { font: 13px var(--mono); color: var(--l60); white-space: nowrap; text-transform: uppercase; letter-spacing: .04em; }
 .emo { display: flex; align-items: center; gap: 10px; }
 .emo .bars { display: flex; gap: 4px; }
@@ -100,6 +101,8 @@ svg#g { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; over
 .node.hot { transition: none; border-color: var(--c); background-color: color-mix(in srgb, var(--c) 15%, var(--d80));
   box-shadow: 0 0 0 1px var(--c), 0 0 40px -10px var(--c); }
 .node.run { border-style: dashed; border-color: var(--c); }
+.node.bumped { border-color: var(--warn); background-color: color-mix(in srgb, var(--warn) 14%, var(--d80));
+  box-shadow: 0 0 0 1px var(--warn), 0 0 48px -8px var(--warn); }
 .nl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .nt { font: 500 19px/1.1 var(--display); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nc { font: 18px/1 var(--mono); color: var(--l60); font-variant-numeric: tabular-nums; }
@@ -477,7 +480,7 @@ function frame(now) {
 
 /* ---------------------------------------------------------------- nodes */
 const counts = {};
-function fire(id, color, { ms, count = true, badge, run, soft } = {}) {
+function fire(id, color, { ms, count = true, badge, badgeMs = 4200, run, soft } = {}) {
   const el = nodeEl[id];
   if (!el) return;
   el.style.setProperty("--c", color || NEUTRAL);
@@ -495,11 +498,12 @@ function fire(id, color, { ms, count = true, badge, run, soft } = {}) {
   if (ms != null) { const m = $("m-" + id); if (m) m.textContent = fmtMs(ms); }
   if (badge) {
     const b = $("bd-" + id);
-    if (b) { b.textContent = badge; b.classList.add("on"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("on"), 4200); }
+    if (b) { b.textContent = badge; b.classList.add("on"); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove("on"), badgeMs); }
   }
 }
 const fmtMs = ms => ms >= 1000 ? (ms / 1000).toFixed(2) + " s" : Math.round(ms) + " ms";
 const later = (ms, f) => setTimeout(f, ms);
+const BUMP_SHOW_MS = 15000;   // a priority bump stays on screen long enough to be read
 
 /* ---------------------------------------------------------------- latency */
 const LAT = { live: [], d1: [], tool: [], web: [] };
@@ -594,10 +598,11 @@ function renderLane(i) {
   const lv = LEVELS.indexOf(c.level);
   const st = { connected: ["connected", 1], listening: ["listening", 0], guest: ["guest speaking", 1], agent: ["Mia speaking", 1],
     thinking: ["Decision 1", 1], tool: [toolLabel(c.tool), 1], human: ["handed to human", 2], ended: ["call ended", 0] }[c.state] || [c.state, 0];
+  const moved = c.moved && Date.now() < c.movedUntil;
   el.innerHTML = `
     <div class="lh"><span class="lname">${esc(c.name)}</span><span class="ltime" data-t0="${c.t0}" data-end="${c.endedAt || ""}">00:00</span></div>
     <div class="lsub">${esc([c.flat, c.lang, c.mode].filter(Boolean).join(" · ") || c.code || "identifying")}</div>
-    <div class="lrow"><span class="pill ${st[1] === 1 ? "hot" : st[1] === 2 ? "human" : ""}">${esc(st[0])}</span><span class="lpath">${esc(c.path ? `${shortPath(c.path)} · ${(c.prio || "").split("_")[0]}` : "")}</span></div>
+    <div class="lrow"><span class="pill ${st[1] === 1 ? "hot" : st[1] === 2 ? "human" : ""}">${esc(st[0])}</span>${moved ? `<span class="pill warn">${esc(c.moved)}</span>` : `<span class="lpath">${esc(c.path ? `${shortPath(c.path)} · ${(c.prio || "").split("_")[0]}` : "")}</span>`}</div>
     <div class="emo ${c.level}"><span class="bars">${LEVELS.map((_, k) => `<span class="${k <= lv && c.emo ? "on" : ""}"></span>`).join("")}</span>
       <b>${esc(c.emo || "—")}</b><em>${!c.emo ? "emotion" : c.emo === c.level || c.level === "ok" ? "" : esc(c.level)}</em></div>
     <div class="lquote">${c.quote ? `<b>${c.qrole === "agent" ? "Mia" : "Guest"}</b>${esc(c.quote)}` : ""}</div>`;
@@ -762,9 +767,22 @@ function handle(ev) {
       break;
     }
     case "schedule.bumped": {
-      fire("sched", colorOf({ booking_code: p.by_booking_code }), { count: false, badge: "bump" });
-      $("s-sched").textContent = `${p.job} moved ${p.from} → ${String(p.to).split("-")[0]}`;
-      later(5000, () => { $("s-sched").textContent = "priority booking"; });
+      // Kept on screen for BUMP_SHOW_MS: the request that won (its colour) runs into the scheduler, the decision
+      // runs back to the guest who was moved, whose line shows the new time.
+      const by = colorOf({ booking_code: p.by_booking_code }), moved = callFor(p), hm = x => (String(x).match(/\d{1,2}:\d{2}/) || [""])[0];
+      fire("sched", by, { count: false, badge: "bump", badgeMs: BUMP_SHOW_MS });
+      const node = nodeEl.sched;
+      node.classList.add("bumped"); clearTimeout(node._bump);
+      node._bump = later(BUMP_SHOW_MS, () => { node.classList.remove("bumped"); $("s-sched").textContent = "priority booking"; });
+      $("s-sched").textContent = `${firstName(p.guest)} ${hm(p.from)} → ${hm(p.to)}`;
+      const back = pulse("live-sched", by);
+      if (moved) {
+        later(back, () => { const t = pulse("live-sched", moved.color, { reverse: true }); later(t, () => pulse("lane" + moved.slot, moved.color, { reverse: true })); });
+        moved.moved = `moved ${hm(p.from)} → ${hm(p.to)}`;
+        moved.movedUntil = Date.now() + BUMP_SHOW_MS;
+        renderLane(moved.slot);
+        later(BUMP_SHOW_MS + 50, () => renderLane(moved.slot));
+      }
       tick(colorOf({ booking_code: p.by_booking_code }), "Scheduler", "Priority bump",
         ` ${firstName(p.guest)}'s ${String(p.job).toLowerCase()} ${p.from} → ${String(p.to).split("-")[0]} for a ${p.by_priority} job (score ${p.by_score} > ${p.bumped_score})`, null, true);
       break;

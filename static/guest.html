@@ -146,6 +146,8 @@ main { max-width: 720px; margin: 0 auto; padding: 8px max(20px, var(--safe-r)) c
 .tl li:not(:last-child)::after { content: ""; position: absolute; left: 6.5px; top: 18px; bottom: 2px; width: 1px; background: var(--line2); }
 .tl li:first-child::before { background: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 40%, transparent); }
 .rq.done .tl li:first-child::before { background: var(--text); box-shadow: none; }
+.tl li.moved::before { background: #fb8a4c; box-shadow: 0 0 0 3px color-mix(in srgb, #fb8a4c 40%, transparent); }
+.tl li.moved .x { color: var(--text); }
 .tl .x { font-size: .9375rem; line-height: 1.4; color: var(--text); }
 .tl li:not(:first-child) .x { color: var(--subtle); }
 .tl .t { font: 11px/1.9 var(--mono); color: var(--subtle); white-space: nowrap; }
@@ -187,6 +189,7 @@ main { max-width: 720px; margin: 0 auto; padding: 8px max(20px, var(--safe-r)) c
 .ok-card .v { font: 2rem/1 var(--mono); font-variant-numeric: slashed-zero tabular-nums; color: #121212; grid-row: 2 / span 2; grid-column: 2; align-self: end; }
 .ok-card .d { font-size: .875rem; color: #121212; opacity: .72; }
 .ok-card.person { background: #ffffff; }
+.ok-card.changed { background: #fb8a4c; }
 .ok-card.person .v { width: 48px; height: 48px; border-radius: 50%; background: #ddf299; display: grid; place-items: center; font: 500 1.25rem/1 var(--display); }
 .s-foot { max-width: 720px; width: 100%; margin: 0 auto; display: grid; gap: .75rem; padding-top: .5rem; }
 .typebar { display: flex; gap: .5rem; }
@@ -320,7 +323,7 @@ const T = {
     st: { open: 'Received', in_progress: 'In progress', waiting_team: 'With our team', escalated_human: 'With a colleague', resolved: 'Resolved' },
     s_connecting: 'Connecting', s_listening: 'Listening', s_speaking: 'Mia is speaking', s_thinking: 'One moment', s_here: 'Mia is here',
     s_reconnecting: 'Reconnecting', s_ended: 'Conversation ended', s_handoff: 'Connecting you to {n}',
-    type: 'Type', talk_s: 'Talk', type_ph: 'Type a message', end: 'End', confirmed: 'Confirmed', colleague: 'Your colleague',
+    type: 'Type', talk_s: 'Talk', type_ph: 'Type a message', end: 'End', confirmed: 'Confirmed', changed: 'Changed', colleague: 'Your colleague',
     mic_off: 'Microphone unavailable. You can type instead.', error: 'Something went wrong on our side. Please try again.',
     ended_by_mia: 'Mia ended the conversation. You can reach us any time.', msg_fail: 'Message not sent, please try again.',
     bad_link: 'This reservation link is not valid or has expired.', no_link: 'Please open your personal link', no_link_sub: 'You find it in your booking confirmation.',
@@ -336,7 +339,7 @@ const T = {
     st: { open: 'Eingegangen', in_progress: 'In Bearbeitung', waiting_team: 'Bei unserem Team', escalated_human: 'Bei einem Kollegen', resolved: 'Erledigt' },
     s_connecting: 'Verbinde', s_listening: 'Hört zu', s_speaking: 'Mia spricht', s_thinking: 'Einen Moment', s_here: 'Mia ist da',
     s_reconnecting: 'Verbinde neu', s_ended: 'Gespräch beendet', s_handoff: 'Verbinde Sie mit {n}',
-    type: 'Tippen', talk_s: 'Sprechen', type_ph: 'Nachricht eingeben', end: 'Beenden', confirmed: 'Bestätigt', colleague: 'Ihr Ansprechpartner',
+    type: 'Tippen', talk_s: 'Sprechen', type_ph: 'Nachricht eingeben', end: 'Beenden', confirmed: 'Bestätigt', changed: 'Geändert', colleague: 'Ihr Ansprechpartner',
     mic_off: 'Mikrofon nicht verfügbar. Sie können stattdessen tippen.', error: 'Bei uns ist etwas schiefgelaufen. Bitte versuchen Sie es erneut.',
     ended_by_mia: 'Mia hat das Gespräch beendet. Sie erreichen uns jederzeit.', msg_fail: 'Nachricht nicht gesendet, bitte erneut versuchen.',
     bad_link: 'Dieser Buchungslink ist ungültig oder abgelaufen.', no_link: 'Bitte öffnen Sie Ihren persönlichen Link', no_link_sub: 'Sie finden ihn in Ihrer Buchungsbestätigung.',
@@ -352,7 +355,7 @@ const T = {
     st: { open: 'Przyjęte', in_progress: 'W toku', waiting_team: 'U naszego zespołu', escalated_human: 'U pracownika', resolved: 'Rozwiązane' },
     s_connecting: 'Łączenie', s_listening: 'Słucham', s_speaking: 'Mia mówi', s_thinking: 'Chwileczkę', s_here: 'Mia jest tutaj',
     s_reconnecting: 'Ponowne łączenie', s_ended: 'Rozmowa zakończona', s_handoff: 'Łączę Cię z: {n}',
-    type: 'Pisz', talk_s: 'Mów', type_ph: 'Napisz wiadomość', end: 'Zakończ', confirmed: 'Potwierdzone', colleague: 'Twój opiekun',
+    type: 'Pisz', talk_s: 'Mów', type_ph: 'Napisz wiadomość', end: 'Zakończ', confirmed: 'Potwierdzone', changed: 'Zmiana', colleague: 'Twój opiekun',
     mic_off: 'Mikrofon niedostępny. Możesz pisać.', error: 'Coś poszło nie tak po naszej stronie. Spróbuj ponownie.',
     ended_by_mia: 'Mia zakończyła rozmowę. Możesz napisać do nas w każdej chwili.', msg_fail: 'Nie wysłano wiadomości, spróbuj ponownie.',
     bad_link: 'Ten link do rezerwacji jest nieważny lub wygasł.', no_link: 'Otwórz swój osobisty link', no_link_sub: 'Znajdziesz go w potwierdzeniu rezerwacji.',
@@ -368,7 +371,7 @@ const T = {
     st: { open: 'Reçue', in_progress: 'En cours', waiting_team: 'Chez notre équipe', escalated_human: 'Avec un collègue', resolved: 'Résolue' },
     s_connecting: 'Connexion', s_listening: "J'écoute", s_speaking: 'Mia parle', s_thinking: 'Un instant', s_here: 'Mia est là',
     s_reconnecting: 'Reconnexion', s_ended: 'Conversation terminée', s_handoff: 'Je vous passe {n}',
-    type: 'Écrire', talk_s: 'Parler', type_ph: 'Écrire un message', end: 'Terminer', confirmed: 'Confirmé', colleague: 'Votre interlocuteur',
+    type: 'Écrire', talk_s: 'Parler', type_ph: 'Écrire un message', end: 'Terminer', confirmed: 'Confirmé', changed: 'Modifié', colleague: 'Votre interlocuteur',
     mic_off: 'Micro indisponible. Vous pouvez écrire.', error: "Un problème est survenu de notre côté. Merci de réessayer.",
     ended_by_mia: 'Mia a terminé la conversation. Vous pouvez nous joindre à tout moment.', msg_fail: 'Message non envoyé, merci de réessayer.',
     bad_link: "Ce lien de réservation n'est plus valide.", no_link: 'Merci d’ouvrir votre lien personnel', no_link_sub: 'Vous le trouvez dans votre confirmation de réservation.',
@@ -384,7 +387,7 @@ const T = {
     st: { open: 'Ricevuta', in_progress: 'In corso', waiting_team: 'Presso il team', escalated_human: 'Con un collega', resolved: 'Risolta' },
     s_connecting: 'Connessione', s_listening: 'Ascolto', s_speaking: 'Mia sta parlando', s_thinking: 'Un attimo', s_here: 'Mia è qui',
     s_reconnecting: 'Riconnessione', s_ended: 'Conversazione terminata', s_handoff: 'La passo a {n}',
-    type: 'Scrivi', talk_s: 'Parla', type_ph: 'Scriva un messaggio', end: 'Termina', confirmed: 'Confermato', colleague: 'Il suo referente',
+    type: 'Scrivi', talk_s: 'Parla', type_ph: 'Scriva un messaggio', end: 'Termina', confirmed: 'Confermato', changed: 'Modificato', colleague: 'Il suo referente',
     mic_off: 'Microfono non disponibile. Può scrivere.', error: 'Qualcosa è andato storto da parte nostra. Riprovi.',
     ended_by_mia: 'Mia ha terminato la conversazione. Può contattarci in qualsiasi momento.', msg_fail: 'Messaggio non inviato, riprovi.',
     bad_link: 'Questo link di prenotazione non è valido o è scaduto.', no_link: 'Apra il suo link personale', no_link_sub: 'Lo trova nella conferma di prenotazione.',
@@ -400,7 +403,7 @@ const T = {
     st: { open: 'Recibida', in_progress: 'En curso', waiting_team: 'Con nuestro equipo', escalated_human: 'Con un compañero', resolved: 'Resuelta' },
     s_connecting: 'Conectando', s_listening: 'Escuchando', s_speaking: 'Mia está hablando', s_thinking: 'Un momento', s_here: 'Mia está aquí',
     s_reconnecting: 'Reconectando', s_ended: 'Conversación terminada', s_handoff: 'Le paso con {n}',
-    type: 'Escribir', talk_s: 'Hablar', type_ph: 'Escriba un mensaje', end: 'Finalizar', confirmed: 'Confirmado', colleague: 'Su contacto',
+    type: 'Escribir', talk_s: 'Hablar', type_ph: 'Escriba un mensaje', end: 'Finalizar', confirmed: 'Confirmado', changed: 'Cambiado', colleague: 'Su contacto',
     mic_off: 'Micrófono no disponible. Puede escribir.', error: 'Algo ha fallado por nuestra parte. Inténtelo de nuevo.',
     ended_by_mia: 'Mia ha terminado la conversación. Puede escribirnos cuando quiera.', msg_fail: 'Mensaje no enviado, inténtelo de nuevo.',
     bad_link: 'Este enlace de reserva no es válido o ha caducado.', no_link: 'Abra su enlace personal', no_link_sub: 'Lo encontrará en la confirmación de su reserva.',
@@ -531,7 +534,7 @@ function renderRequests() {
       <div class="rq-top"><span class="st ${esc(c.status)} ${popped.has(c.id) ? 'pop' : ''}">${esc(st[c.status] || c.status)}</span><span class="eb">${esc(c.id)}</span></div>
       <h3>${esc(c.title)}</h3>
       ${c.status !== 'resolved' && c.steps.length ? `<div class="next">${c.steps.map(s => { const [what, ...when] = String(s.task).split(' · '); return `<div class="next-i"><svg><use href="#i-clock"/></svg><span>${esc(what)}${when.length ? `<span class="when">${esc(when.join(' · '))}</span>` : ''}</span></div>`; }).join('')}</div>` : ''}
-      <ol class="tl">${tl.map(i => `<li class="${fresh.has(i.id) ? 'new' : ''}"><span class="x">${esc(i.text)}</span><span class="t">${esc(fmtTime(i.at))}</span></li>`).join('')}</ol>
+      <ol class="tl">${tl.map(i => `<li class="${fresh.has(i.id) ? 'new' : ''} ${i.kind === 'moved' ? 'moved' : ''}"><span class="x">${esc(i.text)}</span><span class="t">${esc(fmtTime(i.at))}</span></li>`).join('')}</ol>
     </article>`;
   }).join('');
   fresh.clear(); popped.clear();
@@ -773,8 +776,9 @@ function confirmCard(item) {
     const name = (c.label.match(/^\S+/) || [''])[0];
     d.innerHTML = `<span class="eb2">${esc(t('colleague'))}</span><b>${esc(c.label)}</b><span class="v">${esc(name.slice(0, 1))}</span><span class="d">${esc(c.detail)}</span>`;
   } else {
-    d.className = 'ok-card';
-    d.innerHTML = `<span class="eb2"><svg><use href="#i-check"/></svg>${esc(t('confirmed'))}</span><b>${esc(c.label)}</b><span class="v">${esc(c.value)}</span><span class="d">${esc(cap1(c.detail))}</span>`;
+    const moved = item.kind === 'moved';   // a booked visit got a new time: said as a change, never as "confirmed"
+    d.className = 'ok-card' + (moved ? ' changed' : '');
+    d.innerHTML = `<span class="eb2">${moved ? '' : '<svg><use href="#i-check"/></svg>'}${esc(t(moved ? 'changed' : 'confirmed'))}</span><b>${esc(c.label)}</b><span class="v">${esc(c.value)}</span><span class="d">${esc(cap1(c.detail))}</span>`;
   }
   $('convo').appendChild(d); scrollDown();
 }
