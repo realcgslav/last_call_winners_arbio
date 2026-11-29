@@ -19,7 +19,7 @@ Built for the Arbio track of BIG BERLIN HACK 2026. Partner technology: **Gemini*
 **ClickHouse** (analytics and an anonymous case-pattern tool over MCP), **Aikido** (security scanning of the repository:
 SAST, secrets, dependencies and AI code analysis; findings are fixed in code with tests).
 
-**Contents:** [Architecture](#architecture) · [Key mechanisms](#key-mechanisms) · [Emotion](#how-the-guests-emotion-steers-decisions) · [Run it](#run-it) ·
+**Contents:** [Architecture](#architecture) · [Key mechanisms](#key-mechanisms) · [Emotion](#how-the-guests-emotion-steers-decisions) · [APIs and tools](#apis-frameworks-and-tools) · [Run it](#run-it) ·
 [Security](#security-model) · [Testing](#testing) · [Swarm](#swarm-testing-gemini-tests-gemini) · [Monday readiness](#monday-readiness) · [Limitations](#known-limitations) · [Repository](#repository) ·
 deeper: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
@@ -74,6 +74,8 @@ The full event flow, the event names, the data model and the policy tables are i
 |---|---|---|
 | One guest turn, one spoken reply, with a streaming speech-to-speech model | Gemini Live interrupts its answer on any client content, so guidance is never sent while Mia speaks: Decision 1's notes are merged and ride on the next message or tool response; a note may replace a reply only before any of it reached the guest | `CallSession.note`, `take_notes`, `flush_continuation`, `pump_gemini`; `tests/test_voice_turns.py` |
 | Honesty: claims bound to tool results | After each reply Decision 1 reads the reply with the successful tool calls; "I booked / sent / refunded" without the tool makes Mia correct herself, a promised time without a task creates one, claim sentences are held until a tool backs them | `check_reply`, `honesty_context`, `CLAIM_TOOLS` in `app/call/honesty.py`; the claim hold (`claim_unbacked`, `settle_claim`) in `app/live_agent.py` |
+| Arbio's own processes (HOW_WE_WORK.md) in code | The 7 rules and 11 templates are data rendered into both models' prompts for the routed problem; each template is a flow with its gates and clocks (stay changes requested until the cleaning partner answers, hold before offering a move, backup key job, building-emergency clocks, SLA from priority, compensation tiers, owners only via Property Management) | `app/process/`; [docs/HOW_WE_WORK_MAPPING.md](docs/HOW_WE_WORK_MAPPING.md); `tests/test_how_we_work_*.py` |
+| Promise ledger: nothing Mia says she did or will do gets lost | After each reply, at call end and for each back-office message, Decision 1 asks if a claim or promise is unbacked; the quick worker model turns it into exactly one outcome (the channel's gated tool, a team task with an SLA due time, or a one-sentence correction), once per promise, fail safe | `app/process/promises.py`, `reconcile_promises` in `app/call/honesty.py`; `tests/test_promise_ledger.py` |
 | Booking only on a confirmed yes | Bookings, credits and cancellations run only when a guest turn after the offer is a clear yes (Decision 1); a yes that the turn did not act on is acted on | `guest_confirmed`, `check_unbooked_yes`; `tests/test_live_guards.py` |
 | Atomic staff scheduling with priority bumps under concurrency | One asyncio lock plus one `BEGIN IMMEDIATE` transaction per offer/book; a stale offer is re-checked; priority is a formula over facts; bumps need a margin, a real gain and a free later slot | `app/scheduler.py` (`priority`, `StaffScheduler.offer/book`); `tests/test_scheduler.py` |
 | Tenant isolation for an LLM agent with tools | Default-deny routes; signed guest links bound to one booking; one booking per call; caller verification; two redaction layers on everything the model reads; door codes never leave the server | `app/security.py`, `app/main.py`, `arbio_data.redact_other_guests`; `tests/test_route_auth.py`, `test_security.py`, `test_privacy.py` |
@@ -119,6 +121,24 @@ Why it is built this way:
   meter on every live call, so staff see who is about to boil over and can take the call before the policy does;
   `/tech` shows the verdict per turn with its latency; the call summary stored in memory ends with the guest's mood,
   so the next conversation starts with it.
+
+## APIs, frameworks and tools
+
+| What | Used for | Where |
+|---|---|---|
+| **Gemini Live API** (`gemini-3.8-live`, `google-genai` SDK) | The conversation itself: speech in, speech out, tool calls, session resumption | `app/live_agent.py`, `app/call/` |
+| **Gemini Decisions API** (`gemini-decision-1`) | Per-turn verdicts with probabilities: emotion (from text and the voice clip), problem type, priority, danger, conduct, language, "is this a clear yes", honesty of each reply, memory navigation | `app/decision_engine.py` |
+| **Gemini 4 Hydrogen / Neon** (`gemini-4-hydrogen`, `gemini-4-neon`) | The case worker (quick model for routine events, the larger one for hard cases); Neon also plays the guests and the judge in the swarm | `app/case_worker.py`, `swarm/` |
+| **Tavily** over its MCP server (`tavily_search`) | Local tips tied to the stay (a café while waiting for the technician); results are untrusted data, budgeted per booking | `app/web_search.py`, `app/mcp_client.py` |
+| **ClickHouse** (`clickhouse-connect`) and the ClickHouse MCP server (`run_query`) | Analytics copy of cases, decisions and events; an anonymous "have we seen this problem before" tool for the case worker | `app/analytics.py`, `app/agent_insights.py` |
+| **Model Context Protocol** (`mcp` 1.x client) | One client with an allow-list of two tools, timeouts and result caps | `app/mcp_client.py` |
+| **Aikido** | Security scanning of this repository: SAST, secrets, dependencies, AI code analysis | findings fixed in code, see [Security model](#security-model) |
+| **FastAPI**, Starlette, Uvicorn, `websockets`, Pydantic | HTTP API, the three websockets (`/ws/call`, `/ws/ops`, `/ws/guest`), validation | `app/main.py` |
+| **SQLite** (standard library) | Cases, tasks, messages, staff schedule, decision log; `BEGIN IMMEDIATE` transactions for bookings | `app/database.py`, `app/ticket_service.py`, `app/scheduler.py` |
+| Browser: Web Audio, WebRTC loopback, plain JavaScript (no framework, no build step) | Microphone capture, echo-cancelled playback, the guest page, the support dashboard and the live technical graph | `static/` |
+| **pytest**, **ruff**, **pip-audit**, GitHub Actions | Offline tests, lint, dependency audit on every push | `tests/`, `.github/workflows/ci.yml` |
+
+Versions are pinned in `requirements.txt`; model ids and every endpoint are settings in `.env.example`.
 
 ## Run it
 
@@ -289,6 +309,7 @@ case and task model, the telemetry and the test harnesses.
 |---|---|
 | `app/main.py` | FastAPI app: pages, REST, websockets, security middleware |
 | `app/live_agent.py` | `CallSession`, one conversation: Live session pump, reconnects, output gate, claim hold, Decision 1 handling, handoff, watchdog, memory |
+| `app/process/` | Arbio's processes (HOW_WE_WORK.md): the guide as data, SLA and team hours, compensation, the template flows, the promise ledger |
 | `app/call/` | the parts `CallSession` combines: prompt and tool declarations, text filters, language, conduct, confirmation, honesty check, tool execution |
 | `app/decision_engine.py` | Decision 1 questions and the deterministic policy |
 | `app/case_worker.py` | back office: messages, partners, overdue tasks |
