@@ -658,12 +658,13 @@ def test_case_worker_never_sends_its_own_thinking_or_vendor_names_to_the_guest(t
 
     async def go():
         w._events[ANNA] = {"kind": "guest_message", "text": "any news?"}
-        thinking = await w.run_tool(ANNA, b, "reply_to_guest", {"text": "wait, no, let me recall first!"})
+        thinking = [await w.run_tool(ANNA, b, "reply_to_guest", {"text": t}) for t in
+                    ("wait, no, let me recall first!", "WAIT", "Don't call reply_to_guest yet", "test")]
         real = await w.run_tool(ANNA, b, "reply_to_guest", {"text": "Haustechnik Kowalczyk comes at 14:00."})
         return thinking, real
 
     thinking, real = asyncio.run(go())
-    assert thinking["ok"] is False and real["ok"]
+    assert not any(t["ok"] for t in thinking) and real["ok"]
     assert [m["text"] for m in ts.messages(ANNA) if m["direction"] == "out"] == ["Our technician comes at 14:00."]
 
 

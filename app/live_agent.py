@@ -1558,7 +1558,7 @@ class CallSession:
         if self.danger:
             await self.note(
                 kind="handoff", text=f"DANGER HANDOFF NOW. In the caller's language, in this order: (1) tell them to leave the "
-                "flat now (no light switches, no flames, leave the door open behind them) and call 112 from outside; "
+                "flat now (gas: no light switches, no flames; smoke or fire: close the door behind them) and call 112 from outside; "
                 f"(2) say you are connecting them right now to {agent.split(' (')[0]}, who has case {self.ticket_id}. "
                 "Three short sentences at most, then stop.", speak_now=True)
             return
@@ -1626,7 +1626,7 @@ class CallSession:
             d = (o.answers.get("guest_language") or {}).get("choice")
             odd_language = bool(d and d not in ("Other", self.guest_language) and self.language_established())
         last = next((t for r, t in reversed(self.transcript) if r == "guest"), "")
-        goodbye = bool(self.GOODBYE_RE.search(last)) and len(last.split()) <= 12
+        goodbye = bool(self.GOODBYE_RE.search(last)) and len(last.split()) <= 20
         if c.get("flagged") and c.get("label") == "off_topic_or_trolling":
             if goodbye:
                 c.update(flagged=False, unflagged="goodbye")
@@ -2168,13 +2168,6 @@ class CallSession:
         r"^\W*(\w+\W+){0,3}(one moment|just a moment|a moment|let me (just )?(check|see|look|find|contact|ask)|"
         r"i('ll| will) (now |just )?(check|contact|ask|look|find|get|call)|einen moment|chwileczk|un (petit )?(instant|moment)|"
         r"un momento|un attimo)", re.I)
-    CLAIM_HINT_RE = re.compile(
-        r"\b(booked|scheduled|reserved|arranged|noted|informed|notified|passed|sent|called|contacted|refunded|credited|applied|approved|"
-        r"cancel+ed|closed|dispatched|on (his|her|their|the) way|will (call|contact|come|be there|get back|hear|update)|you'll hear|"
-        r"by \d|until \d|within \d|gebucht|reserviert|notiert|informiert|geschickt|gesendet|storniert|angerufen|melde|"
-        r"beauftragt|gutgeschrieben|erstattet|organisiert|veranlasst|bestellt|"
-        r"geschlossen|erledigt|zamkn|réserv|envoy|annul|prévenu|fermé|clôtur|reservad|enviad|cancelad|cerrad|prenotat|inviat|"
-        r"annullat|chius|zarezerw|wysła|anulow)\w*", re.I)
 
     async def check_reply(self, text: str) -> None:
         """A false fact in Mia's reply is corrected right after it, as a short continuation. If the guest has spoken
@@ -2202,9 +2195,8 @@ class CallSession:
                     f"Correction needed: the {b['title'].lower()} was moved and is now {b['slot']}-{b['until']} with "
                     f"{b['who']}, not {mo.group(1)}. Tell the guest the current time in one short sentence."))
                 return
-        # 2) Claims and promises the tools of this turn do not back (Decision 1 reads the reply and the tool list).
-        if not self.CLAIM_HINT_RE.search(text):
-            return
+        # 2) Claims and promises the tools of this turn do not back (Decision 1 reads every reply and the tool list: a
+        # word list misses "Gutschrift angewendet" and every language it was not written for).
         tools = "; ".join(x for x in self.turn_tool_log if "(ok)" in x) or "none"
         has_task = any(x in ("assign_team_task", "book_service", "book_stay_change", "contact", "cancel_service")
                        or x.startswith("run_flat_action") for x in self.turn_tools_ok)

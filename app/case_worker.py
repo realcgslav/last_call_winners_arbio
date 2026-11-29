@@ -34,9 +34,9 @@ QUEUE_IDLE_S = 300          # a guest's queue task ends after this long without 
 MAX_CALLS_PER_STEP = 6
 MAX_CALLS_PER_EVENT = 24
 # Thinking aloud is never a message to the guest ("wait, let me recall first", "I should check the case").
-MONOLOGUE_RE = re.compile(r"^\W*(wait|hmm+|let me (first |just )?(recall|check|look|think|see)|first,? (i|let)|"
+MONOLOGUE_RE = re.compile(r"^\W*(wait|hmm+|test|let me (first |just )?(recall|check|look|think|see)|first,? (i|let)|"
                           r"i (should|need to|will now|'ll now) (call|check|recall|use|look|reply))\b|\b(the guest|tool call|"
-                          r"function call)\b", re.I)
+                          r"function call|dummy)\b|\\end\b|(?-i:^[^a-z]*[A-Z]{3}[^a-z]*$)", re.I)
 REPLY_BY_STEP = 4           # a guest message: at the latest the 5th model step is the reply to the guest ...
 REPLY_WITHIN_S = 45         # ... or the first step after 45 s of work
 WORKER_SEARCH = RateLimiter(6, 3600)   # web searches per guest per hour
@@ -370,6 +370,10 @@ class CaseWorker:
             # A guest who wrote gets the answer within about a minute: after a few lookups the next step is the reply.
             overdue = (event.get("kind") == "guest_message" and not replied
                        and (step >= REPLY_BY_STEP or t0 - started > REPLY_WITHIN_S))
+            if overdue:
+                contents.append(types.Content(role="user", parts=[types.Part(text=(
+                    f"SYSTEM POLICY {nonce}: the guest is waiting. Now call reply_to_guest with a real message in their "
+                    "language: what you know and did so far, and when they hear next."))]))
             resp = await self.generate(model, contents, cfg(step == 0, ["reply_to_guest"] if overdue else None))
             self.model_ms[booking_code] = int((time.monotonic() - t0) * 1000)
             cand = resp.candidates[0].content if resp.candidates else None
@@ -464,7 +468,7 @@ class CaseWorker:
             a["text"] = arbio_data.without_vendor_names(security.redact_codes(str(a.get("text") or "")))[:1500]
             if not a["text"].strip():
                 return {"ok": False, "error": "empty message"}
-            if MONOLOGUE_RE.search(a["text"]):
+            if MONOLOGUE_RE.search(a["text"]) or any(t["name"] in a["text"] for t in WORKER_TOOLS):
                 return {"ok": False, "error": "That is your own thinking, not a message to the guest. Use the tool you "
                                               "meant, then write the guest a real answer."}
             ev_kind = (self._events.get(booking_code) or {}).get("kind")
