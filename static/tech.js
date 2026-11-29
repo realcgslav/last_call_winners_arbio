@@ -155,7 +155,7 @@ function build() {
   }
   const lat = document.createElement("div");
   lat.className = "lat";
-  Object.assign(lat.style, { left: B.x + "px", top: "712px", width: B.w + "px", height: "290px" });
+  Object.assign(lat.style, { left: B.x + "px", top: "816px", width: B.w + "px", height: "186px" });
   lat.innerHTML = `<span class="eb">Latency · p50 of last 40</span>` + [["live", "Mia · first reply"], ["d1", "Decision 1"],
     ["tool", "Tools"], ["web", "Tavily · MCP"]].map(([k, t]) =>
     `<div class="lr"><span class="k">${t}</span><span class="v" id="lat-${k}"></span><span class="hist" id="h-${k}"></span><span class="p95" id="p95-${k}"></span></div>`).join("");
