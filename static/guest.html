@@ -165,7 +165,9 @@ main { max-width: 720px; margin: 0 auto; padding: 8px max(20px, var(--safe-r)) c
 .s-top .brand svg { width: 60px; height: 20px; }
 .s-flat { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: #939393; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stage { position: relative; height: clamp(190px, 33vh, 320px); transition: height .5s var(--ease); }
+.sheet.long .stage { height: clamp(150px, 22vh, 190px); }
 .sheet.text .stage { height: 112px; }
+.stage { overflow: hidden; flex: none; }
 .stage canvas { position: absolute; inset: 0 0 22px; width: 100%; height: calc(100% - 22px); display: block; }
 .state { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font: 12px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #e2e2e2; transition: opacity .3s; }
 .convo { max-width: 720px; width: 100%; margin: 0 auto; overflow-y: auto; display: flex; flex-direction: column; gap: .875rem; padding: 1rem 2px .75rem;
@@ -610,7 +612,7 @@ function setState(s, label) {
     thinking: t('s_thinking'), text: t('s_here'), ended: t('s_ended') }[s] || '');
 }
 function open(m, opening) {
-  mode = m; active = true; rewarms = 0; $('convo').innerHTML = ''; bubble = {}; shownCards = new Set();
+  mode = m; active = true; rewarms = 0; $('convo').innerHTML = ''; $('sheet').classList.remove('long'); bubble = {}; shownCards = new Set();
   const sh = $('sheet'); sh.hidden = false; sh.classList.remove('in'); void sh.offsetWidth; sh.classList.add('in');
   document.body.style.overflow = 'hidden';
   startedAt = Date.now(); clearInterval(timerT); tick(); timerT = setInterval(tick, 1000);
@@ -742,7 +744,13 @@ function drawOrb(ts) {
 }
 
 // ---------- conversation lines and confirmation cards ----------
-function scrollDown() { const c = $('convo'); c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }); }
+$('stage').addEventListener('transitionend', () => { const c = $('convo'); c.scrollTop = c.scrollHeight; });
+function scrollDown() {
+  const c = $('convo');
+  // A long conversation: the orb steps back (smaller), it never sits under the captions.
+  if (c.scrollHeight > c.clientHeight + 8) $('sheet').classList.add('long');
+  requestAnimationFrame(() => c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }));
+}
 function line(kind, text) {
   if (kind !== 'sys') document.querySelectorAll('#convo .ln.' + kind + '.now').forEach(x => x.classList.remove('now'));
   const d = document.createElement('div'); d.className = 'ln ' + kind + (kind !== 'sys' ? ' now' : ''); d.textContent = text;

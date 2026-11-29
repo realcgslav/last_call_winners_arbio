@@ -1433,17 +1433,68 @@ def guest_timeline(events: list[dict[str, Any]], language: str | None = "en") ->
     return out
 
 
+# A case's title for the guest, always in their language: the topic is recognised from the case (category and
+# Arbio's title words), never Mia's free text shown as is.
+GUEST_CASE_TITLE = {
+    "en": {"heating": "Heating", "hot_water": "Hot water", "wifi": "Wi-Fi", "broken": "Something is broken", "access": "Getting in",
+           "cleaning": "Cleaning", "towels": "Towels and linen", "noise": "Noise", "stay": "Change to your stay", "money": "Refund or credit",
+           "danger": "Urgent safety issue", "question": "Your question", "request": "Your request"},
+    "de": {"heating": "Heizung", "hot_water": "Warmwasser", "wifi": "WLAN", "broken": "Etwas ist kaputt", "access": "Zugang zur Wohnung",
+           "cleaning": "Reinigung", "towels": "Handtücher und Bettwäsche", "noise": "Lärm", "stay": "Änderung Ihres Aufenthalts",
+           "money": "Erstattung oder Gutschrift", "danger": "Dringendes Sicherheitsproblem", "question": "Ihre Frage", "request": "Ihr Anliegen"},
+    "pl": {"heating": "Ogrzewanie", "hot_water": "Ciepła woda", "wifi": "Wi-Fi", "broken": "Coś jest zepsute", "access": "Wejście do mieszkania",
+           "cleaning": "Sprzątanie", "towels": "Ręczniki i pościel", "noise": "Hałas", "stay": "Zmiana pobytu", "money": "Zwrot lub rekompensata",
+           "danger": "Pilny problem z bezpieczeństwem", "question": "Twoje pytanie", "request": "Twoje zgłoszenie"},
+    "fr": {"heating": "Chauffage", "hot_water": "Eau chaude", "wifi": "Wi-Fi", "broken": "Quelque chose est cassé", "access": "Accès au logement",
+           "cleaning": "Ménage", "towels": "Serviettes et linge", "noise": "Bruit", "stay": "Modification du séjour",
+           "money": "Remboursement ou geste commercial", "danger": "Problème de sécurité urgent", "question": "Votre question", "request": "Votre demande"},
+    "es": {"heating": "Calefacción", "hot_water": "Agua caliente", "wifi": "Wi-Fi", "broken": "Algo está roto", "access": "Acceso al apartamento",
+           "cleaning": "Limpieza", "towels": "Toallas y ropa de cama", "noise": "Ruido", "stay": "Cambio en su estancia",
+           "money": "Reembolso o compensación", "danger": "Problema de seguridad urgente", "question": "Su pregunta", "request": "Su solicitud"},
+    "it": {"heating": "Riscaldamento", "hot_water": "Acqua calda", "wifi": "Wi-Fi", "broken": "Qualcosa è rotto", "access": "Accesso all'appartamento",
+           "cleaning": "Pulizia", "towels": "Asciugamani e biancheria", "noise": "Rumore", "stay": "Modifica del soggiorno",
+           "money": "Rimborso o compensazione", "danger": "Problema di sicurezza urgente", "question": "La sua domanda", "request": "La sua richiesta"},
+}
+_TOPIC_WORDS = [
+    ("danger", r"gas|smoke|fire|flood|danger|emergency|carbon"),
+    ("access", r"\bcode\b|door|lock|key|access|get in|locked"),
+    ("hot_water", r"hot water|shower|boiler"),
+    ("heating", r"heat|radiator|cold flat|freez"),
+    ("wifi", r"wi-?fi|internet|router"),
+    ("towels", r"towel|linen|sheet"),
+    ("cleaning", r"clean|dirty|hair|stain|smell|mould|mold"),
+    ("noise", r"noise|loud|neighbou?r|party"),
+    ("stay", r"extend|extension|late check|early check|stay longer|one more night|more nights"),
+    ("money", r"refund|credit|compensation|goodwill|invoice|payment"),
+    ("broken", r"broken|not work|does not|doesn't|machine|oven|fridge|dishwasher|appliance|tv|light|repair|leak"),
+]
+_PATH_TOPIC = {"access_lockout": "access", "cleanliness_housekeeping": "cleaning", "utilities_maintenance": "broken",
+               "noise_neighbor_dispute": "noise", "safety_emergency": "danger", "billing_refund_relocation": "money",
+               "general_inquiry": "question"}
+
+
+def guest_topic(ticket: dict[str, Any]) -> str:
+    """The case's topic key (GUEST_CASE_TITLE): from what was booked, then Arbio's title words, then the category."""
+    kinds = {e.get("event_type") for e in ticket.get("events", [])}
+    title = str(ticket.get("title") or "").lower()
+    if "stay_change" in kinds:
+        return "stay"
+    if "service_booked" in kinds and "towel" in title:
+        return "towels"
+    for key, rx in _TOPIC_WORDS:
+        if re.search(rx, title):
+            return key
+    if "service_booked" in kinds:
+        return "cleaning"
+    return _PATH_TOPIC.get(str(ticket.get("resolution_path") or ticket.get("category") or ""), "request")
+
+
 def guest_case(ticket: dict[str, Any], language: str | None = "en") -> dict[str, Any]:
-    """One case as the guest's "My requests" view shows it: guest-safe title, status, open team steps, timeline."""
+    """One case as the guest's "My requests" view shows it: title in the guest's language, status, steps, timeline."""
     code = guest_lang(language)
     events = ticket.get("events", [])
-    title = guest_title(ticket.get("title") or "", code)
-    title = title.split(">")[-1].strip() or title
     timeline = guest_timeline(events, code)
-    if title.lower() in ("other", "miscellaneous requests", "general", "general inquiry", "guest issue"):
-        # A bare category says nothing to a guest: name the case after what was done for them.
-        title = next((i["card"]["label"] for i in timeline if i.get("card") and i["kind"] != "handoff"),
-                     GUEST_TITLE_FALLBACK.get(code, GUEST_TITLE_FALLBACK["en"]))
+    title = GUEST_CASE_TITLE[code][guest_topic(ticket)]
     return {"id": ticket.get("id"), "title": title, "status": ticket.get("status"), "updated_at": ticket.get("updated_at"),
             "created_at": ticket.get("created_at"), "human": bool(ticket.get("escalated_to_human")),
             "steps": [{"team": s["team"], "task": _step_text(s, code), "due": s["due"]} for s in guest_steps(events, code)],

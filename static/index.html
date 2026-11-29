@@ -147,7 +147,8 @@ a { color: inherit; text-decoration: none; }
 .k-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--subtle); }
 .k-meta b { color: var(--text); font-weight: 500; }
 .tasks { display: grid; gap: 4px; }
-.task { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: start; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--line); }
+.task { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: start; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--line); }
+.task > span { min-width: 0; overflow-wrap: anywhere; }
 .task .box { width: 14px; height: 14px; margin-top: 2px; border: 1.5px solid var(--text); border-radius: 3px; display: grid; place-items: center; }
 .task.done { color: var(--subtle); text-decoration: line-through; }
 .task.done .box { background: var(--text); }
@@ -179,8 +180,11 @@ details.tl[open] summary { margin-bottom: 6px; }
 
 /* ---------- schedule ---------- */
 .bumps { display: grid; gap: 8px; margin-bottom: 12px; }
-.bump { border-radius: var(--r-xl); background: var(--inv-bg); color: var(--inv-text); padding: 11px 13px; font-size: 13px; line-height: 1.4; animation: slidedown .6s var(--ease-out); }
-.bump .eb { color: var(--brand); display: block; margin-bottom: 5px; }
+.bump { border-radius: var(--r-xl); background: var(--inv-bg); color: var(--inv-text); padding: 14px 16px; font-size: 16px; line-height: 1.35; animation: slidedown .6s var(--ease-out); }
+.bump .eb { color: var(--brand); display: block; margin-bottom: 8px; font-size: 12px; }
+.bump .mv { display: block; font: 24px/1.2 var(--mono); color: var(--brand); margin: 4px 0 6px; }
+.bump.old .mv { color: var(--text); font-size: 15px; }
+.bump.old { font-size: 13px; }
 .bump.old { background: var(--panel); color: var(--text); }
 .bump.old .eb { color: var(--subtle); }
 @keyframes slidedown { from { opacity: 0; transform: translateY(-10px); } }
@@ -191,6 +195,7 @@ details.tl[open] summary { margin-bottom: 6px; }
 .g-head .ticks { position: relative; height: 20px; }
 .g-head .ticks span { position: absolute; top: 4px; transform: translateX(-50%); font: 10px var(--mono); color: var(--subtle); }
 .g-row { min-height: 46px; border-top: 1px solid var(--line); }
+.g-row.idle .nm { color: var(--subtle); }
 .g-row .nm { font-size: 13px; line-height: 1.2; padding-right: 8px; min-width: 0; }
 .g-row .nm small { display: block; font: 10px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--subtle); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track { position: relative; height: 46px; }
@@ -202,10 +207,11 @@ details.tl[open] summary { margin-bottom: 6px; }
 .job.paid { background: var(--brand); color: #121212; }
 .job.free { background: var(--inv-bg); color: var(--inv-text); }
 .job.P0, .job.P1 { box-shadow: inset 3px 0 0 var(--p0); }
-.job.moved { outline: 1.5px dashed var(--p1); outline-offset: 1px; }
+.job.moved { outline: 2.5px solid var(--p1); outline-offset: 2px; }
+.job .tag { position: absolute; right: 3px; top: 3px; font: 9px/1 var(--mono); text-transform: uppercase; background: var(--p1); color: #121212; padding: 2px 4px; border-radius: 3px; }
 .job.flash { animation: jobflash 1.6s var(--ease-out); }
 @keyframes jobflash { 0%, 40% { transform: scale(1.06); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 70%, transparent); } }
-.ghost { position: absolute; top: 6px; height: 34px; border-radius: 6px; border: 1px dashed var(--line2); z-index: 1; }
+.ghost { position: absolute; top: 6px; height: 34px; border-radius: 6px; border: 1.5px dashed var(--p1); z-index: 1; font: 9px/1 var(--mono); color: var(--p1); padding: 4px; text-transform: uppercase; overflow: hidden; white-space: nowrap; }
 .legend { display: flex; gap: 14px; margin-top: 12px; font: 10px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--subtle); flex-wrap: wrap; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 
@@ -293,7 +299,7 @@ details.tl[open] summary { margin-bottom: 6px; }
     <div class="scroll">
       <div class="bumps" id="bumps"></div>
       <div class="gantt" id="gantt"><p class="eb">Loading…</p></div>
-      <div class="legend"><span><i style="background:var(--brand)"></i>Paid extra</span><span><i style="background:var(--inv-bg)"></i>Free fix</span><span><i style="background:var(--soft)"></i>Planned</span><span><i style="outline:1.5px dashed var(--p1)"></i>Moved by priority</span></div>
+      <div class="legend"><span><i style="background:var(--brand)"></i>Paid extra</span><span><i style="background:var(--inv-bg)"></i>Free fix</span><span><i style="background:var(--soft)"></i>Planned</span><span><i style="outline:2px solid var(--p1);outline-offset:1px"></i>Moved by priority</span></div>
     </div>
   </section>
 </div>
@@ -374,6 +380,24 @@ const TOOL_LABEL = { get_flat_details: 'Reading the flat file', check_wider_prob
   send_access_instructions: 'Sending access instructions', contact: 'Contacting a partner', lookup_booking: 'Identifying the caller',
   recall: 'Remembering earlier talks', get_guest_history: 'Reading the guest history', check_case_patterns: 'Checking similar cases',
   transfer_to_human: 'Handing to a person', resolve_ticket: 'Closing the case', end_conversation: 'Saying goodbye' };
+const TOOL_DONE = { book_stay_change: ['booked', 'Stay change booked for {g}, payment link sent'],
+  send_access_instructions: ['booked', 'Access instructions sent to {g}'], cancel_service: ['task', 'Booking cancelled for {g}'],
+  contact: ['contact', 'Mia contacted a partner for {g}'] };
+const ACTION_SAY = { dispatch_maintenance: 'Technician booked', dispatch_housekeeping: 'Cleaning booked' };
+const plainWho = w => String(w || '').replace(/\s*\(.*$/, '');
+const shortSlot = sl => String(sl || '').replace(/(\w{3}) \d{1,2}\.\d{1,2}\. /, '$1 ');
+function actionLine(p) {
+  const g = `<b>${esc(first(guestName(p.booking_code)) || 'a guest')}</b>`;
+  if (p.ok === false) return null;
+  if (ACTION_SAY[p.action]) return p.status === 'booked'
+    ? `${ACTION_SAY[p.action]} for ${g} · ${esc(shortSlot(p.slot))}–${esc(p.until)} · ${esc(plainWho(p.who))}`
+    : `${ACTION_SAY[p.action].replace('booked', 'requested')} for ${g}; the partner confirms the time`;
+  if (p.action === 'reset_smart_lock_pin') return `New door code sent to ${g}`;
+  if (p.action === 'remote_unlock_door') return `Door opened remotely for ${g}`;
+  if (p.action === 'send_noise_alert') return `Quiet-hours alert sent for ${g}'s building`;
+  if (p.action === 'apply_goodwill_credit') return `€${esc(p.credit_eur)} goodwill credit for ${g}`;
+  return null;
+}
 const LEVELS = { ok: ['Calm', 1], tense: ['Tense', 2], heated: ['Heated', 3], angry: ['Angry', 4] };
 function emotionOf(answers, prev) {
   const emo = answers.guest_emotion || {}, probs = emo.probabilities || {};
@@ -608,25 +632,27 @@ function renderSchedule(sc, flash) {
     }).filter(j => j.e > from && j.s < to);
     return { r, jobs };
   }).sort((a, b) => (b.jobs.some(j => j.b.source === 'mia') - a.jobs.some(j => j.b.source === 'mia')) || a.r.kind.localeCompare(b.r.kind));
-  const busyRows = rows.filter(x => x.jobs.length), freeRows = rows.filter(x => !x.jobs.length);
+  const busyRows = rows, freeRows = [];
   const ticks = hours.filter((h, i) => i % 2 === 0).map(h => `<span style="left:${pct(h)}%">${String(new Date(h).getUTCHours()).padStart(2, '0')}:00</span>`).join('');
-  $('gantt').innerHTML = `<div class="g-head"><span></span><div class="ticks">${ticks}</div></div>` + busyRows.map(({ r, jobs }) => `<div class="g-row">
+  $('gantt').innerHTML = `<div class="g-head"><span></span><div class="ticks">${ticks}</div></div>` + busyRows.map(({ r, jobs }) => `<div class="g-row ${jobs.length ? '' : 'idle'}">
       <div class="nm">${esc(r.name)}<small>${esc(r.kind.replace('_', ' '))} · ${esc(r.city)}</small></div>
       <div class="track">${hours.map(h => `<i class="hr" style="left:${pct(h)}%"></i>`).join('')}<i class="now" style="left:${pct(now)}%"></i>
         ${jobs.map(({ b, s, e }) => {
           const left = Math.max(0, pct(s)), width = Math.max(1.2, Math.min(100, pct(e)) - left);
           const cls = b.source === 'plan' ? 'plan' : (b.paid ? 'paid' : 'free') + ' ' + (String(b.priority || '').match(/P[01]/) || [''])[0];
           const fl = flash && (b.id === d?.booking_id || moved.has(b.id));
-          const ghost = b.bumped_from ? (() => { const g = labelWall(b.bumped_from, year); return isNaN(g) ? '' : `<span class="ghost" style="left:${Math.max(0, pct(g))}%;width:${width}%" title="was here"></span>`; })() : '';
+          const ghost = b.bumped_from ? (() => { const g = labelWall(b.bumped_from, year); return isNaN(g) ? '' : `<span class="ghost" style="left:${Math.max(0, pct(g))}%;width:${width}%" title="was here">was ${esc(String(b.bumped_from).slice(-5))}</span>`; })() : '';
           const tip = b.source === 'plan' ? `${b.slot}-${b.until} ${b.job} · ${b.flat} (planned)` : `${b.slot}-${b.until} ${b.job} · ${b.flat} · ${first(b.guest)} · ${b.priority}${b.case_id ? ' · ' + b.case_id : ''}${b.bumped_from ? ' · moved from ' + b.bumped_from + (b.bump_reason ? ': ' + b.bump_reason : '') : ''}`;
-          return `${ghost}<span class="job ${cls} ${b.bumped_from ? 'moved' : ''} ${fl ? 'flash' : ''}" style="left:${left}%;width:${width}%" title="${esc(tip)}">${esc(b.job)}<small>${esc(b.source === 'plan' ? b.flat : (first(b.guest) + ' · ' + b.flat))}</small></span>`;
+          return `${ghost}<span class="job ${cls} ${b.bumped_from ? 'moved' : ''} ${fl ? 'flash' : ''}" style="left:${left}%;width:${width}%" title="${esc(tip)}">${b.bumped_from ? '<span class="tag">moved</span>' : ''}${esc(b.job)}<small>${esc(b.source === 'plan' ? b.flat : (first(b.guest) + ' · ' + b.flat))}</small></span>`;
         }).join('')}</div></div>`).join('')
     + (freeRows.length ? `<div class="g-free"><b>Free until ${esc(String(new Date(to).getUTCHours()).padStart(2, '0'))}:00</b>${freeRows.map(x => esc(x.r.name)).join(' · ')}</div>` : '');
 }
+const hm = x => (String(x || '').match(/\d{1,2}:\d{2}/) || [''])[0];
 function renderBumps() {
   $('bumps').innerHTML = BUMPS.slice(0, 3).map((b, i) => `<div class="bump ${i ? 'old' : ''}" style="${b.shown ? 'animation:none' : ''}"><span class="eb">Priority decision · ${esc(b.at)}</span>
-    <b>${esc(b.job)}</b> for ${esc(first(b.guest))} moved <b>${esc(b.from.replace(/^\w+ /, ''))} → ${esc(b.to.replace(/^\w+ /, ''))}</b> (${esc(b.who)}).
-    The slot went to a ${esc(b.by_priority)} job${b.by ? ` for ${esc(first(guestName(b.by)))}` : ''}. ${esc(first(b.guest))} was told${b.goodwill ? '; goodwill task for Guest Experience' : ''}.</div>`).join('');
+    <b>${esc(b.job)}</b> for ${esc(first(b.guest))} moved
+    <span class="mv">${esc(hm(b.from))} → ${esc(hm(b.to))}</span>
+    to make room for a ${esc(b.by_priority)} job${b.by ? ` for ${esc(first(guestName(b.by)))}` : ''} · ${esc(plainWho(b.who))}. ${esc(first(b.guest))} was told${b.goodwill ? '; goodwill task for Guest Experience' : ''}.</div>`).join('');
   BUMPS.forEach(b => b.shown = true);
 }
 fetch('/api/schedule').then(r => r.ok ? r.json() : null).then(sc => renderSchedule(sc)).catch(() => renderSchedule(null));
@@ -652,7 +678,7 @@ function handle(ev) {
     }
     if (ty === 'schedule.updated') {
       const d = p.last_decision, isNew = d && d.booking_id !== lastDecisionId && lastDecisionId !== null;
-      if (d && lastDecisionId !== null && d.booking_id !== lastDecisionId) feed('booked', `${esc(d.who)} → <b>${esc(d.job)}</b> · ${esc(d.flat)} at ${esc(String(d.slot).replace(/^\w+ /, ''))} (${esc(d.priority)})`);
+      if (d && lastDecisionId !== null && d.booking_id !== lastDecisionId) feed('booked', `<b>${esc(d.job)}</b> at ${esc(d.flat)} · ${esc(shortSlot(d.slot))} · ${esc(plainWho(d.who))}`);
       lastDecisionId = d ? d.booking_id : lastDecisionId === null ? -1 : lastDecisionId;
       renderSchedule(p, isNew); return;
     }
@@ -662,9 +688,10 @@ function handle(ev) {
       feed('bump', `<b>${esc(p.job)}</b> for ${esc(first(p.guest))} moved ${esc(String(p.from).replace(/^\w+ /, ''))} → ${esc(String(p.to).replace(/^\w+ /, ''))} for a ${esc(p.by_priority)} job`);
       return;
     }
+    if (ty === 'ops.action_executed') { const l = actionLine(p); if (l) feed('booked', l); return; }
     if (ty === 'schedule.cancelled') { feed('task', `Booking cancelled · ${esc(first(guestName(p.booking_code)))}`); return; }
     if (ty === 'worker.action') {
-      if (p.kind === 'model') return;
+      if (p.kind === 'model' || p.kind === 'decision') return;
       feed(WORKER_KIND[p.kind] || p.kind, `${p.booking_code ? `<b>${esc(first(guestName(p.booking_code)))}</b> · ` : ''}${esc(p.text)}`, String(p.sim_at || '').slice(-5));
       return;
     }
@@ -684,7 +711,8 @@ function handle(ev) {
       const c = upsertCall(p.call_id, {});
       if (p.phase === 'start') { c.tool = p.name; c.doing = TOOL_LABEL[p.name] || p.name; }
       else { c.tool = null; c.doing = p.ok === false ? `${TOOL_LABEL[p.name] || p.name}: failed` : 'Answering';
-        if (/^(book_|send_access|run_flat|cancel_service)/.test(p.name) && p.ok !== false) feed('booked', `<b>${esc(first((c.booking || {}).guest_name))}</b> · ${esc(TOOL_LABEL[p.name] || p.name)}${p.detail ? ' · ' + esc(p.detail) : ''}`); }
+        const who = esc(first((c.booking || {}).guest_name) || 'the guest'), said = TOOL_DONE[p.name];
+        if (said && p.ok !== false) feed(said[0], said[1].replace('{g}', `<b>${who}</b>`)); }
       renderCalls(); return;
     }
     if (ty === 'call.ended') { endCall_(p.call_id, p.escalated); renderCalls(); return; }

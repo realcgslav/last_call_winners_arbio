@@ -83,10 +83,11 @@ def test_guest_timeline_is_guest_safe_and_has_confirmation_cards():
 def test_guest_case_in_the_guests_language_with_a_readable_title():
     tid = henrik_case()
     c = guest_case(main.tickets.get_ticket(tid), "German")
-    assert c["title"] == "Heating does not work" and c["status"] == "open"
+    assert c["title"] == "Heizung" and c["status"] == "open"
     assert any(i["text"].startswith("Techniker gebucht") for i in c["timeline"])
     assert c["steps"] == [{"team": "property_management", "task": "Unser Technik-Team kümmert sich darum · heute bis 16:00",
                            "due": "Sat 28.11. 16:00"}]
+    assert guest_case(main.tickets.get_ticket(tid), "pl")["title"] == "Ogrzewanie"
     for lang, word in (("pl", "Technik zarezerwowany"), ("fr", "Technicien réservé"), ("it", "Tecnico prenotato"), ("es", "Técnico reservado")):
         assert any(i["text"].startswith(word) for i in guest_case(main.tickets.get_ticket(tid), lang)["timeline"])
 
@@ -103,6 +104,7 @@ def test_handoff_and_stay_change_cards():
     tl = guest_timeline(e["events"], "en")
     stay = next(i for i in tl if i["kind"] == "stay")
     assert stay["card"]["value"] == "05.12." and "€240" in stay["card"]["detail"]
+    assert guest_case(e, "de")["title"] == "Änderung Ihres Aufenthalts"
     hand = next(i for i in tl if i["kind"] == "handoff")
     assert hand["text"] == "Marcus from our support team took over" and "angry" not in json.dumps(tl)
 
