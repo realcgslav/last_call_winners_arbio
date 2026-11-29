@@ -595,6 +595,23 @@ def test_ws_call_refuses_over_the_session_limit(client, monkeypatch):
     assert msg["type"] == "error" and "busy" in msg["message"]
 
 
+def test_replay_speed_is_bounded_and_reset_gives_the_clock_back(client):
+    from app.sim_clock import SNAPSHOT, clock
+    for speed in (0, 100_000):
+        r = client.post("/api/replay/start", json={"situations": ["S01"], "speed": speed}, headers=STAFF)
+        assert r.status_code == 422, speed
+    clock.start(600)
+    assert client.post("/api/replay/reset", headers=STAFF).status_code == 200
+    assert not clock.running and clock.now() == SNAPSHOT and clock.speed == 60
+
+
+def test_analytics_reload_runs_at_most_once_a_minute(client, monkeypatch):
+    loads = []
+    monkeypatch.setattr(main, "clickhouse", SimpleNamespace(load_data_pack=lambda: loads.append(1) or {"pack_x": 1}))
+    codes = [client.post("/api/analytics/reload", headers=STAFF).status_code for _ in range(3)]
+    assert codes == [200, 429, 429] and len(loads) == 1
+
+
 def test_rate_limiter_memory_is_bounded():
     lim = security.RateLimiter(1, 60, max_keys=100)
     for i in range(1000):
@@ -699,8 +716,9 @@ def test_clickhouse_tables_are_masked():
     wifi = {u["profile"].get("wifiDetails", {}).get("password") for u in arbio_data._pack()["units"]} - {None}
     assert not any(f'"{w}"' in text for w in wifi)
     row = event_row({"type": "call.started", "timestamp": "2026-11-28T10:00:00+00:00",
-                     "payload": {"booking": {"smart_lock_pin": "446749", "guest_email": "a@b.example"}, "text": "code 446749"}})
-    assert "446749" not in row[-1] and "a@b.example" not in row[-1]
+                     "payload": {"booking": {"smart_lock_pin": "446749", "guest_email": "a@b.example",
+                                             "wifi_password": "Sunny-Garden-77"}, "text": "code 446749"}})
+    assert "446749" not in row[-1] and "a@b.example" not in row[-1] and "Sunny-Garden-77" not in row[-1]
     name = arbio_data._pack()["reservations"][0]["guest"]["fullName"]
     row = event_row({"type": "ticket.escalated", "timestamp": "2026-11-28T10:00:00+00:00",
                      "payload": {"handoff_summary": f"Caller: {name} · heating off"}})

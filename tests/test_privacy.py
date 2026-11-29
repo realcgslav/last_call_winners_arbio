@@ -136,11 +136,19 @@ def test_a_call_cannot_switch_to_another_booking(ts):
 
 
 def test_unknown_callers_do_not_share_a_case(ts):
+    """Each unverified caller gets a case of their own (app/live_agent.py CallSession.case), and nothing one of them
+    said reaches the next one: no memory is kept for an unverified caller and none is briefed to one."""
     async def run():
         one, two = call(ts), call(ts)
-        assert await one.case("A") != await two.case("B")
+        one.transcript = [("guest", "I'm Jana Novak, the key box at my sister's flat is open")]
+        first, second = await one.case("A"), await two.case("B")
+        one.save_memory()
+        return first, second, two.memory_brief()
 
-    asyncio.run(run())
+    first, second, brief = asyncio.run(run())
+    assert first != second and brief == ""
+    assert "Jana" not in ts.get_ticket(second)["description"]
+    assert ts.recent_conversations("UNVERIFIED-CALLER") == []
 
 
 # ---------- other guests' data ----------
