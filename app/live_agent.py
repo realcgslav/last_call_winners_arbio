@@ -507,6 +507,36 @@ PROBLEM TYPES
 """
 
 
+
+TELEMETRY_TEXT_MAX = 140
+
+
+def telemetry_text(text: Any, booking: dict[str, Any] | None) -> str:
+    """A short, scrubbed line for the staff technical view: codes, other guests' data, emails and phones withheld."""
+    t = scrub(re.sub(r"\s+", " ", str(text or "")).strip(), booking)
+    for secret in (booking or {}).get("wifi_password"), (booking or {}).get("smart_lock_pin"):
+        if secret and len(str(secret)) >= 4:      # the guest's own secrets too: this screen is filmed
+            t = t.replace(str(secret), "•••")
+    t = security.PHONE_RE.sub("[phone]", security.EMAIL_RE.sub("[email]", security.redact_codes(str(t))))
+    return t if len(t) <= TELEMETRY_TEXT_MAX else t[:TELEMETRY_TEXT_MAX - 1].rstrip() + "…"
+
+
+def tool_detail(name: str, args: dict[str, Any], result: Any, brief: dict[str, Any], booking: dict[str, Any] | None) -> str:
+    """One readable line about a tool call (what it looked for / what came back), for the technical view."""
+    parts: list[str] = []
+    if name == "web_search" and args.get("query"):
+        parts.append(f"“{args['query']}”")
+    elif name == "run_flat_action" and args.get("action"):
+        parts.append(str(args["action"]))
+    elif name == "check_case_patterns" and args.get("problem_type"):
+        parts.append(str(args["problem_type"]))
+    elif name in ("book_service", "check_service") and args.get("kind"):
+        parts.append(str(args["kind"]).replace("_", " "))
+    parts += [f"{k.replace('_', ' ')} {v}" for k, v in brief.items() if k != "error"]
+    if isinstance(result, dict) and result.get("error"):
+        parts.append("failed")
+    return telemetry_text(" · ".join(parts), booking)[:90]
+
 class CallSession:
     def __init__(self, ws: WebSocket, settings: Settings, tickets: TicketSystem, engine: ArbioDecisionEngine,
                  booking_code: str | None, reported_issue: str | None = None, mode: str = "voice",
@@ -644,6 +674,24 @@ class CallSession:
         except Exception:
             self.closed.set()
 
+    async def telemetry(self, event: str, **payload: Any) -> None:
+        """Call telemetry for the staff technical view (/tech): published on the ops hub as call.<kind>.
+
+        Only /ws/ops (staff) shows it; the guest feed forwards message.new only. Texts are cut short here and the hub
+        redacts codes; the ClickHouse sink keeps no conversation text. Never raises: telemetry must not hurt a call."""
+        try:
+            if "text" in payload:
+                payload["text"] = telemetry_text(payload["text"], self.booking)
+            await self.tickets.event_hub.publish(f"call.{event}", {"call_id": self.call_id, "booking_code": self.booking_code,
+                                                                  **payload})
+        except Exception as exc:
+            log.warning("telemetry %s on %s failed: %s", event, self.call_id, type(exc).__name__)
+
+    def telemetry_soon(self, event: str, **payload: Any) -> None:
+        """telemetry() from synchronous code."""
+        with contextlib.suppress(RuntimeError):
+            asyncio.get_running_loop().create_task(self.telemetry(event, **payload))
+
     # Notes that may cut in and make Mia speak again. Everything else (language, emotion, routing, review, conduct
     # once her reply is being said) waits: it never interrupts and never causes a second answer to one guest turn.
     INTERRUPTING = {"handoff", "end", "reprompt", "confirm", "honesty", "schedule", "language_redo"}
@@ -658,6 +706,7 @@ class CallSession:
         - Otherwise queued (latest per kind wins) and delivered as ONE merged note at the next safe moment: with the
           next typed message, or (voice) when Mia starts her next reply.
         """
+        await self.telemetry("note", kind=kind, text=text)
         if self.text_hold_turn is not None and self.text_hold_turn == self.caller_turns:
             self.inline_notes.append(text)
             await self.send("supervisor_note", text=text, speak_now=False, inline=True)
@@ -913,7 +962,9 @@ class CallSession:
                         ACTIVE_CALLS.append(self)
                         self.opened_at = self.last_activity = time.monotonic()
                         await self.tickets.event_hub.publish("call.started", {
-                            "call_id": self.call_id, "booking": security.public_booking(self.booking, staff=True)})
+                            "call_id": self.call_id, "booking": security.public_booking(self.booking, staff=True),
+                            "mode": self.mode, "live_model": self.settings.live_model,
+                            "decision_model": self.settings.decision_model})
                         await self.send("status", state="live", call_id=self.call_id)
                         notes: list[str] = []
                         if self.opening:
@@ -1226,6 +1277,9 @@ class CallSession:
                 self.reply_started()
                 self.transcript.append(("agent", data))
                 await self.send("transcript", role="agent", text="", final=True)
+                fa = getattr(self, "first_audio_ms", None)
+                await self.telemetry("turn", role="agent", text=data, first_audio_ms=fa if fa is not None and fa >= 0 else None)
+                self.first_audio_ms = -1   # reported once per guest turn
                 asyncio.create_task(self.after_agent_turn(data))
             if "backoffice" in self.note_queue and not self.handoff_at:
                 # A back-office update that arrived while Mia was answering: passed on right after this reply.
@@ -1294,6 +1348,10 @@ class CallSession:
         return True
 
     def reply_started(self) -> None:
+        done = getattr(self, "guest_turn_done_at", None)
+        if done is not None and getattr(self, "first_audio_ms", None) is None:
+            self.first_audio_ms = int((time.monotonic() - done) * 1000)   # guest turn finished -> first reply chunk
+            self.guest_turn_done_at = None
         if self.waiting_turn is not None:
             self.waiting_turn = None
             self.waiting_nudged = False
@@ -1439,6 +1497,8 @@ class CallSession:
         self.transcript.append(("guest", text))
         self.caller_turns += 1
         self.last_activity = time.monotonic()
+        self.guest_turn_done_at, self.first_audio_ms = time.monotonic(), None
+        self.telemetry_soon("turn", role="guest", text=text, turn=self.caller_turns)
         self.turn_tool_calls = 0
         self.turn_tool_log = []
         self.turn_tools_ok = []
@@ -1813,12 +1873,15 @@ class CallSession:
 
     async def _one_call(self, fc: Any) -> Any:
         args = dict(fc.args or {})
+        t0: float | None = None   # set when the tool really runs (telemetry for /tech)
         self.tool_calls += 1
         self.turn_tool_calls += 1
         if self.tool_calls > LIMITS["tool_calls_per_conversation"] or self.turn_tool_calls > LIMITS["tool_calls_per_turn"]:
             result = {"ok": False, "error": "Tool budget for this turn is used up. Answer the guest now with what you "
                                             "have, and give them the next step with a time."}
         else:
+            await self.telemetry("tool", name=fc.name, phase="start")
+            t0 = time.monotonic()
             try:
                 result = await self.run_tool(fc.name, args)
             except Exception as exc:
@@ -1834,6 +1897,10 @@ class CallSession:
         if ok:
             self.turn_tools_ok.append(fc.name if fc.name != "run_flat_action" else f"run_flat_action:{args.get('action')}")
         await self.send("tool", name=fc.name, args=scrub(args, self.booking), result=result)
+        if t0 is not None:
+            await self.telemetry("tool", name=fc.name, phase="end", ok=ok, ms=int((time.monotonic() - t0) * 1000),
+                                 detail=tool_detail(fc.name, args, result, brief, self.booking),
+                                 via=result.get("via") if isinstance(result, dict) else None)
         return types.FunctionResponse(id=fc.id, name=fc.name, response={"result": result})
 
     async def _run_calls(self, calls: list[Any]) -> list[Any]:
@@ -2211,6 +2278,7 @@ class CallSession:
                         if self.started.is_set() and self in ACTIVE_CALLS:
                             LIVE_CALLS[found["booking_code"]] = self
                         await self.send("status", state="identified", booking=found)
+                        await self.telemetry("identified", booking=security.public_booking(found, staff=True))
                         return {"ok": True, "verified": True, "switched_from_past_stay": True,
                                 "booking": {"first_name": (found.get("guest_name") or "").split()[0], "flat_name": found["flat_name"],
                                             "check_in": found["check_in"], "check_out": found["check_out"],
@@ -2235,6 +2303,7 @@ class CallSession:
             if self.started.is_set() and self in ACTIVE_CALLS:
                 LIVE_CALLS[found["booking_code"]] = self
             await self.send("status", state="identified", booking=found)
+            await self.telemetry("identified", booking=security.public_booking(found, staff=True))
             first = (found.get("guest_name") or "").split()[0]
             return {"ok": True, "verified": True,
                     "booking": {"first_name": first, "flat_name": found["flat_name"], "check_in": found["check_in"],

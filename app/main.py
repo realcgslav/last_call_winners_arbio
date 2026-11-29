@@ -377,6 +377,14 @@ def analytics_page(request: Request):
     return FileResponse(STATIC / "analytics.html")
 
 
+@app.get("/tech")
+def tech_page(request: Request):
+    """The technical view: a live graph of the ops event stream (/ws/ops), for staff."""
+    if not staff_from(request.headers, request.cookies):
+        return RedirectResponse("/login?next=/tech", status_code=303)
+    return FileResponse(STATIC / "tech.html")
+
+
 @app.get("/guest")
 def guest_page(request: Request, a: Access = Depends(access)):
     """Open to everyone: the token of a /guest#t=... link is in the fragment, which only the page itself can read.
@@ -722,7 +730,12 @@ async def ops_socket(ws: WebSocket) -> None:
     _stream_count["ops"] += 1
     q = hub.subscribe()
     try:
-        await ws.send_text(json.dumps({"type": "snapshot", "payload": {"tickets": security.redact_deep(tickets.list_tickets())}}, default=str))
+        # The calls already running, so a staff view opened mid-call (/tech) can show them at once.
+        from app.live_agent import ACTIVE_CALLS
+        calls = [{"call_id": c.call_id, "mode": c.mode, "booking": security.public_booking(c.booking, staff=True)}
+                 for c in list(ACTIVE_CALLS) if c.started.is_set() and not c.closed.is_set()]
+        await ws.send_text(json.dumps({"type": "snapshot", "payload": {"tickets": security.redact_deep(tickets.list_tickets()),
+                                                                       "calls": security.redact_deep(calls)}}, default=str))
         await _event_stream(ws, q, lambda e: e)
     except (WebSocketDisconnect, RuntimeError):
         pass

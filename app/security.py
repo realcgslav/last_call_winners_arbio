@@ -179,7 +179,7 @@ def is_staff_session(sid: str | None) -> bool:
 
 PUBLIC_PATHS = {"/guest", "/login", "/logout", "/favicon.ico", "/api/health", "/api/taxonomy", "/api/me",
                 "/api/login", "/api/logout", "/api/guest-session"}
-STAFF_PAGES = {"/", "/analytics"}                 # sent to the login page instead of a 401
+STAFF_PAGES = {"/", "/analytics", "/tech"}                 # sent to the login page instead of a 401
 _GUEST_PATH = re.compile(r"/api/(?:guest|messages)/([^/]+)")
 
 

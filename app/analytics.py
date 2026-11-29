@@ -18,6 +18,7 @@ Turned off when CLICKHOUSE_HOST is empty, so tests and offline demos run without
 from __future__ import annotations
 
 import asyncio
+import time
 import csv
 import json
 import os
@@ -470,11 +471,26 @@ ANALYTICS_QUERIES: dict[str, dict[str, str]] = {
 
 # ---------- live event sink ----------
 
+NOT_STORED = {"analytics.batch"}                 # the sink's own report: storing it would feed itself forever
+NO_TEXT_TYPES = {"call.turn", "call.note"}       # conversation telemetry for /tech: counts and timings only
+
+
+def sink_view(event: dict[str, Any]) -> dict[str, Any] | None:
+    """What the sink stores of a hub event: None to skip it; conversation text never reaches ClickHouse."""
+    if event.get("type") in NOT_STORED:
+        return None
+    if event.get("type") in NO_TEXT_TYPES:
+        p = {k: v for k, v in (event.get("payload") or {}).items() if k != "text"}
+        return {**event, "payload": p}
+    return event
+
+
 class ClickHouseEventSink:
-    """Subscribes to the OpsEventHub and inserts events into ClickHouse in batches, off the event loop."""
+    """Subscribes to the OpsEventHub and inserts events into ClickHouse in batches, off the event loop.
+    After each insert it reports {rows, ms} as analytics.batch (shown on /tech; never stored itself)."""
 
     def __init__(self, store: ClickHouseStore, hub, batch_seconds: float = 1.0) -> None:
-        self.store = store
+        self.store, self.hub = store, hub
         self.queue = hub.subscribe(maxsize=10_000)
         self.batch_seconds = batch_seconds
 
@@ -484,11 +500,19 @@ class ClickHouseEventSink:
             await asyncio.sleep(self.batch_seconds)
             while not self.queue.empty():
                 batch.append(self.queue.get_nowait())
-            try:
-                await asyncio.to_thread(self.store.insert_events, batch)
-            except Exception as exc:  # ClickHouse down must never affect a live call
-                from app.security import log_exception
-                print(f"[clickhouse] dropped {len(batch)} events (ref {log_exception('clickhouse insert', exc)})", flush=True)
+            await self.flush(batch)
+
+    async def flush(self, batch: list[dict[str, Any]]) -> None:
+        rows = [v for v in map(sink_view, batch) if v is not None]
+        if not rows:
+            return
+        try:
+            t0 = time.monotonic()
+            await asyncio.to_thread(self.store.insert_events, rows)
+            await self.hub.publish("analytics.batch", {"rows": len(rows), "ms": int((time.monotonic() - t0) * 1000)})
+        except Exception as exc:  # ClickHouse down must never affect a live call
+            from app.security import log_exception
+            print(f"[clickhouse] dropped {len(rows)} events (ref {log_exception('clickhouse insert', exc)})", flush=True)
 
 
 async def start_clickhouse(hub) -> ClickHouseStore | None:

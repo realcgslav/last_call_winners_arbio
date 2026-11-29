@@ -10,6 +10,7 @@ and then replies to the guest, contacts partners, re-plans, completes tasks, or 
 from __future__ import annotations
 
 import asyncio
+import time
 import json
 import os
 import re
@@ -176,6 +177,7 @@ class CaseWorker:
         # The event being handled, per guest. Queues run one event per guest at a time but guests run in parallel,
         # so a single instance attribute would be overwritten by another guest's event across an await.
         self._events: dict[str, dict[str, Any]] = {}
+        self.model_ms: dict[str, int] = {}   # last model call per guest: shown with the action it led to (/tech)
         self.priorities: dict[str, str] = {}   # Decision 1's latest priority per guest (for the staff schedule)
         self.fault: dict[str, float] = {}       # highest P(Arbio's fault) Decision 1 saw in the guest's messages
         self.cancel_p: dict[str, float] = {}    # P(the guest asks to cancel) on the message being handled
@@ -227,7 +229,11 @@ class CaseWorker:
 
     # ---------- internals ----------
 
+    ACTION_KINDS = {"reply", "contact", "task", "task_done", "case", "handoff"}
+
     async def log(self, booking_code: str, kind: str, text: str, **extra: Any) -> None:
+        if kind in self.ACTION_KINDS and "ms" not in extra and booking_code in self.model_ms:
+            extra["ms"] = self.model_ms.pop(booking_code)     # the model call that decided this action
         await self.tickets.event_hub.publish("worker.action", {"booking_code": booking_code, "sim_at": clock.label(),
                                                               "kind": kind, "text": text, **extra})
 
@@ -310,7 +316,7 @@ class CaseWorker:
                 self.needs_answer[booking_code] = float(o.answers.get("caller_described_problem", {}).get("noul", 0) or 0) >= 0.6
                 await self.log(booking_code, "decision", f"Decision 1: {emo.get('label')} / {emo.get('level')} · "
                                f"{o.answers.get('arbio_issue', {}).get('choice')} · {o.recommended_priority}"
-                               + (" · HAND TO PERSON" if o.should_escalate else ""), emotion=emo)
+                               + (" · HAND TO PERSON" if o.should_escalate else ""), emotion=emo, ms=o.latency_ms)
                 policy_note = (f"SYSTEM POLICY {nonce}: Decision 1 on this message: emotion {emo.get('label')} ({emo.get('level')}), "
                                f"category {o.answers.get('arbio_issue', {}).get('choice')}, priority {o.recommended_priority}.")
                 if o.should_escalate:
@@ -349,10 +355,12 @@ class CaseWorker:
                 tool_config=types.ToolConfig(function_calling_config=types.FunctionCallingConfig(mode="ANY" if force else "AUTO")),
             )
         model = pick_model(event, level, priority)
-        await self.log(booking_code, "model", f"{'serious' if model == MODEL_SERIOUS else 'quick'} work -> {model}")
+        await self.log(booking_code, "model", f"{'serious' if model == MODEL_SERIOUS else 'quick'} work -> {model}", model=model)
         used = 0
         for step in range(8):
+            t0 = time.monotonic()
             resp = await self.generate(model, contents, cfg(step == 0))
+            self.model_ms[booking_code] = int((time.monotonic() - t0) * 1000)
             cand = resp.candidates[0].content if resp.candidates else None
             calls = [p.function_call for p in (cand.parts or [])] if cand else []
             calls = [c for c in calls if c]
