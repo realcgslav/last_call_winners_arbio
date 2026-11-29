@@ -178,8 +178,6 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let booking = null;
 
 // ---------- reservation page ----------
-// A guest opens a signed link (/guest?t=...) bound to their reservation; the server derives the booking from it.
-// Staff (console cookie) get the demo picker: the server mints a guest link for the reservation they pick.
 // A guest opens their personal link (/guest#t=...): the token sits in the #fragment, so it never reaches a server log.
 // The page swaps it for an HttpOnly cookie (POST /api/guest-session) and drops it from the address bar; after a reload
 // the cookie is used. The server derives the booking from the token: a guest only ever sees their own reservation.

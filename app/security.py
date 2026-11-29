@@ -4,7 +4,7 @@ limits, redaction of codes and third-party data. This is the ONLY auth module (t
 Authentication model
   - Staff (ops console, analytics, every staff/ops endpoint, /ws/ops, replay, schedule, clear, MCP status):
     one secret, ARBIO_STAFF_TOKEN (ARBIO_STAFF_PASSWORD is accepted as an alias; random at startup when both are
-    unset, and the console URL with it is printed once). It is exchanged for a random, server-side, revocable
+    unset, written to .staff_token with mode 600 and never printed). It is exchanged for a random, server-side, revocable
     12 h session in the HttpOnly SameSite=Strict cookie `arbio_staff`, either on the login page (/login, POST
     /api/login) or by opening /?token=<secret> once. The cookie never holds the secret itself. Wrong secrets are
     locked out per client (5 per minute). Scripts send `Authorization: Bearer <secret>` (or `?token=` on websockets).

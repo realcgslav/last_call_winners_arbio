@@ -216,9 +216,18 @@ async def unhandled(request: Request, exc: Exception) -> JSONResponse:
 async def announce_console() -> None:
     base = os.getenv("ARBIO_PUBLIC_URL", "http://localhost:8000").rstrip("/")
     if security.staff_token_generated():
-        # Printed once, because nobody else knows the generated token. Set ARBIO_STAFF_TOKEN to keep it stable.
-        print(f"[security] ARBIO_STAFF_TOKEN not set: generated one for this run.\n"
-              f"[security] Ops console: {base}/?token={security.STAFF_TOKEN}", flush=True)
+        # Never printed or logged: written to a file only the owner can read. Set ARBIO_STAFF_TOKEN to keep it stable.
+        path = Path(os.getenv("ARBIO_STAFF_TOKEN_FILE", "") or (STATIC.parent / ".staff_token"))
+        try:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as f:
+                f.write(security.STAFF_TOKEN + "\n")
+            os.chmod(path, 0o600)
+            where = f"in {path} (readable only by you)"
+        except OSError:
+            where = "nowhere (could not write the file): set ARBIO_STAFF_TOKEN in .env"
+        print(f"[security] ARBIO_STAFF_TOKEN not set: a staff secret for this run is {where}.\n"
+              f"[security] Ops console: {base}/login", flush=True)
     else:
         print(f"[security] Ops console: {base}/login (staff secret = ARBIO_STAFF_TOKEN from .env)", flush=True)
 

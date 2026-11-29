@@ -26,6 +26,7 @@ from app.security import LIMITS, WEB_SEARCH_GLOBAL, log_exception, neutralise_ma
 TAVILY_URL = "https://api.tavily.com/search"
 PII_RE = re.compile(r"rsv-[0-9a-f]{12}|ARB-\d{4}-\d+|\+?\d[\d \-]{7,}\d|[\w.+-]+@[\w-]+\.[\w.]+", re.I)
 TIMEOUT_S = 8
+MCP_BUDGET_S = 12          # the whole MCP attempt (connect + call); then the REST API is used
 MAX_RESULTS = 5
 FIELD_RE = re.compile(r"^(Title|URL|Content|ID|Raw Content|Favicon): ?(.*)$")
 _cache: "OrderedDict[str, tuple[float, dict[str, Any]]]" = OrderedDict()
@@ -108,7 +109,7 @@ async def web_search(query: str, *, max_results: int = MAX_RESULTS, sensitive: l
     via = "mcp"
     try:
         try:
-            data = await asyncio.wait_for(mcp_client.tavily_search(query, max_results), TIMEOUT_S + 4)
+            data = await asyncio.wait_for(mcp_client.tavily_search(query, max_results), MCP_BUDGET_S)
         except (mcp_client.McpUnavailable, asyncio.TimeoutError) as exc:
             log.warning("tavily MCP not available, using REST: %s", type(exc).__name__)
             via = "rest"

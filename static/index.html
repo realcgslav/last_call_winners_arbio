@@ -214,7 +214,7 @@ const PATH_NAMES = {};
 
 // ---------- boot ----------
 fetch('/api/health').then(r => r.json()).then(h => {
-  if (!h.live_model) { $('health').textContent = 'Not signed in: open the console link printed at server start'; return; }
+  if (!h.live_model) { $('health').textContent = 'Not signed in: log in at /login'; return; }
   $('m-live').textContent = h.live_model; $('m-dec').textContent = h.decision_model;
   $('health').textContent = h.api_key ? 'API key loaded' : 'GEMINI_API_KEY missing in .env';
 });
@@ -486,7 +486,8 @@ function showDecision(d) {
   $('d-esc').textContent = d.should_escalate ? `YES → ${d.escalation_queue}` : 'no, AI continues';
   $('d-lat').textContent = `${d.latency_ms} ms · turn ${d.turn}`;
   $('d-trig').innerHTML = (d.escalation_triggers || []).map(t => `<li>${esc(t)}</li>`).join('');
-  if (frust.length && d.turn === frust.turn) frust[frust.length - 1] = e.frustration || 0; else frust.push(e.frustration || 0);
+  const fv = Number(e.frustration) || 0;   // a number, never markup (it ends up in an SVG attribute)
+  if (frust.length && d.turn === frust.turn) frust[frust.length - 1] = fv; else frust.push(fv);
   frust.turn = d.turn; drawSpark();
 }
 function drawSpark() {

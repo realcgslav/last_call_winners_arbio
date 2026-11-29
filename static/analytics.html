@@ -34,7 +34,7 @@
 const out = document.getElementById("out");
 const titles = { data_pack: "Data pack (data/)", live_mia: "Live Mia events" };
 const label = s => s.replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase());
-const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function table(rows) {
   if (rows && rows.error) return `<div class="err">${esc(rows.error)}</div>`;

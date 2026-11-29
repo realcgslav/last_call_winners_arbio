@@ -19,6 +19,8 @@ ENV/
 .env
 .env.*
 !.env.example
+# staff secret generated when ARBIO_STAFF_TOKEN is unset
+.staff_token
 
 # Streamlit
 .streamlit/secrets.toml
