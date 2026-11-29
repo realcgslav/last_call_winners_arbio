@@ -138,6 +138,14 @@ $('peek').onclick = () => show('req');
 // the cookie is used. The server derives the booking from the token: a guest only ever sees their own reservation.
 // Staff (console session) get the demo picker: the server mints a guest link for the reservation they pick, and the
 // page then behaves exactly like that guest (explicit X-Guest-Token / ?t=, never the staff session).
+// The three guests of the scripted scenes come first in every reservation picker (they exist only with Arbio's data pack).
+const DEMO_GUESTS = ['rsv-c3c3c18f9dec', 'rsv-3eeb36b503f1', 'rsv-03585cf0370c'];
+function bookingOptions(bs, label) {
+  const opt = b => `<option value="${esc(b.booking_code)}">${esc(label(b))}</option>`;
+  const demo = DEMO_GUESTS.map(c => bs.find(b => b.booking_code === c)).filter(Boolean);
+  if (!demo.length) return bs.map(opt).join('');
+  return `<optgroup label="Demo scenes">${demo.map(opt).join('')}</optgroup><optgroup label="All reservations">${bs.filter(b => !DEMO_GUESTS.includes(b.booking_code)).map(opt).join('')}</optgroup>`;
+}
 let token = new URLSearchParams(location.hash.slice(1)).get('t') || '';
 const api = (path, opts = {}) => fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(token ? { 'X-Guest-Token': token } : {}) } });
 async function mintLink(code) {
@@ -165,7 +173,7 @@ function noLink() {
   if (me.staff && !token) {
     const bs = (await fetch('/api/bookings').then(r => r.json())).filter(b => b.booking_code !== 'UNVERIFIED-CALLER');
     $('demo').hidden = false;
-    $('who').innerHTML = bs.map(b => `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)}</option>`).join('');
+    $('who').innerHTML = bookingOptions(bs, b => `${b.guest_name} · ${b.flat_name}`);
     const want = new URLSearchParams(location.search).get('booking');
     const start = (bs.find(b => b.booking_code === want) || bs.find(b => b.guest_name.startsWith('Henrik')) || bs[0]).booking_code;
     $('who').value = start; await pick(start);
@@ -173,7 +181,8 @@ function noLink() {
   else noLink();
 })();
 async function pick(code) { token = (await mintLink(code)).token; booking = null; loadGuest(true); }
-$('who').onchange = () => pick($('who').value);
+// Another guest is another page: a reload drops the previous guest's call, live socket, thread and requests in one go.
+$('who').onchange = () => { location.search = '?booking=' + encodeURIComponent($('who').value); };
 $('copylink').onclick = async () => {
   const { url } = await mintLink($('who').value);
   try { await navigator.clipboard.writeText(url); $('copylink').textContent = 'Copied'; }

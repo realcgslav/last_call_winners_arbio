@@ -9,15 +9,23 @@ $('me').onclick = () => { const v = (prompt('Your name (shown on the cases you t
 setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); tickSla(); tickCalls(); }, 1000);
 
 const PATHS = {}, BOOK = {};
+// The three guests of the scripted scenes come first in every reservation picker (they exist only with Arbio's data pack).
+const DEMO_GUESTS = ['rsv-c3c3c18f9dec', 'rsv-3eeb36b503f1', 'rsv-03585cf0370c'];
+function bookingOptions(bs, label) {
+  const opt = b => `<option value="${esc(b.booking_code)}">${esc(label(b))}</option>`;
+  const demo = DEMO_GUESTS.map(c => bs.find(b => b.booking_code === c)).filter(Boolean);
+  if (!demo.length) return bs.map(opt).join('');
+  return `<optgroup label="Demo scenes">${demo.map(opt).join('')}</optgroup><optgroup label="All reservations">${bs.filter(b => !DEMO_GUESTS.includes(b.booking_code)).map(opt).join('')}</optgroup>`;
+}
 fetch('/api/playbooks').then(r => r.json()).then(ps => ps.forEach(p => PATHS[p.id] = p.title));
 fetch('/api/bookings').then(r => r.json()).then(bs => {
   bs.forEach(b => BOOK[b.booking_code] = b);
   const real = bs.filter(b => b.booking_code !== 'UNVERIFIED-CALLER');
-  $('gl-pick').innerHTML = real.map(b => `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)}</option>`).join('');
+  $('gl-pick').innerHTML = bookingOptions(real, b => `${b.guest_name} · ${b.flat_name}`);
   $('caller').innerHTML = real.map(b => `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)} · ${esc(b.guest_phone)}</option>`).join('') + '<option value="">Unknown number (Mia must identify the guest)</option>';
   const anna = real.find(b => b.guest_name.startsWith('Anna Zieli')); if (anna) $('caller').value = anna.booking_code;
   const henrik = real.find(b => b.guest_name.startsWith('Henrik')); if (henrik) $('gl-pick').value = henrik.booking_code;
-  $('m-pick').replaceChildren(...[...$('gl-pick').options].map(o => o.cloneNode(true))); $('m-pick').value = $('gl-pick').value;
+  $('m-pick').replaceChildren(...[...$('gl-pick').children].map(o => o.cloneNode(true))); $('m-pick').value = $('gl-pick').value;
   syncGuestLink(); renderCases(); renderCalls();
 });
 const guestName = code => (BOOK[code] || {}).guest_name || '';
