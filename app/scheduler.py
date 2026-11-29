@@ -52,7 +52,7 @@ JOBS: dict[str, dict[str, Any]] = {
     "linen_drop": {"title": "Fresh towels and linen", "minutes": 20, "pool": "cleaning"},
     "repair": {"title": "Repair visit", "minutes": 90, "pool": "repair"},
 }
-CASE_POINTS = {"P0_critical": 300, "P1_urgent": 200, "P2_high": 100, "P3_normal": 0}
+CASE_POINTS = {"P0_critical": 300, "P1_urgent": 200, "P2_high": 100, "P3_normal": 0, "P4_low": 0}
 
 SKILL_RE = {
     "heating": r"heat|heiz|radiator|boiler|therm|warm",

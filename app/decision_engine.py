@@ -14,11 +14,17 @@ from google import genai
 
 from app.config import Settings
 from app.playbooks import PLAYBOOKS, get_playbook
+from app.process import guide, sla
 from app.taxonomy import decision_question
 
 
 DECISION_QUESTIONS: dict[str, dict[str, Any]] = {
     "arbio_issue": decision_question(),
+    "process_template": {
+        "type": "choice",
+        "instructions": "Which of Arbio's own processes (How we work) fits the guest's main request in this conversation?",
+        "criteria": guide.decision_criteria(),
+    },
     "guest_language": {
         "type": "choice",
         "instructions": "Which language is the GUEST's last message written or spoken in?",
@@ -56,15 +62,19 @@ DECISION_QUESTIONS: dict[str, dict[str, Any]] = {
                 "previous guests, or hygiene complaint."
             ),
             "utilities_maintenance": (
-                "Wi-Fi down, no hot water, broken heating or AC, faulty appliance, clogged drain, "
-                "or non-emergency maintenance defect."
+                "Only this flat: Wi-Fi down, no hot water, broken heating or AC, faulty appliance, clogged drain, "
+                "or another non-emergency defect in the flat."
+            ),
+            "building_emergency": (
+                "The building, not only this flat: neighbours have the same problem, no heating or hot water for the "
+                "house, no water, a power cut, water coming from the ceiling, a stuck lift, a broken house door."
             ),
             "noise_neighbor_dispute": (
                 "Loud neighbors, party, street/building construction, or quiet-hours disturbance."
             ),
             "safety_emergency": (
                 "Gas smell, fire, smoke, active flooding, break-in, medical or security threat, "
-                "exposed electrical hazard, or uninhabitable emergency."
+                "exposed electrical hazard, a child locked inside alone, or uninhabitable emergency."
             ),
             "billing_refund_relocation": (
                 "Guest demands a full or large refund (> EUR 75), apartment relocation, stay "
@@ -86,7 +96,8 @@ DECISION_QUESTIONS: dict[str, dict[str, Any]] = {
             "P1_urgent": "Guest locked out right now, severe utility loss overnight (no heating or hot water), a vulnerable guest "
                          "(small child, illness) affected, or a major refund/relocation demand.",
             "P2_high": "Significant flat complaint (dirty apartment, broken Wi-Fi/appliance, ongoing noise) disrupting the stay.",
-            "P3_normal": "Minor inconvenience, informational question, or non-urgent follow-up.",
+            "P3_normal": "Medium: a minor inconvenience or a request for today (a stay change, an item, a small defect).",
+            "P4_low": "Low: an informational question or a wish with no effect on the stay right now.",
         },
     },
     "needs_human_agent": {
@@ -112,7 +123,7 @@ DECISION_QUESTIONS: dict[str, dict[str, Any]] = {
         "instructions": (
             "Does the guest describe an acute physical danger right now: gas smell, carbon monoxide, "
             "fire or smoke, active flooding or water near electrics, break-in or intruder, a medical "
-            "emergency, or an exposed electrical hazard?"
+            "emergency, an exposed electrical hazard, or a child (or a person who needs help) locked inside?"
         ),
         "criteria": {
             "true_description": "Someone could get hurt in the next minutes; emergency services may be needed.",
@@ -386,7 +397,7 @@ def policy_details(
     if path not in PLAYBOOKS:
         path = "general_inquiry"
     path_conf = float(answers.get("resolution_path", {}).get("confidence", 0.0))
-    priority = answers.get("ticket_priority", {}).get("choice") or get_playbook(path).default_priority
+    priority = sla.normalise(answers.get("ticket_priority", {}).get("choice"), get_playbook(path).default_priority)
     p = lambda key: float(answers.get(key, {}).get("noul", 0.0))
     p_safety, p_explicit, p_human, p_impact = (p("safety_or_uninhabitable"), p("explicit_human_request"),
                                                 p("needs_human_agent"), p("stay_severely_impacted"))
@@ -413,7 +424,7 @@ def policy_details(
 
     if priority == "P0_critical" and p_safety < settings.threshold_safety_emergency:
         priority = "P1_urgent"  # P0 is reserved for acute danger
-    if p_impact >= 0.70 and priority in ("P2_high", "P3_normal"):
+    if p_impact >= 0.70 and sla.RANK[priority] < sla.RANK["P1_urgent"]:
         priority = "P1_urgent"
     if has_problem:
         if p_human >= settings.threshold_needs_human:
@@ -580,7 +591,8 @@ class ArbioDecisionEngine:
                 "id": pb.id,
                 "title": pb.title,
                 "team": pb.team,
-                "sla_minutes": pb.sla_minutes,
+                "speed": sla.level(priority),
+                "templates": list(pb.templates),
                 "agent_steps": list(pb.agent_steps),
                 "allowed_actions": list(pb.allowed_actions),
             },

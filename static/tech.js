@@ -385,7 +385,7 @@ const PATHS = { access_lockout: "access & lockout", cleanliness_housekeeping: "c
   noise_neighbor_dispute: "noise", safety_emergency: "safety emergency", billing_refund_relocation: "billing & relocation", general_inquiry: "general inquiry" };
 const shortPath = p => ({ access_lockout: "access", cleanliness_housekeeping: "cleaning", utilities_maintenance: "repairs", noise_neighbor_dispute: "noise",
   safety_emergency: "safety", billing_refund_relocation: "billing", general_inquiry: "inquiry" }[p] || p);
-const PRIO = { P0_critical: "P0 critical", P1_urgent: "P1 urgent", P2_high: "P2 high", P3_normal: "P3 normal" };
+const PRIO = { P0_critical: "P0 critical", P1_urgent: "P1 urgent", P2_high: "P2 high", P3_normal: "P3 medium", P4_low: "P4 low" };
 
 /* emotion level exactly as app/decision_engine.emotion_summary computes it */
 function emotionOf(ans, prev) {

@@ -158,6 +158,21 @@ CREATE TABLE IF NOT EXISTS staff_bookings (
     updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_staff_bookings_resource ON staff_bookings (resource_id, start_at);
+
+-- Process state of HOW_WE_WORK.md (app/process/records.py): flat and parking holds, pending stay changes, backup key
+-- jobs, building emergencies, repair jobs, cleaning plan changes, Mia's promises. One row per thing, status + JSON.
+CREATE TABLE IF NOT EXISTS process_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    booking_code TEXT NOT NULL,
+    ticket_id TEXT,
+    status TEXT NOT NULL,
+    data_json TEXT NOT NULL DEFAULT '{}',
+    due_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_process_records ON process_records (kind, booking_code, status);
 """
 
 # Synthetic sample data (invented guests, flats, PINs and Wi-Fi passwords), used only when the data pack is absent.

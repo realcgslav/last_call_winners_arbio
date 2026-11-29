@@ -150,8 +150,8 @@ const WORKER_KIND = { reply: 'reply', contact: 'contact', task: 'task', task_don
 // ---------- cases ----------
 const TK = new Map(), seenCase = new Set(), prevState = new Map();
 let FILTER = 'open', firstSnap = true;
-const PR = { P0_critical: 0, P1_urgent: 1, P2_high: 2, P3_normal: 3 };
-const PSHORT = { P0_critical: 'P0', P1_urgent: 'P1', P2_high: 'P2', P3_normal: 'P3' };
+const PR = { P0_critical: 0, P1_urgent: 1, P2_high: 2, P3_normal: 3, P4_low: 4 };
+const PSHORT = { P0_critical: 'P0', P1_urgent: 'P1', P2_high: 'P2', P3_normal: 'P3', P4_low: 'P4' };
 const STATUS = { open: 'Open', in_progress: 'Mia working', waiting_team: 'With a team', escalated_human: 'Needs a person', resolved: 'Resolved' };
 const TEAMS = { guest_communication: 'Guest Communication', property_management: 'Property Management', cleaning_partner: 'Cleaning partner',
   guest_experience: 'Guest Experience', central_ops: 'Central Ops', finops: 'FinOps' };

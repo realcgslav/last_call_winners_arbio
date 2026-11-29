@@ -54,7 +54,9 @@ from app.call.tools import ToolsMixin
 from app.config import Settings
 from app.decision_engine import ArbioDecisionEngine, DecisionOutcome, conduct_action
 from app.playbooks import get_playbook
+from app.process import guide, sla
 from app.security import LIMITS, RateLimiter, clean_guest_text, neutralise_markers
+from app.sim_clock import clock
 from app.ticket_service import TicketSystem
 
 # Public names, also re-exported from app/call/ so existing imports keep working.
@@ -119,6 +121,7 @@ class CallSession(ToolsMixin, ConfirmationMixin, HonestyMixin, LanguageMixin, Co
         self.failed_actions: list[str] = []
         self.emotion_trail: list[dict[str, Any]] = []
         self.last_path: str | None = None
+        self.last_template: str | None = None     # the HOW_WE_WORK template of the last routing note
         self.last_level = "ok"
         self.escalated = False
         self.ending_at: float | None = None      # hard stop for the AI side of the call
@@ -1500,20 +1503,23 @@ class CallSession(ToolsMixin, ConfirmationMixin, HonestyMixin, LanguageMixin, Co
                 self.review_reasons.add(r.split(" P(")[0])
             team = "guest_experience" if o.recommended_path == "billing_refund_relocation" else "guest_communication"
             await self.tickets.add_task(self.ticket_id, team=team, task="Review needed: " + "; ".join(new_reasons),
-                                        due="within 2 h", actor="Gemini Decision 1")
+                                        due=sla.task_due(team, "P2_high", clock.now()), actor="Gemini Decision 1")
             await self.note(
                 kind="review", text="Parts of this case may need a team (" + "; ".join(new_reasons) + "). What the guest asks "
                 f"for within YOUR authority (a meal, a taxi, a heater, goodwill up to EUR {self.settings.ai_credit_limit_eur}) you "
                 "decide yourself, with the tool; only what is above it goes to a team with a time."
             )
 
-        if has_problem and o.recommended_path != self.last_path and o.answers.get("resolution_path", {}).get("confidence", 0) >= 0.5:
+        template = guide.pick_template(o.recommended_path, o.answers) if has_problem else None
+        routed = has_problem and o.answers.get("resolution_path", {}).get("confidence", 0) >= 0.5
+        if routed and (o.recommended_path != self.last_path or template != self.last_template):
             pb = get_playbook(o.recommended_path)
-            self.last_path = pb.id
+            self.last_path, self.last_template = pb.id, template
             await self.note(
-                kind="routing", text=f"Routing: this looks like '{pb.title}' (team {pb.team}, priority {o.recommended_priority}, SLA "
-                f"{pb.sla_minutes} min). Case {self.ticket_id or 'not opened yet'}. Usual steps (guidance, not a script: use only "
-                "what fits what the guest actually said): " + " ".join(f"({i + 1}) {s}" for i, s in enumerate(pb.agent_steps))
+                kind="routing", text=f"Routing: this looks like '{pb.title}' (team {pb.team}, priority {o.recommended_priority}: "
+                f"{sla.level(o.recommended_priority)}, first action due by {sla.due_label(sla.sla_due(o.recommended_priority, clock.now()))}). "
+                f"Case {self.ticket_id or 'not opened yet'}. Follow Arbio's own process for it with your tools (never read it "
+                "out; use only what fits what the guest said): " + (guide.brief(template) if template else "answer from the flat data.")
             )
 
     # ---------- handoff to a real person ----------

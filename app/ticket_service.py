@@ -13,7 +13,7 @@ import asyncio
 import json
 import re
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 import unicodedata
 import weakref
 from pathlib import Path
@@ -21,6 +21,9 @@ from typing import Any
 
 from app.database import get_connection, init_db, utc_now_iso
 from app.playbooks import get_playbook
+from app.process import sla
+from app.process.records import Records
+from app.sim_clock import clock
 
 
 def _norm_name(name: str) -> str:
@@ -141,7 +144,7 @@ def same_task(a: str, b: str) -> bool:
 
 
 VALID_STATUSES = {"open", "in_progress", "waiting_team", "escalated_human", "resolved"}
-VALID_PRIORITIES = ("P0_critical", "P1_urgent", "P2_high", "P3_normal")
+VALID_PRIORITIES = sla.PRIORITIES
 
 
 class TicketSystem:
@@ -158,6 +161,16 @@ class TicketSystem:
             register_codes(r["smart_lock_pin"] for r in conn.execute("SELECT smart_lock_pin FROM bookings"))
         from app.scheduler import StaffScheduler
         self.schedule = StaffScheduler(self)   # every staff-consuming action goes through here
+        self.records = Records(db_path)        # process state of HOW_WE_WORK.md (app/process)
+
+    @staticmethod
+    def sla_for(priority: str, created_at: str | None = None) -> int:
+        """SLA minutes counted from the case's creation (the board counts down from created_at), by the guide's speed
+        for this priority from now on the simulated clock (rule 3). A priority change moves the due time."""
+        minutes = sla.sla_minutes(priority, clock.now())
+        if created_at:
+            minutes += max(0, int((datetime.now(timezone.utc) - datetime.fromisoformat(created_at)).total_seconds() // 60))
+        return minutes
 
     def _conn(self) -> sqlite3.Connection:
         return get_connection(self.db_path)
@@ -356,7 +369,8 @@ class TicketSystem:
                         assigned_agent,
                         title,
                         description,
-                        playbook.sla_minutes,
+                        self.sla_for(eff_priority, existing["created_at"]) if eff_priority != existing["priority"]
+                        else existing["sla_minutes"],
                         now,
                         ticket_id,
                     ),
@@ -403,7 +417,7 @@ class TicketSystem:
                         assigned_agent,
                         title,
                         description,
-                        playbook.sla_minutes,
+                        self.sla_for(eff_priority),
                         now,
                         now,
                     ),
@@ -815,7 +829,7 @@ class TicketSystem:
 
     # ---------- Live call helpers ----------
 
-    PRIORITY_RANK = {"P3_normal": 0, "P2_high": 1, "P1_urgent": 2, "P0_critical": 3}
+    PRIORITY_RANK = sla.RANK
 
     async def add_event(
         self, ticket_id: str, *, actor: str, event_type: str, message: str, metadata: dict[str, Any] | None = None
@@ -839,7 +853,8 @@ class TicketSystem:
         if not ticket or self.PRIORITY_RANK.get(priority, 0) <= self.PRIORITY_RANK.get(ticket["priority"], 0):
             return ticket
         with self._conn() as conn:
-            conn.execute("UPDATE tickets SET priority = ? WHERE id = ?", (priority, ticket_id))
+            conn.execute("UPDATE tickets SET priority = ?, sla_minutes = ? WHERE id = ?",
+                         (priority, self.sla_for(priority, ticket["created_at"]), ticket_id))
             conn.commit()
         return await self.add_event(
             ticket_id, actor="Gemini Decision 1", event_type="priority_raised",
@@ -995,6 +1010,7 @@ class TicketSystem:
             conn.execute("DELETE FROM mia_conversations")
             conn.execute("DELETE FROM guest_messages")
             self.schedule.clear(conn)
+            self.records.clear(conn)
             conn.commit()
         await self.event_hub.publish("tickets.cleared", {"deleted": n})
         await self.schedule.publish()
@@ -1122,7 +1138,8 @@ class TicketSystem:
         if ticket["priority"] == priority:
             return ticket
         with self._conn() as conn:
-            conn.execute("UPDATE tickets SET priority = ? WHERE id = ?", (priority, ticket_id))
+            conn.execute("UPDATE tickets SET priority = ?, sla_minutes = ? WHERE id = ?",
+                         (priority, self.sla_for(priority, ticket["created_at"]), ticket_id))
             conn.commit()
         msg = f"Priority {ticket['priority']} -> {priority} (set by {actor})" + (f": {reason}" if reason else "")
         return await self.add_event(ticket_id, actor=actor, event_type="priority_set", message=msg[:600],

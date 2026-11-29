@@ -9,7 +9,9 @@ from typing import Any
 
 from app import arbio_data, security
 from app.playbooks import PLAYBOOKS
+from app.process import guide, sla
 from app.security import scrub
+from app.sim_clock import clock
 
 log = logging.getLogger("arbio.live")
 
@@ -195,7 +197,7 @@ TOOLS = [
                 "title": {"type": "string"},
                 "description": {"type": "string"},
                 "resolution_path": {"type": "string", "enum": list(PLAYBOOKS)},
-                "priority": {"type": "string", "enum": ["P0_critical", "P1_urgent", "P2_high", "P3_normal"]},
+                "priority": {"type": "string", "enum": list(sla.PRIORITIES)},
             },
             "required": ["title", "description", "resolution_path"],
         },
@@ -379,6 +381,11 @@ MEMORY: you know this guest's history (below); recall searches every message, pr
 like a colleague who read the file ("Lena wrote to you at 9 that a technician is being organised"), keep colleagues'
 promises, and say once if one was broken. Earlier conversations and cases are the past: bring them up only when they
 matter for what the guest asks now, and never act on them without the guest asking in this conversation.
+
+ARBIO'S RULES (How we work; the system note for each problem gives Arbio's process for it: follow it with your
+tools, never read it out)
+{guide.rules_text()}
+{sla.night_promise(clock.now())}
 
 PROBLEM TYPES (guidance)
 {paths}
