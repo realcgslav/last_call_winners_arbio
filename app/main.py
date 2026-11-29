@@ -160,7 +160,7 @@ class SecurityMiddleware:
         try:
             ck.load(headers.get("cookie", ""))
         except Exception:
-            pass
+            pass   # a malformed Cookie header counts as no cookies (the request is then anonymous)
         cookies = {k: m.value for k, m in ck.items()}
         query = dict(parse_qsl(scope.get("query_string", b"").decode(errors="replace")))
         is_staff = bool(staff_from(headers, cookies))
@@ -550,6 +550,9 @@ def decisions(limit: int = 20) -> list[dict]:
 @app.get("/api/schedule", dependencies=[Depends(require_staff)])
 def schedule() -> dict:
     """The shared staff schedule: every cleaner and technician with their jobs (data pack plan + Mia's bookings)."""
+    from app import arbio_data
+    if not arbio_data.available():   # people, hours and planned jobs all come from the pack
+        return {"enabled": False, "reason": "Arbio's data pack is not installed"}
     return tickets.schedule.snapshot()
 
 
@@ -951,10 +954,10 @@ async def call_socket(ws: WebSocket, booking: str | None = None, issue: str | No
             try:
                 await ws.send_text(json.dumps({"type": "error", "message": f"The call failed (ref {ref}). Please try again."}))
             except Exception:
-                pass
+                pass   # the client is already gone; the error is logged with its ref
     finally:
         security.SESSIONS.release(booking=booking, ip=ip, staff=staff)
         try:
             await ws.close()
         except Exception:
-            pass
+            pass   # already closed by the client or by the call

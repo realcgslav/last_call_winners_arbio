@@ -115,12 +115,11 @@ def scrub_record(obj: Any, pii: bool = False, _depth: int = 0) -> Any:
 
 
 def _register_pack_codes() -> None:
-    try:
-        from app import arbio_data
-        if arbio_data.available():
-            arbio_data._pack()     # registers every door/key-box code for redaction
-    except Exception:
-        pass
+    """Loads the pack once so every door/key-box code is registered for redaction. Fails closed: if the pack
+    cannot be read, nothing is loaded into ClickHouse rather than loading it with codes unmasked."""
+    from app import arbio_data
+    if arbio_data.available():
+        arbio_data._pack()
 
 
 # ---------- data pack -> tables (pure functions, no ClickHouse needed) ----------
