@@ -103,13 +103,16 @@ def test_staff_token_works_and_bookings_have_no_door_codes(client):
 
 
 def test_console_cookie_login_and_pages(client):
-    assert client.get("/").status_code == 401
-    assert client.get("/analytics").status_code == 401
+    # Staff pages without a session go to the login page (merged: app/auth.py's redirect, app/security.py's rules)
+    for page in ("/", "/analytics"):
+        r = client.get(page, follow_redirects=False)
+        assert r.status_code == 303 and r.headers["location"] == f"/login?next={page}"
     assert client.get("/?token=nope", follow_redirects=False).status_code == 401
     r = client.get(f"/?token={security.STAFF_TOKEN}", follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/"
     cookie = r.headers["set-cookie"].lower()
     assert "httponly" in cookie and "samesite=strict" in cookie
+    assert security.STAFF_TOKEN.lower() not in cookie                # a server-side session id, never the secret
     assert client.get("/").status_code == 200                       # cookie now set on the client
     assert client.get("/api/tickets").status_code == 200
     # Cookie-authenticated state change from another site is refused (CSRF)
@@ -123,16 +126,24 @@ def test_health_is_minimal_without_auth(client):
 
 
 def test_guest_page_needs_a_valid_link(client):
-    assert client.get("/guest").status_code == 401
-    assert client.get(f"/guest?booking={ANNA}").status_code == 401        # a booking id alone opens nothing
-    assert client.get(f"/guest?t={mint_guest_token(ANNA)}").status_code == 200
+    # The page itself is public and holds no data (a /guest#t= token is only visible to the page); its data needs the link.
+    assert client.get("/guest").status_code == 200
+    assert client.get(f"/guest?booking={ANNA}").status_code == 200
+    assert client.get("/api/guest").status_code == 401                    # a booking id alone opens nothing
+    assert client.get(f"/api/guest/{ANNA}").status_code == 401
+    assert client.get("/guest?t=forged.token", follow_redirects=False).status_code == 401
+    # Legacy /guest?t= link: moved into the HttpOnly cookie and dropped from the address bar
+    r = client.get(f"/guest?t={mint_guest_token(ANNA)}", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/guest" and "httponly" in r.headers["set-cookie"].lower()
+    assert client.get("/api/guest").json()["booking_code"] == ANNA
+    client.cookies.clear()
     assert client.get("/guest", headers=STAFF).status_code == 200        # staff: demo picker
 
 
 def test_guest_link_is_minted_by_staff_only(client):
     r = client.post("/api/guest-link", json={"booking_code": ANNA}, headers=STAFF)
     assert r.status_code == 200
-    assert verify_guest_token(r.json()["token"]) == ANNA and "/guest?t=" in r.json()["url"]
+    assert verify_guest_token(r.json()["token"]) == ANNA and "/guest#t=" in r.json()["url"]
     assert client.post("/api/guest-link", json={"booking_code": "rsv-000000000000"}, headers=STAFF).status_code == 404
 
 
@@ -254,25 +265,26 @@ def test_redaction_patterns():
 
 
 def test_neighbour_reports_are_anonymised():
+    # Merged rule (stricter of both sides): other guests are counted, never quoted, named, timed or located by flat.
     w = arbio_data.wider_problem(SARAH, "no hot water, radiators cold")
-    reps = w["reports_from_other_guests_nearby"]
-    assert reps, "fixture: other guests in Sarah's property wrote about it"
+    reps = w["other_flats_reporting_the_same"]
+    assert set(reps) == {"topics", "flats_same_building", "flats_elsewhere_on_the_property", "period"}
+    assert reps["flats_same_building"] + reps["flats_elsewhere_on_the_property"] >= 1, "fixture: neighbours wrote about it"
+    assert isinstance(w["other_flats_same_building"], int)
     pack, extra = arbio_data._pack(), arbio_data._extra()
     names = {r["guest"]["fullName"] for r in pack["reservations"]} - {"Sarah Whitfield"}
     bodies = [m["body"] for c in extra["conversations"] for m in c["messages"] if m["isIncoming"]]
-    text = json.dumps(reps, ensure_ascii=False)
-    for r in reps:
-        assert r["report"].startswith("another guest in the same ")
-        assert set(r) == {"report", "same_building", "topics", "at", "matches_issue"}
-    assert any("hot water" in r["report"] or "heating" in r["report"] for r in reps)
-    assert not any(n in text for n in names)
+    text = json.dumps(w, ensure_ascii=False)
+    assert not any(n in text for n in names if len(n.split()) >= 2)
     assert not any(b[:40] in text for b in bodies if len(b) > 40)
 
 
 def test_calendar_and_alternatives_show_availability_not_identities():
     cal = arbio_data.calendar(ANNA, 14)
     for s in cal["stays"]:
-        assert set(s) == {"arrival", "departure", "who", "is_caller"}
+        assert {"arrival", "departure", "who", "is_caller"} <= set(s)
+        if not s["is_caller"]:   # only the caller's own stay shows guests and state
+            assert set(s) == {"arrival", "departure", "who", "is_caller"}
     names = {r["guest"]["fullName"] for r in arbio_data._pack()["reservations"]}
     assert not any(n in json.dumps(cal, ensure_ascii=False) for n in names)
     alt = arbio_data.alternatives(ANNA, "2026-11-28", "2026-11-30")
@@ -324,8 +336,10 @@ def test_lookup_requires_name_and_a_second_fact():
     assert t.verify_caller(full_name="Anna Zielińska", phone="+44 7700 900 182") is None
     assert t.verify_caller(full_name="Anna Zielinska", reservation_id=ANNA)["booking_code"] == ANNA
     assert t.verify_caller(full_name="anna zielińska", phone="+48 000 987 7347")["booking_code"] == ANNA
-    assert t.verify_caller(full_name="Anna Zielińska", flat_name="Lindenhof Loft 31", arrival_date="2026-11-26")["booking_code"] == ANNA
-    assert t.verify_caller(full_name="Anna Zielińska", flat_name="Lindenhof Loft 31", arrival_date="2026-11-27") is None
+    # A flat name (and an arrival date) is guessable: never a second fact (merged rule, stricter of both sides).
+    with pytest.raises(TypeError):
+        t.verify_caller(full_name="Anna Zielińska", flat_name="Lindenhof Loft 31", arrival_date="2026-11-26")
+    assert t.verify_caller(full_name="Anna Zielińska", phone="987 7347") is None   # 7 digits are not enough
     # two people share this phone number: the name decides
     assert t.verify_caller(full_name="Arjun Mehta", phone="+44 7700 900 032")["booking_code"] == ARJUN
 

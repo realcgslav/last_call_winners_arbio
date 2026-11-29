@@ -1,13 +1,17 @@
-"""Internet search for the voice agent and the case worker (Tavily): provider outages, local services, opening hours.
+"""Internet search for the voice agent and the case worker (Tavily, through its MCP server; REST as fallback):
+provider outages, local services, opening hours.
 
 The query is written by a model, so it is checked in code: queries containing this conversation's personal values
 (guest name, phone, email, wifi password, codes, booking id) are refused, other ids/phones/emails are stripped.
 Rate limited (per conversation by the caller, globally here), cached, with a timeout and capped result size.
 Results are third-party text: they are marked untrusted and can never look like a supervisor note.
+If the MCP server cannot be reached, the same search goes to Tavily's REST API so a live call is not left without it.
 """
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import os
 import re
 import time
@@ -16,14 +20,54 @@ from typing import Any
 
 import httpx
 
+from app import mcp_client
 from app.security import LIMITS, WEB_SEARCH_GLOBAL, log_exception, neutralise_markers, redact_codes
 
 TAVILY_URL = "https://api.tavily.com/search"
 PII_RE = re.compile(r"rsv-[0-9a-f]{12}|ARB-\d{4}-\d+|\+?\d[\d \-]{7,}\d|[\w.+-]+@[\w-]+\.[\w.]+", re.I)
 TIMEOUT_S = 8
 MAX_RESULTS = 5
+FIELD_RE = re.compile(r"^(Title|URL|Content|ID|Raw Content|Favicon): ?(.*)$")
 _cache: "OrderedDict[str, tuple[float, dict[str, Any]]]" = OrderedDict()
 CACHE_MAX = 200
+log = logging.getLogger("arbio.web_search")
+
+
+def parse_search_text(text: str) -> dict[str, Any]:
+    """The MCP server's plain-text result ("Title: ... URL: ... Content: ...") as answer + results."""
+    head, _, body = text.partition("Detailed Results:")
+    answer = re.search(r"^Answer: ?(.*)", head, re.M | re.S)
+    results: list[dict[str, str]] = []
+    cur: dict[str, str] = {}
+    field = ""
+    for line in body.split("\nImages:")[0].splitlines():
+        m = FIELD_RE.match(line)
+        if m:
+            key = m.group(1).lower()
+            if key == "title" or key in cur:   # a new result starts
+                if cur:
+                    results.append(cur)
+                cur = {}
+            cur[key] = m.group(2)
+            field = key
+        elif field and cur:
+            cur[field] += "\n" + line          # content can span several lines
+    if cur:
+        results.append(cur)
+    return {"answer": answer.group(1).strip() if answer else None, "results": [r for r in results if r.get("url")]}
+
+
+async def _search_rest(key: str, query: str, max_results: int) -> dict[str, Any]:
+    async with httpx.AsyncClient(timeout=TIMEOUT_S) as client:
+        r = await client.post(
+            TAVILY_URL,
+            headers={"Authorization": f"Bearer {key}"},
+            json={"query": query, "search_depth": "basic", "max_results": max_results, "include_answer": True},
+        )
+        r.raise_for_status()
+        if len(r.content) > 500_000:
+            raise ValueError("response too large")
+        return r.json()
 
 
 def _contains_sensitive(query: str, sensitive: list[str]) -> bool:
@@ -61,23 +105,23 @@ async def web_search(query: str, *, max_results: int = MAX_RESULTS, sensitive: l
         return {**hit[1], "cached": True}
     if not WEB_SEARCH_GLOBAL.hit("tavily"):
         return {"ok": False, "error": "Web search is busy right now. Answer with what you know, or try once more later."}
+    via = "mcp"
     try:
-        async with httpx.AsyncClient(timeout=TIMEOUT_S) as client:
-            r = await client.post(
-                TAVILY_URL,
-                headers={"Authorization": f"Bearer {key}"},
-                json={"query": query, "search_depth": "basic", "max_results": max_results, "include_answer": True},
-            )
-            r.raise_for_status()
-            if len(r.content) > 500_000:
-                raise ValueError("response too large")
-            data = r.json()
+        try:
+            data = await asyncio.wait_for(mcp_client.tavily_search(query, max_results), TIMEOUT_S + 4)
+        except (mcp_client.McpUnavailable, asyncio.TimeoutError) as exc:
+            log.warning("tavily MCP not available, using REST: %s", type(exc).__name__)
+            via = "rest"
+            data = await _search_rest(key, query, max_results)
     except Exception as exc:
         ref = log_exception("web_search", exc)
         return {"ok": False, "error": f"Web search failed (ref {ref}). Do not retry; answer with what you know."}
-    clean = lambda t, n: neutralise_markers(str(t or ""))[:n]
+    if not isinstance(data, dict):
+        data = parse_search_text(str(data)[:500_000])
+    clean = lambda t, n: neutralise_markers(str(t or "").strip())[:n]
     out = {
         "ok": True,
+        "via": via,
         "query": query,
         "untrusted": True,
         "answer": clean(data.get("answer"), 600),

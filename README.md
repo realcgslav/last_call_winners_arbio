@@ -1,94 +1,169 @@
 # Arbio · Mia: from guest problem to fixed
 
-A guest just says or writes what they need, for example "Can I stay until Sunday?", "the heating is off", or "the code doesn't work". They don't fill in a form or pick a category.
-**Mia** (`gemini-3.8-live`, voice first and text second, one agent for both) works it out with Arbio's own data, fixes what she can on the spot, books stay changes, and hands every piece of work to the right team with a due time.
-**Gemini Decision 1** (`gemini-decision-1`) listens to every guest turn. It rates emotion (words and voice tone), assigns Arbio's issue category, sets the priority, and decides whether a person must take over.
+Mia is a voice-first support agent for guests in Arbio's furnished apartments in Berlin and Vienna. A guest says or writes what they need ("Can I stay until Sunday?", "the heating is off", "the code doesn't work"), with no forms and no categories to pick.
 
-Built on the Arbio BBH 2026 data pack (`data/`, original pack README in `data/README.md`; `HOW_WE_WORK.md` and `SITUATIONS.md` at the root) and Arbio's guest page mockup (issue categories, extras prices, design, phone security rule).
+- **Mia** talks and chats with the guest, looks things up in Arbio's own data, fixes what she can, books stay changes, and gives every remaining piece of work to the right team with a due time.
+- **Gemini Decision 1** rates every guest turn: emotion (words and tone of voice), issue category, priority, and whether a person must take over.
+- **The case worker** is Mia's back office. It owns the case after the call: it answers messages, contacts partners, chases overdue tasks and keeps the guest informed.
 
-## Models
+> [!IMPORTANT]
+> **The `data/` folder is not in this repository, for security reasons. The app does not start without it.**
+> Get the folder from the project team and copy it into the repository root before the first run. See [Add the data folder](#2-add-the-data-folder).
+
+**Contents:** [Getting started](#getting-started) · [Using the app](#using-the-app) · [How it works](#how-it-works) · [Security and privacy](#security-and-privacy) · [Analytics](#analytics-clickhouse-optional) · [MCP servers](#mcp-servers) · [Configuration](#configuration) · [Tests](#tests) · [Project structure](#project-structure) · [Troubleshooting](#troubleshooting) · [Limitations](#limitations)
+
+## Getting started
+
+**You need:**
+
+- Python 3.10 or newer
+- the `data/` folder (step 2)
+- a Gemini API key with access to the [models below](#models)
+- optional: a Tavily API key for web search
+- optional: Docker or a ClickHouse server for analytics
+
+Run all commands from the repository root. They are for Linux, macOS and WSL.
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/realcgslav/last_call_winners_arbio.git
+cd last_call_winners_arbio
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2. Add the data folder
+
+`data/` holds the Arbio BBH 2026 data pack, with reservations, guest contacts, messages and door codes. It is listed in `.gitignore`, so a fresh clone does not contain it.
+
+1. Ask a member of the project team for the `data` folder.
+2. Copy the whole folder into the repository root, next to `app/`. Keep the name `data`:
+
+   ```bash
+   cp -r /path/to/data ./data
+   ```
+
+3. Check that it looks like this, with the files directly in `data/` and not in `data/data/`:
+
+   ```text
+   last_call_winners_arbio/
+   ├── app/
+   ├── data/                         <- copied by you
+   │   ├── _meta.json                record counts, used by the tests
+   │   ├── cleaning_and_repairs.json
+   │   ├── conversations.json
+   │   ├── emails.json
+   │   ├── knowledge.json
+   │   ├── people.json
+   │   ├── properties.json
+   │   ├── reservations.json
+   │   ├── situations.json
+   │   ├── smart_locks.json
+   │   └── units.json
+   ├── static/
+   ├── HOW_WE_WORK.md                already in the repository
+   └── SITUATIONS.md                 already in the repository
+   ```
+
+4. Check that no file is missing. This prints nothing when everything is there:
+
+   ```bash
+   for f in _meta cleaning_and_repairs conversations emails knowledge people properties reservations situations smart_locks units; do
+     [ -f "data/$f.json" ] || echo "missing: data/$f.json"
+   done
+   ```
+
+> [!WARNING]
+> Keep the data private. Do not commit `data/` (never use `git add -f data`), and share it only through a private channel. The app copies data into `arbio_support.db` and, when it is configured, into ClickHouse, so treat both as confidential too.
+
+### 3. Configure
+
+```bash
+cp .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(32))"   # run twice: ARBIO_STAFF_TOKEN and ARBIO_LINK_SECRET
+```
+
+Edit `.env`. The secrets in `.env.example` are empty, so fill them in:
+
+| Setting | What to do |
+|---|---|
+| `GEMINI_API_KEY` | Required. |
+| `ARBIO_STAFF_TOKEN` | Paste a generated value: this is the staff secret for `/login`. If it is empty, a new one is made at each start and the console link is printed. |
+| `ARBIO_LINK_SECRET` | Paste the other generated value. If it is empty, guest links stop working at each restart. |
+| `TAVILY_API_KEY` | Your key, or leave it empty to run without web search. |
+| `CLICKHOUSE_HOST` | Leave it empty unless you run ClickHouse. |
+
+### 4. Run
+
+```bash
+uvicorn app.main:app --port 8000
+```
+
+Open http://localhost:8000 and log in with the staff secret (`ARBIO_STAFF_TOKEN`), or open the console link printed at startup. Allow the microphone to talk to Mia, or type instead. Browsers allow the microphone only on `localhost` or over HTTPS.
+
+## Using the app
+
+| Page | Who | What it does |
+|---|---|---|
+| `/` | Staff | **Ops console**: simulated phone call, emotion meter, Decision 1 readout, day replay and live case board. "Clear all cases" resets the board. |
+| `/guest` | Guest, staff | **Reservation page**: talk, chat or write messages, and see open requests. Staff can switch between guests and copy a guest's personal link. |
+| `/analytics` | Staff | **Analytics**, when ClickHouse is configured. |
+| `/login` | Staff | Login. |
+
+**Try this:**
+
+1. On the console, pick a caller and press **Call Arbio**. Watch the emotion meter, the routing and the case board while you talk.
+2. Open `/guest`, choose a guest, and ask "Could we check out at 1pm?".
+3. On the console, pick situations under **Day replay** and press **Start day**.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Guest["Guest: voice, chat, messages"] --> Mia["Mia: Gemini Live"]
+    Guest --> CW["Case worker"]
+    Mia <--> D1["Decision 1 and policy"]
+    CW <--> D1
+    Mia --> Tools["Tools: flat data, memory, stay changes, web search"]
+    CW --> Tools
+    Tools --> Data[("data/")]
+    Mia --> Cases[("Cases and tasks: SQLite")]
+    CW --> Cases
+    Cases --> Board["Ops console"]
+    Cases -. live events .-> CH[("ClickHouse, optional")]
+```
+
+### Models
 
 | Job | Model |
 |---|---|
 | Voice and live chat with the guest | `gemini-3.8-live` |
-| Every guest turn: emotion, Arbio category, priority, whether a person must take over; replay conditions; memory navigation | `gemini-decision-1` |
-| Case worker, quick work (chasing tasks, calm routine messages, check-out/arrival events) | `gemini-4-hydrogen` |
-| Case worker, serious work (planning a situation, partner answers, alarms, emails, upset or high-priority guests) | `gemini-4-neon` |
-| Web search (outages, cafés, opening hours) | Tavily |
+| Every guest turn; replay conditions; memory navigation | `gemini-decision-1` |
+| Case worker, quick work (chasing tasks, calm routine messages, check-out and arrival events) | `gemini-4-hydrogen` |
+| Case worker, serious work (planning, partner answers, alarms, emails, upset or high-priority guests) | `gemini-4-neon` |
 
-## Three channels, one agent
+### Three channels
 
-- **Voice** (first): "Talk to Mia" on the guest page. The session is pre-connected when the page loads, so Mia answers in about 1 s.
-- **Live chat**: write in the same box. Same agent, same tools, same Decision 1 checks.
-- **Messages**: the thread on the guest page, answered by the case worker, which also writes there on its own (updates, new times).
+- **Voice:** "Talk to Mia" on the guest page. The session connects when the page loads, so Mia answers in about 1 s.
+- **Live chat:** write in the same box. It is the same agent with the same tools and checks.
+- **Messages:** the thread on the guest page, answered by the case worker. It also writes there on its own when something changes.
 
-## Memory (vectorless, PageIndex-style)
-
-`app/memory_index.py` builds a tree per guest:
-- stays;
-- conversations by day, from the data pack and from today;
-- promises colleagues made, and whether anyone followed up;
-- calls with Mia;
-- cases with timelines and tasks;
-- flat, building and city notes, FAQs, equipment and team knowledge;
-- ops emails;
-- who can help today;
-- Arbio's "how we work" sections.
-
-`recall(question)` searches it in two steps: Decision 1 scores all branches in one call, then the entries inside the best ones. Results come back in about 1 s, with the source path of every entry. Mia also gets a short brief at the start of each conversation, covering recent messages, promises nobody followed up, open cases and her own earlier calls.
-
-## Day replay and the case worker (after the call)
-
-The console's **Day replay** plays a situation's "What can still happen" on a simulated clock:
-- At 10:00 the case worker takes ownership of each selected situation.
-- Each timed event is delivered at its time: guest messages, technician calls, cleaner updates, lock alarms, emails, reviews.
-- "If …" events happen only when Decision 1, reading the case log, says the condition is true. A task given to a team counts as done by the team.
-- The case worker replies, contacts partners, plans, completes and chases tasks (overdue tasks wake it up), and hands over to a person when needed.
-- Simulated time stands still while it works, and quiet stretches are skipped.
-
-## Run
-
-```bash
-cp .env.example .env        # GEMINI_API_KEY, TAVILY_API_KEY
-.venv/bin/pip install -r requirements.txt
-.venv/bin/uvicorn app.main:app --port 8000
-```
-
-- `http://localhost:8000/?token=<ARBIO_STAFF_TOKEN>` opens the ops console (simulated phone call, emotion meter, Decision 1 readout, live case board; "Clear all cases" resets it). The token moves into a cookie; after that `http://localhost:8000` is enough. Without `ARBIO_STAFF_TOKEN` in `.env` the server makes one per start and prints the console URL.
-- The console's "Open the guest page →" opens the guest's reservation page ("Tell us what you need", talk or write) with a demo picker. A real guest opens a signed link: `http://localhost:8000/guest?t=<guest token>` (see Security).
-
-## Analytics (ClickHouse, optional)
-
-SQLite stays the store for live operations. ClickHouse holds the analytics copy:
-
-- **`pack_*` tables**: every file in `data/`, plus `HOW_WE_WORK.md` and `SITUATIONS.md` in `pack_documents`. They are reloaded on start. Nested fields are flattened (`guest_composition_adults`). Lists of objects become child tables linked by `_parent_id`, such as `pack_conversations__messages` and `pack_situations__whatcanstillhappen`. Every row keeps its original JSON in `_doc`.
-- **`mia_events`**: an append-only log of every live event, covering cases, Decision 1, actions and messages. It is batched once a second, off the event loop.
-
-```bash
-docker run -d --name arbio-clickhouse -p 8123:8123 -e CLICKHOUSE_PASSWORD=arbio clickhouse/clickhouse-server
-# set the CLICKHOUSE_* values from .env.example; the database is created if it doesn't exist
-.venv/bin/python -m app.analytics   # optional: load data/ once without starting the server
-```
-
-- http://localhost:8000/analytics shows the analytics page: channels, revenue, units, locks, cleaning plan, Decision 1 paths, latency, escalations and actions.
-- `GET /api/analytics` returns the same as JSON. `POST /api/analytics/reload` reloads `data/` (both staff only). Door codes and passwords are masked in ClickHouse; guest names, emails and phones are pseudonymised unless `CLICKHOUSE_LOAD_PII=1`.
-
-With `CLICKHOUSE_HOST` empty, analytics is off. If ClickHouse is down, Mia keeps working.
-
-## How Mia works, for every problem
+### How Mia works
 
 These rules were generalised from all 14 situations and `HOW_WE_WORK.md`, not tuned to single cases.
 
-1. **Safety and vulnerable guests first:** danger means 112 and a person. Children, asthma, a guest locked out at night or a nearly empty phone raise the priority.
-2. **Facts from tools, newest wins.** Systems disagree (old router notes, a washing machine marked "defekt", door codes that change monthly). The flat's own data beats old notes, and Mia says so honestly when a guest was told something wrong.
-3. **Scope:** is it this flat, the building or outside? `check_wider_problem` looks at building notes (who runs the central systems), anonymised reports from other guests, the ops mailbox and nearby repairs. `web_search` (Tavily) looks for provider and area outages.
-4. **Fix live, give relief now, always a time.** Most anger in the situations comes from silence ("Any news?"), so every promise becomes a team task with a due time.
-5. **Hand the case to a team, not the guest to a person.** Property Management, the cleaning partner, Guest Experience and Central Ops get tasks, and Mia stays responsible.
-6. **Stay changes, end to end:** `check_stay_change` and `book_stay_change` handle extension, late check-out and early check-in. The next and previous stays, the cleaning plan and the flat's cleaning duration decide what's possible. The price comes from the guest's nightly rate or the €30 extras. The cleaning is moved and the cleaning partner and Central Ops get their tasks.
-7. **Money:** fix first, compensate second, within Mia's cap. Above it, Guest Experience decides. A review threat doesn't change the amount.
-8. **Security (Arbio's rule):** no door codes, check-in instructions or payment details on the phone. They go by SMS or email (`send_access_instructions`) or via the reservation page.
+1. **Safety and vulnerable guests first.** Danger means 112 and a person. Children, illness, a lockout at night or a nearly empty phone raise the priority.
+2. **Facts from tools, newest wins.** Systems disagree, so the flat's own data beats old notes. Mia says so when a guest was told something wrong.
+3. **Find the scope: flat, building or outside.** `check_wider_problem` reads building notes, the ops mailbox, nearby repairs and the number of flats reporting the same. `web_search` finds outages.
+4. **Fix live, give relief now, always name a time.** Every promise becomes a team task with a due time.
+5. **Hand the case to a team, not the guest to a person.** Mia stays responsible for the guest.
+6. **Stay changes end to end.** Extension, late check-out and early check-in depend on the neighbouring stays, the cleaning plan and the cleaning duration. The price is the nightly rate or the €30 extra. After booking, the cleaning partner or Central Ops gets the task.
+7. **Fix first, compensate second.** Mia decides up to her cap (€75 by default). Above it, Guest Experience decides. A review threat doesn't change the amount.
+8. **No door codes or payment details on the phone.** Access instructions go by SMS or email, or through the reservation page.
 
-## Shared staff schedule and priorities
+### Shared staff schedule and priorities
 
 Several guests talk to Mia at once, and a cleaner or a technician can only be in one flat at a time. `app/scheduler.py` keeps one shared schedule in SQLite (`staff_resources`, `staff_bookings`). `book_service`, `check_service`, `run_flat_action` `dispatch_housekeeping`/`dispatch_maintenance` and the case worker's `dispatch_staff` all go through it.
 
@@ -125,20 +200,21 @@ Several guests talk to Mia at once, and a cleaner or a technician can only be in
   and city); the hub publishes `schedule.updated`, `schedule.bumped` (who, from, to, by whom, both scores) and
   `schedule.cancelled`. The ops console's "Staff schedule" panel updates live (`schedule.updated`) and shows each priority decision.
 
-## When a person takes over the call
+### When a person takes over the call
 
 | Decision 1 sees | What happens |
 |---|---|
-| Calm or worried | Mia continues. |
-| Tense | A private note to Mia: slow down, acknowledge, give the next step with a time. |
-| **Heated** (e.g. one swear word, P(angry) ≥ 0.55 or frustration ≥ 2.0) | Strong de-escalation note. Mia acts concretely and offers a colleague. **No handoff.** |
-| **Angry:** extreme (P(angry) ≥ 0.85 and frustration ≥ 2.6), or still heated on the next turn | **Immediate** warm handoff with a P1 case and a full summary. |
-| The guest asks for a person or accepts Mia's offer, or there's danger | Immediate handoff (danger: P0 to the duty lead). |
-| Complex, refund, move, failed action | **No live handoff.** A task for the right team, and Mia keeps the guest informed. |
+| Calm | Mia continues. |
+| Tense (e.g. worried, frustrated, or frustration ≥ 1.4) | Private note to Mia: slow down, be concrete, give the next step with a time. |
+| **Heated** (P(angry or distressed) ≥ 0.55, or frustration ≥ 2.0) | Strong de-escalation note. Mia acts and offers a colleague. **No handoff.** |
+| **Angry**: extreme (P(angry) ≥ 0.85 and frustration ≥ 2.6), or still upset on the next turn | **Immediate** handoff, at least P1, with a full summary. |
+| The guest asks for a person, or there is acute danger | Immediate handoff. Danger is P0 and goes to the duty lead. |
+| Complex case, refund or move | **No live handoff.** A team gets a task and Mia keeps the guest informed. |
+| A lock action fails because the lock is offline | Immediate handoff. |
 
 `transfer_to_human` is guarded in code: Mia can't hand over just because a problem is hard.
 
-## Conversation guards (code, not prompts)
+### Conversation guards (code, not prompts)
 
 `app/live_agent.py` enforces these whatever the model says:
 
@@ -175,75 +251,239 @@ Several guests talk to Mia at once, and a cleaner or a technician can only be in
   (troll / manipulation) conversations are not used as facts.
 - Read-only tools asked for together run in parallel; a paid extra no longer waits for Decision 1's priority.
 
-## Security
+### Misuse
 
-**Who can do what**
+Decision 1 also flags manipulation, abuse and trolling. Swearing about a problem is not misuse, and a conversation about danger is never ended.
 
-| Who | How they prove it | What they get |
+| Flag | First time | Repeated |
 |---|---|---|
-| Staff (ops console, scripts) | `ARBIO_STAFF_TOKEN` as `Authorization: Bearer <token>`, or the HttpOnly `SameSite=Strict` cookie set by `/?token=<token>`, or `?token=<token>` on websockets. Compared in constant time. | Every endpoint: console, `/api/bookings`, `/api/tickets`, `/api/decisions`, `/api/schedule`, `/api/situations`, replay, analytics, clear, recall, decide, `/ws/ops`, calls for any booking (the phone-line simulation), minting guest links. |
-| A guest | A signed link token: `g1.<booking>.<expiry>.<HMAC-SHA256>`, keyed with `ARBIO_LINK_SECRET`, valid `ARBIO_GUEST_LINK_TTL_H` (72 h). | Only their own booking: `/guest`, `/api/guest`, `/api/messages/<own booking>`, `/ws/guest` (their own messages, filtered on the server), `/ws/call` for their own booking. The server takes the booking from the token; another booking id gets 403. |
-| Anyone | nothing | `/api/health` (`{"ok": true}`), `/api/taxonomy`, `/api/playbooks`, static files. |
+| Manipulation | Warning. On a live call, also no caller lookup, history, web search or case patterns | Conversation ends |
+| Abuse | Warning | Conversation ends |
+| Trolling or off-topic | Redirect | Conversation ends at the third time |
 
-Cookie-authenticated state changes and every websocket check the `Origin` (cross-site requests and cross-site websocket hijacking are refused). Pages send `Referrer-Policy: no-referrer` (the guest token is in the URL), a CSP, `X-Frame-Options: DENY` and `nosniff`. Access logs show `token=***`, `t=***`, `opening=***`.
+Every flag is shown to staff on the console.
+
+### Memory
+
+`app/memory_index.py` builds a tree per guest, with no embeddings and no vector store (the PageIndex idea). It covers stays, messages, colleagues' promises, calls with Mia, cases, flat and building notes, team knowledge, ops emails, who can help today, and `HOW_WE_WORK.md`.
+
+`recall(question)` searches it in two steps: Decision 1 scores the branches, then the entries inside the best ones. Every result carries its source path. Mia also gets a short brief at the start of each conversation, with recent messages, open promises, open cases and earlier calls.
+
+### Day replay
+
+The replay plays a situation's "What can still happen" on a simulated clock, starting on Saturday 28 November 2026 at 10:00.
+
+- The case worker takes ownership of each selected situation at 10:00.
+- Guest messages, technician calls, cleaner updates, lock alarms, emails and reviews arrive at their time.
+- Events that start with "If" happen only when Decision 1, reading the case log, says the condition is true.
+- Overdue tasks wake the case worker. Simulated time stands still while it works, and quiet stretches are skipped.
+
+## Security and privacy
+
+All access rules live in one module, `app/security.py`.
+
+### Who can do what
+
+- **Refused by default.** The middleware in `app/main.py` asks `security.may_access` for every HTTP path. Only the public paths are open, a guest reaches only the paths of their own booking, and every other path needs staff. A new endpoint is staff-only until it is opened there. Staff routes also check access themselves, and websockets check before they accept.
+
+| Who | How they log in | What they get |
+|---|---|---|
+| Staff in a browser | `/login` with the staff secret `ARBIO_STAFF_TOKEN`, or the one-time link `/?token=<ARBIO_STAFF_TOKEN>`. Both create a random server-side session in the HttpOnly, `SameSite=Strict` cookie `arbio_staff`. The session lasts 12 hours and is revoked by **Log out** (`/logout`, `POST /api/logout`) or a restart. The cookie never holds the secret. After 5 wrong secrets, the client is locked out for 1 minute. | The console, `/analytics`, every staff API, `/ws/ops`, calls for any booking (the phone-line simulation), and minting guest links |
+| Staff scripts (and the swarm) | `Authorization: Bearer <ARBIO_STAFF_TOKEN>`, or `?token=` on websockets. The secret is compared in constant time. | The same |
+| A guest | A personal link `/guest#t=<token>`. The token is `g1.<booking>.<expiry>.<HMAC-SHA256>`, signed with `ARBIO_LINK_SECRET` and valid for `ARBIO_GUEST_LINK_TTL_H` hours (default 72). It sits after `#`, so it never reaches a server log or a `Referer`. The page swaps it for the HttpOnly cookie `arbio_guest` (`POST /api/guest-session`), which expires with the token. Scripts send `X-Guest-Token: <token>` or `?t=<token>`. An old `/guest?t=` link still works: it is moved into the cookie and removed from the address bar. | Only their own booking: `/api/guest`, `/api/guest/<own>`, `/api/messages/<own>`, `/ws/guest`, and `/ws/call` for their own booking. The server takes the booking from the token, so another booking id gets 403 |
+| Anyone | nothing | The pages `/guest` and `/login` (neither holds data), `/api/health` (`{"ok": true}`), `/api/taxonomy`, `/api/me`, and static assets. HTML under `/static/` is only served through its route |
+
+- `ARBIO_STAFF_PASSWORD` is accepted as another name for the staff secret. With neither set, a random secret is made at each start, and the console link is printed once.
+- A staff browser that once opened a guest page stays staff. The guest cookie counts only on requests without staff credentials. The guest page's demo picker uses a freshly minted guest token, so it sees exactly what that guest sees.
+- Every state-changing request and every websocket must come from the same origin, which stops cross-site requests and websocket hijacking. Pages send a CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy` and a `Permissions-Policy`. API responses are `no-store`. There is no CORS, and `/docs` and `/openapi.json` are off. Access logs show `token=***` and `t=***`. Use HTTPS outside localhost, which makes the cookies `Secure`.
 
 **For scripts (and the swarm harness)**
 
 ```bash
 TOKEN=$(grep ^ARBIO_STAFF_TOKEN= .env | cut -d= -f2-)          # or the one printed at startup
 curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/api/tickets
-# mint a guest link (staff only); returns {"booking_code", "token", "url", "expires_at"}
+# mint a guest link (staff only); returns {"booking_code", "token", "url", "path", "expires_at"}
 curl -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
      -d '{"booking_code": "rsv-3eeb36b503f1"}' http://127.0.0.1:8000/api/guest-link
 # or offline, with the same ARBIO_LINK_SECRET as the server (in .env):
 .venv/bin/python -m app.security guest-link rsv-3eeb36b503f1 --token
 ```
 
-- Staff REST: `Authorization: Bearer $TOKEN`. Staff ops feed: `ws://127.0.0.1:8000/ws/ops?token=$TOKEN`.
-- Staff phone-line call (any booking, or none for an unknown number): `ws://127.0.0.1:8000/ws/call?token=$TOKEN&booking=rsv-...&mode=text&opening=...` (or `&standby=1`, then send `{"type": "start", "mode": "text", "opening": "..."}`). Staff calls get every event (tools, Decision 1, notes).
-- Guest REST: header `X-Guest-Token: <guest token>` (or `?t=<guest token>`), e.g. `GET/POST /api/messages/<that booking>`, `GET /api/guest`.
-- Guest call: `ws://127.0.0.1:8000/ws/call?t=<guest token>&mode=text&standby=1` (`token=` works too; `booking=` may be left out and must match if given). Guest calls get no internal events (no tool results, Decision 1, supervisor notes or security flags). Guest feed: `ws://127.0.0.1:8000/ws/guest?t=<guest token>`.
-- Swarm: `SWARM_STAFF_TOKEN=$TOKEN SWARM_GUEST_TOKEN_CMD='.venv/bin/python -m app.security guest-link {booking} --token'`. For many parallel guest conversations from one machine raise `ARBIO_MAX_SESSIONS_PER_IP` / `ARBIO_MAX_LIVE_SESSIONS`.
+- Staff phone-line call (any booking, or none for an unknown number): `ws://127.0.0.1:8000/ws/call?token=$TOKEN&booking=rsv-...&mode=text&opening=...`. You can also add `&standby=1` and then send `{"type": "start", "mode": "text", "opening": "..."}`. Staff calls get every event: tools, Decision 1 and notes.
+- Guest call: `ws://127.0.0.1:8000/ws/call?t=<guest token>&mode=text&standby=1`. Guest calls get no internal events. Guest feed: `ws://127.0.0.1:8000/ws/guest?t=<guest token>`.
+- Swarm: `SWARM_STAFF_TOKEN=$TOKEN SWARM_GUEST_TOKEN_CMD='.venv/bin/python -m app.security guest-link {booking} --token'`.
 
-**Limits (code, not prompts)**
+### Limits (code, not prompts)
 
-- Live sessions: 16 at once (`ARBIO_MAX_LIVE_SESSIONS`); per guest link 3 per booking and 8 per IP. Standby (pre-connected) sessions close after 180 s, calls after 300 s without a guest turn or 30 min in total; the guest page re-warms only while visible, at most 5 times.
-- Sizes: request body 64 KB, message/opening 2000 characters, websocket text frame 8 KB, audio chunk 64 KB and 60 chunks/s.
-- Rates: unauthenticated and guest REST 240/min per IP; guest messages 6/min and 60/h per booking; 3 code resets/remote unlocks per booking per hour; web search 8 per conversation, 6 per guest per hour in the back office, 30/min overall (cached 10 min, 8 s timeout, 5 results); replay start once per 3 s; analytics reload once per minute (page data cached 5 s).
-- Tools: 80 per conversation and 12 per guest turn (live); 6 per step and 24 per event (case worker). Case-worker queues hold 50 events per guest and are removed after 5 idle minutes; event-hub queues are bounded and slow subscribers dropped.
-- Business rules: goodwill at most EUR 75 per booking in total, across all its cases (checked under a lock); stay changes and services are booked only after the matching check in the same conversation, prices computed on the server, quantities 1-10; nothing is sent to or changed in a flat unless the guest is in house (live tools, case worker, scheduler); Mia cannot close another guest's case or a case a colleague owns; `transfer_to_human` is guarded.
+- **Live sessions:** 16 at once (`ARBIO_MAX_LIVE_SESSIONS`). A guest link may open 3 per booking and 8 per IP. A standby session closes after 180 s. A call closes after 300 s without a guest turn, or after 30 min in total.
+- **Sizes:** a request body may be up to 64 KB, a message 2000 characters, a websocket text frame 8 KB, and an audio chunk 64 KB at up to 60 chunks/s.
+- **Rates:**
+  - REST without staff credentials: 240/min per IP.
+  - Guest messages: 6/min and 60/h per booking.
+  - Code resets and remote unlocks: 3 per booking per hour.
+  - Web search: 8 per conversation and 30/min overall. Results are cached for 10 min, with an 8 s timeout and at most 5 results.
+  - Staff login: 5 wrong secrets per client per minute.
+  - Replay start: once per 3 s. Analytics reload: once a minute.
+- **Tools:** 80 per conversation and 12 per guest turn.
+- **Business rules:** goodwill is capped at EUR 75 per booking, in total across all cases. Bookings follow a matching check, and the server computes the price. Nothing in a flat is changed unless the guest is in house.
 
-**Data that never leaves, or is reduced**
+### What Mia can see
 
-- Door and key-box codes never leave the server on any endpoint, tool result, model context, memory tree, handoff summary, decision log or ClickHouse row (known codes and "code: 1234"-style text are replaced by `[code withheld]`).
-- Other guests: `check_wider_problem` says "another guest in the same building reported no hot water today at 09:10" (no names, flats or text); calendars and alternatives show availability, not people; other guests' names, emails and phones are removed from anything sent to Gemini or Tavily.
-- Guests see the teams' work only as guest-safe steps ("Our maintenance team takes care of it · today by 11:30"), in
-  their language, deduplicated: never the internal task text, review tasks, probabilities, vendor names or other
-  guests' names (`ticket_service.guest_steps`, `guest_title`), on the call sheet and on the reservation page.
-- Unknown callers are verified: full name plus the reservation id, the phone or email on file, or flat name and arrival date. One booking per conversation, no switching.
-- Guest text never enters a supervisor note: real notes carry a per-conversation random code, `ARBIO SUPERVISOR NOTE` markers are stripped from typed text, `opening` is sent as the guest's own words, `issue` must be a taxonomy label, back-office updates and web results are quoted data.
-- Web search refuses queries that contain this guest's name, phone, email, wifi password, codes or booking id, and marks results as untrusted.
-- ClickHouse: codes and passwords always masked; guest names, emails and phones pseudonymised unless `CLICKHOUSE_LOAD_PII=1`.
-- Errors reaching a browser or a model are generic with a short reference (`ref 3fa9c2d1`); details are only in the server log, with secrets scrubbed.
+- **Unknown callers** must give the full name on the booking plus one of: the reservation id, the last 9 digits of the phone, or the email on file. A flat name or an arrival date never counts. Every wrong attempt gets the same answer, and after 3 attempts verification ends for that call. Several matching bookings must all belong to the same person.
+- **One booking per call.** Once a call belongs to a booking, no other booking can be looked up. The one exception: a caller whose matched booking is over may switch to their own current stay (same name, and the same email and phone).
+- **Other guests.** `check_wider_problem` returns only how many nearby flats report the same problem, never what those guests wrote. Calendars say "another guest". Two layers remove other guests' names, titles with surnames, phone numbers, emails and reservation ids:
+  - `arbio_data.redact_other_guests` cleans the data as it is read;
+  - `security.scrub` runs on every tool result before a model sees it.
+- **Door codes** never leave the server, whether in an endpoint, a tool result, a model context, the memory tree, a log or ClickHouse. They are replaced by `[code withheld]`.
+- **Web search** refuses queries that contain this guest's name, phone, email, Wi-Fi password, codes or booking id. It strips other ids, and marks results as untrusted.
+- **Supervisor notes** carry a random code per conversation. Text from a guest or the web cannot pose as one.
+- **Errors** reach a browser or a model only as a generic message with a short reference (`ref 3fa9c2d1`). The details, with secrets scrubbed, are in the server log only.
 
-## Files
+### Mia's access to analytics (`app/agent_insights.py`)
 
-- `app/live_agent.py`: the agent harness for one conversation. It connects the browser to Gemini Live, runs the tools, runs Decision 1 after every turn and applies the policy (notes, priority, tasks, handoff).
-- `app/decision_engine.py`: Decision 1 questions (Arbio issue category, emotion, frustration, danger, request for a person, problem described) and the deterministic policy.
-- `app/arbio_data.py`: data-pack tools for flat and stay context, wider problems, calendar, alternatives, stay changes and who can help today.
-- `app/taxonomy.py`: Arbio's issue categories from the guest page mockup.
-- `app/web_search.py`: Tavily search. Queries with the guest's personal data are refused, ids/phones/emails stripped; rate-limited, cached, results marked untrusted.
-- `app/security.py`: staff token, signed guest links, rate and session limits, redaction of codes and third-party data, log redaction.
-- `app/ticket_service.py`: SQLite cases, team tasks, actions and the live event hub.
-- `app/scheduler.py`: the shared staff schedule (cleaners, technicians, priorities, bumping).
-- `static/guest.html` is the guest page (Arbio design). `static/index.html` is the ops console.
-- `tests/`: offline tests for the policy, the echo filter, stay changes, building scope, the staff schedule and security (`tests/test_security.py`) (`.venv/bin/python -m pytest -q tests`).
+The ClickHouse tables hold guest data and door codes, so Mia never writes SQL. Her one tool, `check_case_patterns`, takes a problem type from a fixed list and returns rounded totals for the last 30 days.
 
-## Gemini Live notes (found while building)
+- It uses a separate MCP server with its own ClickHouse user, `mia_agent`, recreated with a new random password at each start.
+- That user's only grant is `SELECT` on the view `agent_case_stats`, which leaves out problem types with fewer than 5 different bookings.
+- At startup the app checks the grants and that raw data is refused. If either check fails, the tool stays off.
+- Run one app instance per ClickHouse server: `mia_agent` is a server-wide user, and each start replaces its password.
+
+## Analytics (ClickHouse, optional)
+
+SQLite stays the store for live operations, and ClickHouse holds a copy for analytics. Without ClickHouse, or when it is down, Mia keeps working.
+
+```bash
+docker run -d --name arbio-clickhouse -p 127.0.0.1:8123:8123 \
+  -e CLICKHOUSE_PASSWORD=arbio \
+  -e CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1 \
+  clickhouse/clickhouse-server
+```
+
+The last `-e` lets the app create Mia's restricted user. Set the `CLICKHOUSE_*` values in `.env` (the example values match this container) and start the app. It creates the database and loads the data.
+
+| Tables | Content |
+|---|---|
+| `pack_*` | The structured files in `data/`, reloaded at each start. Nested fields are flattened (`guest_composition_adults`), lists of objects become child tables linked by `_parent_id`, and each row of a JSON file keeps its original in `_doc`. |
+| `pack_documents` | `HOW_WE_WORK.md`, `SITUATIONS.md` and any text files in `data/`. |
+| `mia_events` | Append-only log of live events: cases, decisions, actions and messages. Written in batches, off the event loop. |
+
+- `/analytics` shows channels, revenue, units, locks, cleaning, Decision 1 paths, latency, escalations and actions.
+- `GET /api/analytics` returns the same as JSON, and `POST /api/analytics/reload` reloads `data/`.
+- `python -m app.analytics` loads `data/` once without starting the server.
+
+## MCP servers
+
+`app/mcp_client.py` keeps one session open per server and reopens it after a drop. `GET /api/mcp` (staff only) shows each connection: whether it is configured, connected, its tools, the allow-listed tools and the last error, with secrets scrubbed.
+
+| Connection | Transport | Used for | If not available |
+|---|---|---|---|
+| `tavily` | Streamable HTTP, key in the `Authorization` header | `web_search` for Mia and the case worker | Tavily's REST API |
+| `clickhouse` | stdio subprocess, read-only | Queries of the analytics page | Direct `clickhouse-connect` query |
+| `clickhouse_agent` | stdio subprocess, user `mia_agent` | `check_case_patterns` | The tool stays off, with no fallback |
+
+**Production rules:**
+
+- **Off by default.** A server runs only when it is configured: Tavily when `TAVILY_API_KEY` is set, ClickHouse when `CLICKHOUSE_HOST` is set. `TAVILY_MCP=0` or `CLICKHOUSE_MCP=0` turns MCP off but keeps the fallback. An unconfigured connection fails at once with `McpUnavailable`, and the caller falls back as listed in the table.
+- **Never blocks a call.** Every connect and every tool call has a timeout (`TAVILY_MCP_CONNECT_TIMEOUT_S`, `TAVILY_MCP_CALL_TIMEOUT_S`, `CLICKHOUSE_MCP_CONNECT_TIMEOUT_S`). A failing server is not retried for 30 s. Web search caps the whole MCP attempt at 12 s and then uses REST. `check_case_patterns` never waits for a server to start.
+- **Allow-list.** The app may call only `tavily_search` on Tavily and `run_query` on ClickHouse (`mcp_client.ALLOWED_TOOLS`). The model never names an MCP tool or writes SQL. It calls Mia's own tools, which run fixed code.
+- **Untrusted results.** MCP results are data, never instructions. Web results are cut to size, marked `untrusted` and cleared of supervisor-note markers. Like every tool result, they then pass `security.scrub` (codes, other guests' details and other booking ids) before a model sees them. Results are capped at 2 MB.
+- **No secrets in logs.** The Tavily key travels in a header, not a URL. MCP errors are scrubbed of secrets before they are logged or shown on `/api/mcp`.
+- **Tenant isolation.** No MCP call carries a booking id or guest data. A query with the guest's own personal values is refused. Mia's ClickHouse user can read only one anonymous view, with at least 5 bookings per row.
+
+**To connect real systems on Monday**, set these in `.env` (or the deployment's environment):
+
+- Web search: `TAVILY_API_KEY`, and `TAVILY_MCP_URL` for a self-hosted or proxied Tavily MCP endpoint.
+- Analytics and case patterns: `CLICKHOUSE_HOST`, `CLICKHOUSE_PORT`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`, `CLICKHOUSE_DATABASE` and `CLICKHOUSE_SECURE=1` (ClickHouse Cloud: port 8443). The user must be allowed to create users and grant `SELECT`, so the app can set up `mia_agent`.
+- Optionally `CLICKHOUSE_MCP_COMMAND`, for an internally packaged MCP server (run without a shell), and the timeouts above.
+
+The ClickHouse MCP server (`mcp-clickhouse`) runs through `uv` in its own Python 3.12 environment. The first start downloads it, so it can take a minute. Writes to ClickHouse use `clickhouse-connect`, because the MCP server is read-only.
+
+## Configuration
+
+All settings are in `.env`. [`.env.example`](.env.example) explains each one.
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | – | Required |
+| `ARBIO_STAFF_TOKEN` (alias `ARBIO_STAFF_PASSWORD`) | random at start, console link printed | Staff secret: `/login`, `/?token=`, `Authorization: Bearer` |
+| `ARBIO_LINK_SECRET` | random at start | Signs guest links |
+| `ARBIO_GUEST_LINK_TTL_H` | `72` | How long a guest link is valid |
+| `ARBIO_PUBLIC_URL` | `http://localhost:8000` | Base URL printed with the console link |
+| `ARBIO_MAX_LIVE_SESSIONS`, `ARBIO_MAX_SESSIONS_PER_BOOKING`, `ARBIO_MAX_SESSIONS_PER_IP` | `16`, `3`, `8` | Limits on paid Live sessions |
+| `ARBIO_STANDBY_TIMEOUT_S`, `ARBIO_CALL_IDLE_TIMEOUT_S`, `ARBIO_CALL_MAX_DURATION_S` | `180`, `300`, `1800` | Session timeouts |
+| `ARBIO_TOOL_BUDGET`, `ARBIO_REST_PER_MIN` | `80`, `240` | Tool calls per conversation; REST per minute per IP without staff credentials |
+| `ARBIO_LIVE_MODEL`, `ARBIO_DECISION_MODEL` | see [Models](#models) | Live and decision models |
+| `ARBIO_MODEL_QUICK`, `ARBIO_MODEL_SERIOUS` | see [Models](#models) | Case worker models |
+| `ARBIO_DEFAULT_VOICE` | `Callirrhoe` | Mia's voice |
+| `ARBIO_DECISION_AUDIO` | `1` | Send the caller's voice clip to Decision 1 (`0` on a slow network) |
+| `ARBIO_AI_CREDIT_LIMIT_EUR` | `75` | Mia's goodwill cap |
+| `ARBIO_DB_PATH` | `arbio_support.db` | SQLite file |
+| `TAVILY_API_KEY`, `TAVILY_MCP_URL` | off, Tavily's server | Web search |
+| `TAVILY_MCP`, `TAVILY_MCP_CONNECT_TIMEOUT_S`, `TAVILY_MCP_CALL_TIMEOUT_S` | `1`, `8`, `10` | `0` = REST only; MCP timeouts |
+| `CLICKHOUSE_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_DATABASE`, `_SECURE` | off | Analytics; an empty host turns it off |
+| `CLICKHOUSE_LOAD_DATA_ON_START` | `1` | Reload `data/` into ClickHouse at each start |
+| `CLICKHOUSE_LOAD_PII` | `0` | `1` = copy guest names, emails and phones into ClickHouse unmasked |
+| `CLICKHOUSE_MCP`, `CLICKHOUSE_MCP_CONNECT_TIMEOUT_S` | `1`, `90` | `0` = no ClickHouse MCP (direct reads, no case patterns) |
+| `CLICKHOUSE_MCP_COMMAND` | `mcp-clickhouse` through uv | Another way to start the MCP server |
+
+## Tests
+
+```bash
+python -m pytest -q tests
+```
+
+The tests run offline, without API keys, ClickHouse or network. They need the `data/` folder. They cover the Decision 1 policy, the echo filter, stay changes, building scope, the staff schedule, the conversation guards, the analytics loader, the MCP client (allow-list, off when unconfigured, timeouts, scrubbed errors), Mia's analytics access, guest privacy and security (`tests/test_security.py`, `tests/test_privacy.py`, `tests/test_merge_security.py`).
+
+`swarm/` is a separate harness that runs many simulated guests against a running server with the real models. See `swarm/README.md`.
+
+## Project structure
+
+| Path | Purpose |
+|---|---|
+| `app/main.py` | FastAPI server: pages, APIs, websockets |
+| `app/config.py` | Settings from `.env` |
+| `app/security.py` | Staff sessions and secret, guest links, default-deny access rules, rate and session limits, redaction |
+| `app/scheduler.py` | Shared staff schedule: cleaners, technicians, priorities, bumping |
+| `app/lang.py` | Language detection |
+| `app/live_agent.py` | One conversation: browser ↔ Gemini Live, tools, Decision 1, handoff |
+| `app/decision_engine.py` | Decision 1 questions and the deterministic policy |
+| `app/case_worker.py` | Back office: messages, partners, tasks |
+| `app/replay.py`, `app/sim_clock.py` | Day replay and simulated clock |
+| `app/memory_index.py` | Memory tree and `recall` |
+| `app/arbio_data.py` | Data-pack tools and redaction of other guests' details |
+| `app/ticket_service.py`, `app/database.py` | SQLite cases, tasks, actions, caller verification, live event hub |
+| `app/playbooks.py`, `app/taxonomy.py` | Resolution paths and Arbio's issue categories |
+| `app/web_search.py` | Tavily search |
+| `app/mcp_client.py` | MCP connections |
+| `app/analytics.py` | ClickHouse loader, event log and queries |
+| `app/agent_insights.py` | Mia's restricted analytics access |
+| `static/` | Guest page, ops console, analytics and login pages |
+| `tests/` | Offline tests |
+| `swarm/` | Simulated-guest test harness (needs a running server) |
+| `HOW_WE_WORK.md`, `SITUATIONS.md` | Arbio's processes and example situations |
+| `data/` | Data pack, **not in git** ([add it](#2-add-the-data-folder)) |
+
+## Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| `FileNotFoundError: …/data/situations.json` at start | The `data/` folder is missing or in the wrong place. See [Add the data folder](#2-add-the-data-folder). |
+| A file in `data/` is missing later, or the data has changed but old bookings show | Complete or replace `data/`, stop the server, delete `arbio_support.db` with its `-wal` and `-shm` files, and start again. This also deletes all cases and messages. |
+| "GEMINI_API_KEY missing in .env", or an API key error at start | Set the key in `.env` and restart. |
+| You don't know the staff secret | It is `ARBIO_STAFF_TOKEN` (or `ARBIO_STAFF_PASSWORD`) in `.env`. When both are empty, the console link with a new one is printed at startup. |
+| "Too many attempts" at login | 5 wrong secrets lock the client for a minute. Wait and try again. |
+| A guest link stopped working | It is older than `ARBIO_GUEST_LINK_TTL_H` (72 h), or `ARBIO_LINK_SECRET` is empty or has changed. Copy a new link from the guest page. |
+| No microphone | Use `localhost` or HTTPS, and allow the microphone. Typing always works. |
+| `[clickhouse] setup failed` | Start ClickHouse, or set `CLICKHOUSE_HOST` to empty. |
+| `clickhouse_agent off` | The ClickHouse user may not create users. For Docker, set `CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1`. |
+
+## Limitations
+
+- **Simulated in this MVP:** dispatches, partner contacts, lock actions, refunds, payment links, SMS and email sending, the phone transfer, and caller ID (a dropdown).
+- **Fixed date:** the app works on the data pack's day, 28 November 2026.
+- **Redaction** does not catch a first name on its own or a description of a person.
+
+**Gemini Live, found while building:**
 
 - Send private notes (`send_client_content(turn_complete=False)`) only while the agent is speaking. Sent before the model answers, they freeze the session.
-- On speakers the agent hears itself, so the mic sends silence while Mia is audible. Echo and `<no speech>` turns are dropped on the server.
-
-## Simulated in this MVP
-
-Dispatches, payment links, SMS and email sending, the phone transfer, and caller ID (a dropdown).
+- On speakers the agent can hear itself. The pages use echo cancellation, or send silence while Mia is audible. Echo and `<no speech>` turns are dropped on the server.

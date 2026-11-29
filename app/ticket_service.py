@@ -8,11 +8,28 @@ import random
 import re
 import sqlite3
 from datetime import datetime
+import unicodedata
 from pathlib import Path
 from typing import Any
 
 from app.database import get_connection, init_db, utc_now_iso
 from app.playbooks import get_playbook
+
+
+def _norm_name(name: str) -> str:
+    """'Zieliński, Anna' and 'anna zielinski' compare equal."""
+    plain = unicodedata.normalize("NFKD", (name or "").casefold().translate(str.maketrans("łøđ", "lod")))
+    plain = "".join(c for c in plain if not unicodedata.combining(c))
+    return " ".join(sorted(re.findall(r"\w+", plain)))
+
+
+def _digits(phone: str) -> str:
+    return re.sub(r"\D", "", phone or "")
+
+
+def _norm_id(code: str) -> str:
+    """Reservation ids as people say them: without 'rsv', dashes or spaces."""
+    return re.sub(r"[^a-z0-9]", "", (code or "").casefold()).removeprefix("rsv")
 
 
 class OpsEventHub:
@@ -103,13 +120,6 @@ VALID_STATUSES = {"open", "in_progress", "waiting_team", "escalated_human", "res
 VALID_PRIORITIES = ("P0_critical", "P1_urgent", "P2_high", "P3_normal")
 
 
-def _norm(text: str) -> str:
-    import unicodedata
-    t = unicodedata.normalize("NFKD", (text or "").lower())
-    t = "".join(c for c in t if not unicodedata.combining(c)).replace("ł", "l").replace("ß", "ss")
-    return re.sub(r"[^a-z0-9]+", " ", t).strip()
-
-
 class TicketSystem:
     """SQLite-backed live ticket, booking, and operational action manager."""
 
@@ -151,34 +161,31 @@ class TicketSystem:
             booking["open_tickets"] = [dict(t) for t in tickets]
             return booking
 
-    def verify_caller(self, *, full_name: str = "", reservation_id: str = "", phone: str = "", email: str = "",
-                      flat_name: str = "", arrival_date: str = "") -> dict[str, Any] | None:
-        """Identify an unknown caller: the full name on the booking AND one more matching fact (reservation id,
-        phone on file, email on file, or flat name together with the arrival date). Exactly one booking must match."""
-        name = _norm(full_name)
+    def verify_caller(self, *, full_name: str = "", reservation_id: str = "", phone: str = "", email: str = "") -> dict[str, Any] | None:
+        """Identify an unknown caller: the full name on the booking AND one more matching fact on file (reservation id,
+        the last 9 digits of the phone, or the email). Names and flats can be guessed, so neither alone identifies
+        anyone, and a flat name is never a second fact. Several matches must all be the same person."""
+        name = _norm_name(full_name)
         if len(name.split()) < 2:
             return None
-        rid, mail = (reservation_id or "").strip().lower(), (email or "").strip().lower()
-        digits = re.sub(r"\D", "", phone or "")
-        flat, arr = _norm(flat_name), (arrival_date or "").strip()[:10]
+        rid, mail, digits = _norm_id(reservation_id), (email or "").strip().casefold(), _digits(phone)
         with self._conn() as conn:
             rows = [dict(r) for r in conn.execute("SELECT * FROM bookings WHERE booking_code != 'UNVERIFIED-CALLER'")]
         matches = []
         for b in rows:
-            if _norm(b["guest_name"]) != name:
+            if _norm_name(b["guest_name"]) != name:
                 continue
-            ok = ((rid and b["booking_code"].lower() == rid)
-                  or (len(digits) >= 7 and re.sub(r"\D", "", b["guest_phone"] or "")[-9:].endswith(digits[-min(9, len(digits)):]))
-                  or (mail and (b["guest_email"] or "").lower() == mail)
-                  or (flat and arr and _norm(b["flat_name"]) == flat and (b["check_in"] or "")[:10] == arr))
-            if ok:
+            own_digits = _digits(b["guest_phone"])
+            if ((len(rid) >= 8 and rid == _norm_id(b["booking_code"]))
+                    or (len(digits) >= 9 and len(own_digits) >= 9 and digits[-9:] == own_digits[-9:])
+                    or (len(mail) >= 5 and mail == (b["guest_email"] or "").strip().casefold())):
                 matches.append(b)
         if not matches:
             return None
         if len(matches) > 1:
-            # Several stays of the SAME person (same name, email and phone): take the current one, else the next, else
+            # Several stays of the SAME person (same email and phone): take the current one, else the next, else
             # the latest. Different people sharing a name and a fact stay unverified.
-            if len({(b["guest_email"].lower(), re.sub(r"\D", "", b["guest_phone"])) for b in matches}) != 1:
+            if len({((b["guest_email"] or "").lower(), _digits(b["guest_phone"])) for b in matches}) != 1:
                 return None
             from app import arbio_data
             ph = {b["booking_code"]: arbio_data.stay_phase(b["booking_code"]) for b in matches}

@@ -68,10 +68,12 @@ def build_tree(booking_code: str, tickets: TicketSystem) -> list[dict[str, Any]]
             w = arbio_data.wider_problem(booking_code)
             branches.append({"title": "Building and neighbourhood: building notes, ops emails, repairs nearby", "items":
                 [{"source": "Building > notes", "text": n} for n in w["building_notes"]]
-                + [{"source": f"Building > other guests > {r['at']}", "text": r["report"]}
-                   for r in w["reports_from_other_guests_nearby"]]
+                + [{"source": "Building > other guests (counts only)", "text":
+                    f"Flats reporting the same in the {w['other_flats_reporting_the_same']['period']}: "
+                    f"{w['other_flats_reporting_the_same']['flats_same_building']} in the same building, "
+                    f"{w['other_flats_reporting_the_same']['flats_elsewhere_on_the_property']} elsewhere on the property"}]
                 + [{"source": f"Ops mailbox > {e['received']} {e['from']}", "text": f"{e['subject']}: {e['body']}"} for e in w["ops_mailbox_mentions"]]
-                + [{"source": f"Repairs > {j['flat']} {j['scheduled']}", "text": f"{j['job']} ({j['status']}): {j.get('notes') or ''}"}
+                + [{"source": f"Repairs > {j['where']} {j['scheduled']}", "text": f"{j['job']} ({j['status']}): {j.get('notes') or ''}"}
                    for j in w["recent_or_open_repairs_nearby"]]})
             branches.append({"title": "Who can help today (teams, technicians, cleaning partners, availability)", "items":
                 [{"source": f"People > {p['name']}", "text": f"{p['name']} ({p['kind']}): {p.get('what') or ''} {p.get('availability') or ''}"}

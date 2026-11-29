@@ -248,7 +248,7 @@ def init_db(db_path: Path) -> None:
         from app import arbio_data
 
         use_pack = arbio_data.available()
-        for b in (arbio_data.seed_bookings() if use_pack else SEED_BOOKINGS):
+        for b in (arbio_data.seed_bookings() if use_pack else [*SEED_BOOKINGS, arbio_data.UNVERIFIED_CALLER]):
             conn.execute(
                 """
                 INSERT OR IGNORE INTO bookings (

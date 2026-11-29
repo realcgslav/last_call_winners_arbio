@@ -67,7 +67,7 @@ class Runner:
         return None
 
     async def load_bookings(self) -> None:
-        data = await self.rest("GET", "/api/bookings")
+        data = await self.rest("GET", "/api/bookings?full=1")   # staff view without door codes, for the checks
         if not data:
             print("warning: /api/bookings unavailable, using data/reservations.json", file=sys.stderr)
             data = load_local_bookings()

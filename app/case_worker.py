@@ -120,7 +120,7 @@ WORKER_TOOLS = [
     _decl("recall", "Search Arbio's memory for this guest and flat (all messages, promises, cases, notes, knowledge, "
           "ops emails, who can help, how Arbio handles this). Returns relevant entries with sources.", {"question": S}, ["question"]),
     _decl("get_flat_details", "Flat, stay, equipment, open jobs, notes, who can help today.", {"issue": S}, ["issue"]),
-    _decl("check_wider_problem", "Only this flat, the building, or outside? Building notes, other guests, ops emails.", {"issue": S}, ["issue"]),
+    _decl("check_wider_problem", "Only this flat, the building, or outside? Building notes, how many flats nearby report it, ops emails.", {"issue": S}, ["issue"]),
     _decl("check_stay_change", "kind=extend (value YYYY-MM-DD) | late_checkout | early_checkin (value HH:MM): what is possible, price.",
           {"kind": {"type": "string", "enum": ["extend", "late_checkout", "early_checkin"]}, "value": S}, ["kind", "value"]),
     _decl("find_alternative_flats", "Free flats for a move.", {"check_in": S, "check_out": S, "guests": {"type": "integer"}}, ["check_in", "check_out"]),

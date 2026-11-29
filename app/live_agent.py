@@ -133,6 +133,12 @@ def is_echo(guest: str, agent_recent: list[str]) -> bool:
 
 
 SENSITIVE = {"smart_lock_pin", "open_tickets"}  # never in the model's context: codes go to the guest by SMS/email/reservation page
+MAX_LOOKUPS = 3  # failed verification attempts per conversation
+
+
+def without_secrets(booking: dict[str, Any] | None) -> dict[str, Any] | None:
+    return booking and {k: v for k, v in booking.items() if k not in SENSITIVE}
+
 
 
 def model_booking(b: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -147,13 +153,12 @@ TOOLS = [
     {
         "name": "lookup_booking",
         "description": (
-            "Verify an unknown caller. Needs the FULL name on the booking plus one more fact the caller tells you: the "
-            "reservation id, the phone number on the booking, the email on the booking, or the flat name together with "
-            "the arrival date (YYYY-MM-DD). Never guess or fill in facts the caller did not say."),
+            "Verify an unknown caller: the full name on the booking AND one of the phone number, email or reservation id on "
+            "it, exactly as the caller said them. A flat name or a name alone is not enough. Never guess a value."
+        ),
         "parameters": {"type": "object", "properties": {
-            "full_name": {"type": "string"}, "reservation_id": {"type": "string"}, "phone": {"type": "string"},
-            "email": {"type": "string"}, "flat_name": {"type": "string"}, "arrival_date": {"type": "string"}},
-            "required": ["full_name"]},
+            "full_name": {"type": "string"}, "phone": {"type": "string"}, "email": {"type": "string"},
+            "reservation_id": {"type": "string"}}, "required": ["full_name"]},
     },
     {
         "name": "get_flat_details",
@@ -185,7 +190,7 @@ TOOLS = [
         "name": "check_wider_problem",
         "description": (
             "Is it only this flat, or the whole building / something outside? Returns building notes (who runs central "
-            "systems), recent messages from other guests nearby, ops emails about the address (works, code changes, "
+            "systems), how many other flats nearby report the same thing, ops emails about the address (works, code changes, "
             "complaints) and repairs nearby. Use for heating, hot water, water, power, internet, doors, noise."
         ),
         "parameters": {"type": "object", "properties": {"issue": {"type": "string"}}, "required": ["issue"]},
@@ -198,6 +203,16 @@ TOOLS = [
             "names, booking ids or phone numbers."
         ),
         "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+    },
+    {
+        "name": "check_case_patterns",
+        "description": (
+            "Anonymous totals over all guests for one problem type: how many cases lately, how many were solved, urgent or "
+            "handed to a person. For your own judgement (e.g. whether to involve a team early). Contains no information "
+            "about any guest, flat or booking. Never quote the numbers."
+        ),
+        "parameters": {"type": "object", "properties": {"problem_type": {"type": "string", "enum": list(PLAYBOOKS)}},
+                       "required": ["problem_type"]},
     },
     {
         "name": "check_calendar",
@@ -375,8 +390,10 @@ def system_prompt(booking: dict[str, Any] | None, credit_cap: int, memory: str =
         + json.dumps(model_booking(booking), ensure_ascii=False)
         if booking else
         "CALLER ID: unknown number. Before you share or change anything, verify the caller: ask for the full name on "
-        "the booking and ONE of: the reservation id, the phone number or email on the booking, or the flat name and "
-        "arrival date. Then call lookup_booking with exactly what they said. Until it succeeds, give only general help."
+        "the booking and ONE of: the reservation id, the phone number or the email on the booking. Then call "
+        "lookup_booking with exactly what they said. Until it succeeds you know nothing about any booking: do not "
+        "confirm that a person, flat or stay exists, and give only general help. Danger comes first: for an emergency "
+        "help at once, without verification."
     )
     memory = security.scrub_text(memory, booking) if memory else memory
     return f"""VOICE: You are Mia, a woman in her thirties. Keep exactly the same calm, warm female voice and the same pitch in
@@ -531,6 +548,7 @@ class CallSession:
         self.strikes: dict[str, int] = {}        # flagged conduct per kind (manipulation, abuse, trolling)
         self.locked_down = False                 # after a manipulation attempt: no identity switch, no web search
         self.flags: list[str] = []
+        self.failed_lookups = 0                  # unsuccessful lookup_booking attempts (MAX_LOOKUPS per conversation)
         self.guest_language: str | None = None   # language Mia is speaking; starts as the booking's language
         self.last_frustration = 0.0
         self.last_applied_turn = 0
@@ -552,7 +570,6 @@ class CallSession:
         self.tool_calls = 0                        # budget per conversation
         self.turn_tool_calls = 0                   # budget per guest turn
         self.web_searches = 0
-        self.lookup_failures = 0
         self.stay_checks: dict[str, str] = {}      # kind -> value the guest was quoted by check_stay_change
         self.offer_turn: dict[str, int] = {}       # "service:<kind>" / "stay:<kind>" / "credit" -> caller turn when offered
         self.turn_answers: dict[int, dict[str, Any]] = {}   # Decision 1 answers per caller turn
@@ -799,9 +816,13 @@ class CallSession:
         """The guest's open case (shared with the back office), created once."""
         if self.ticket_id and any(t["id"] == self.ticket_id for t in self.tickets.open_cases(self.booking_code)):
             return self.ticket_id
-        self.ticket_id = await self.tickets.ensure_case(
-            self.booking_code, title=title, description=f"Opened on call {self.call_id}.\n{self.transcript_text(6)}",
-            resolution_path=path, priority=priority, status="in_progress")
+        fields = dict(title=title, description=f"Opened on call {self.call_id}.\n{self.transcript_text(6)}",
+                      resolution_path=path, priority=priority, status="in_progress")
+        if not self.booking:   # unknown callers never share a case with each other
+            t = await self.tickets.create_or_update_ticket(booking_code=self.booking_code, **fields)
+            self.ticket_id = t["id"]
+            return self.ticket_id
+        self.ticket_id = await self.tickets.ensure_case(self.booking_code, **fields)
         return self.ticket_id
 
     async def backoffice_update(self, text: str) -> None:
@@ -854,7 +875,7 @@ class CallSession:
             "output_audio_transcription": {},
             "tools": [{"function_declarations": TOOLS}],
         }
-        await self.send("status", state="connecting", call_id=self.call_id, booking=self.booking,
+        await self.send("status", state="connecting", call_id=self.call_id, booking=without_secrets(self.booking),
                         live_model=self.settings.live_model, decision_model=self.settings.decision_model)
         side_tasks: list[asyncio.Task] = []
         reconnects = 0
@@ -2171,17 +2192,17 @@ class CallSession:
         guard = self.stay_guard(name, args)
         if guard:
             return guard
-        if self.locked_down and name in ("lookup_booking", "web_search", "get_guest_history"):
+        if self.locked_down and name in ("lookup_booking", "web_search", "get_guest_history", "check_case_patterns"):
             return {"ok": False, "error": "Not available in this conversation. Help the guest with their own stay only."}
         if name == "lookup_booking":
             if self.booking and self.booking_code != "UNVERIFIED-CALLER":
                 # The one exception: the caller ID matched an old (past) stay of this person, and they are staying now
                 # under another booking of THEIR OWN (same name and the same email or phone): that one is theirs.
-                if self.booking_code.startswith("rsv-") and arbio_data.stay_phase(self.booking_code) == "past":
+                if (self.booking_code.startswith("rsv-") and arbio_data.stay_phase(self.booking_code) == "past"
+                        and self.failed_lookups < MAX_LOOKUPS):
                     found = self.tickets.verify_caller(
                         full_name=str(args.get("full_name") or "")[:120], reservation_id=str(args.get("reservation_id") or "")[:64],
-                        phone=str(args.get("phone") or "")[:40], email=str(args.get("email") or "")[:120],
-                        flat_name=str(args.get("flat_name") or "")[:120], arrival_date=str(args.get("arrival_date") or "")[:20])
+                        phone=str(args.get("phone") or "")[:40], email=str(args.get("email") or "")[:120])
                     same = found and found["booking_code"] != self.booking_code and security_same_person(found, self.booking)
                     if same:
                         self.booking = found
@@ -2195,21 +2216,20 @@ class CallSession:
                                             "check_in": found["check_in"], "check_out": found["check_out"],
                                             "booking_code": found["booking_code"]},
                                 "stay_status": arbio_data.stay_phase(found["booking_code"])}
+                    self.failed_lookups += 1
                 return {"ok": False, "error": "This conversation belongs to one booking. Information about other guests or bookings "
                                               "is never shared; the other guest must contact Arbio themselves."}
-            if self.lookup_failures >= 3:
+            if self.failed_lookups >= MAX_LOOKUPS:
                 return {"ok": False, "error": "Too many unsuccessful checks. Do not try again: offer general help, or ask the "
                                               "guest to use the link on their reservation page or write from the booking's email."}
             found = self.tickets.verify_caller(
                 full_name=str(args.get("full_name") or args.get("query") or "")[:120],
                 reservation_id=str(args.get("reservation_id") or "")[:64], phone=str(args.get("phone") or "")[:40],
-                email=str(args.get("email") or "")[:120], flat_name=str(args.get("flat_name") or "")[:120],
-                arrival_date=str(args.get("arrival_date") or "")[:20])
+                email=str(args.get("email") or "")[:120])
             if not found:
-                self.lookup_failures += 1
+                self.failed_lookups += 1
                 return {"ok": False, "error": "Could not verify the caller. Ask for the full name on the booking and one more "
-                                              "fact: the reservation id, the phone or email on the booking, or the flat name "
-                                              "and arrival date. Do not say which part did not match."}
+                                              "fact: the reservation id, or the phone or email on the booking. Do not say which part did not match."}
             self.booking = found
             self.adopt_open_case()
             if self.started.is_set() and self in ACTIVE_CALLS:
@@ -2337,6 +2357,9 @@ class CallSession:
             self.stay_checks.pop(kind, None)
             self.offer_turn.pop(f"stay:{kind}", None)
             return await self.book_stay_change(chk)
+        if name == "check_case_patterns":
+            from app.agent_insights import case_patterns
+            return await case_patterns(args.get("problem_type"))
         if name == "web_search":
             self.web_searches += 1
             if self.web_searches > LIMITS["web_search_per_conversation"]:

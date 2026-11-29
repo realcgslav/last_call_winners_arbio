@@ -3,8 +3,9 @@
   uvicorn app.main:app --reload --port 8000   then open the console URL printed at startup (/?token=...)
 
 Security model (see app/security.py and README "Security"):
-  - staff token for the ops console and every staff/ops endpoint and websocket,
-  - signed, expiring guest links bound to one booking for the guest page, its REST calls and its websockets.
+  - default deny: every path needs a staff session unless app.security.may_access opens it,
+  - staff log in at /login (or open /?token=<ARBIO_STAFF_TOKEN> once) and get a server-side session cookie,
+  - signed, expiring guest links (/guest#t=...) bound to one booking for the guest page, its REST calls and websockets.
 """
 
 from __future__ import annotations
@@ -17,12 +18,12 @@ import time
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app import security
+from app import mcp_client, security
 from app.config import get_settings
 from app.decision_engine import ArbioDecisionEngine
 from app.live_agent import CallSession
@@ -45,7 +46,6 @@ worker = CaseWorker(settings, tickets, engine)
 replay = Replay(tickets, worker, engine)
 app = FastAPI(title="Arbio Voice Support", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
-
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ws: wss:; media-src 'self' blob:; "
        "worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
@@ -67,19 +67,24 @@ def _bearer(headers: Any) -> str:
 
 
 def staff_from(headers: Any, cookies: dict[str, str], query: dict[str, str] | None = None) -> str | None:
-    """'bearer' | 'cookie' | 'query' when the request carries the staff token, else None."""
+    """'bearer' | 'cookie' | 'query' when the request carries staff credentials, else None.
+    The cookie holds a server-side session id (never the secret); bearer/query carry the secret (scripts only)."""
     if security.is_staff_token(_bearer(headers)):
         return "bearer"
-    if security.is_staff_token(cookies.get(security.STAFF_COOKIE)):
+    if security.is_staff_session(cookies.get(security.STAFF_COOKIE)):
         return "cookie"
     if query is not None and security.is_staff_token(query.get("token")):
         return "query"
     return None
 
 
-def guest_from(headers: Any, query: dict[str, str]) -> str | None:
-    """The booking a valid guest link token is bound to (header X-Guest-Token, Bearer, or ?t= / ?token=)."""
-    for cand in (headers.get("x-guest-token"), _bearer(headers), query.get("t"), query.get("token")):
+def guest_from(headers: Any, query: dict[str, str], cookies: dict[str, str] | None = None, *,
+               staff: bool = False) -> str | None:
+    """The booking a valid guest link token is bound to. An explicit token (header X-Guest-Token, ?t= / ?token=)
+    always counts; the guest cookie only when the request is not a staff one, so a staff console that once opened
+    a guest page keeps acting as staff."""
+    for cand in (headers.get("x-guest-token"), query.get("t"), query.get("token"),
+                 None if staff else _bearer(headers), None if staff or cookies is None else cookies.get(security.GUEST_COOKIE)):
         b = security.verify_guest_token(cand) if cand else None
         if b:
             return b
@@ -90,10 +95,7 @@ def require_staff(request: Request) -> str:
     how = staff_from(request.headers, request.cookies)
     if not how:
         raise HTTPException(401, "Staff authentication required")
-    if how == "cookie" and request.method not in ("GET", "HEAD") and not security.same_origin(
-            request.headers.get("origin"), request.headers.get("host")):
-        raise HTTPException(403, "Cross-site request refused")
-    return how
+    return how   # cross-site writes are refused for every request in SecurityMiddleware
 
 
 class Access:
@@ -102,7 +104,8 @@ class Access:
 
 
 def access(request: Request) -> Access:
-    return Access(bool(staff_from(request.headers, request.cookies)), guest_from(request.headers, dict(request.query_params)))
+    staff = bool(staff_from(request.headers, request.cookies))
+    return Access(staff, guest_from(request.headers, dict(request.query_params), request.cookies, staff=staff))
 
 
 def booking_access(booking_code: str, a: Access) -> str:
@@ -117,6 +120,10 @@ def booking_access(booking_code: str, a: Access) -> str:
 
 
 # ---------------------------------------------------------------- middleware: body size, rate limit, headers
+
+def _GUEST_SCOPED(path: str) -> bool:
+    return path.startswith(("/api/guest/", "/api/messages/"))
+
 
 class SecurityMiddleware:
     def __init__(self, inner) -> None:
@@ -140,17 +147,36 @@ class SecurityMiddleware:
                 return await reply(413, "Request body too large")
         except ValueError:
             return await reply(400, "Bad Content-Length")
+        method = scope.get("method", "GET")
+        if method not in ("GET", "HEAD", "OPTIONS") and not security.same_origin(headers.get("origin"), headers.get("host")):
+            return await reply(403, "Cross-site request refused")   # another site open in the same browser
+        from http.cookies import SimpleCookie
+        from urllib.parse import parse_qsl
+        ck = SimpleCookie()
+        try:
+            ck.load(headers.get("cookie", ""))
+        except Exception:
+            pass
+        cookies = {k: m.value for k, m in ck.items()}
+        query = dict(parse_qsl(scope.get("query_string", b"").decode(errors="replace")))
+        is_staff = bool(staff_from(headers, cookies))
+        guest = guest_from(headers, query, cookies, staff=is_staff)
         if path.startswith("/api/"):
-            from http.cookies import SimpleCookie
-            ck = SimpleCookie()
-            try:
-                ck.load(headers.get("cookie", ""))
-            except Exception:
-                pass
-            is_staff = staff_from(headers, {k: m.value for k, m in ck.items()})
             ip = (scope.get("client") or ("?", 0))[0]
             if not is_staff and not security.REST_LIMIT.hit(ip):
                 return await reply(429, "Too many requests, slow down")
+        # Default deny: a new endpoint is staff-only until app.security.may_access opens it.
+        if not security.may_access(path, staff=is_staff, guest=guest) and not (path == "/" and "token" in query):
+            if path in security.STAFF_PAGES:
+                loc = f"/login?next={path}".encode()
+                await send({"type": "http.response.start", "status": 303,
+                            "headers": [(b"location", loc), (b"content-length", b"0")] + SECURITY_HEADERS})
+                return await send({"type": "http.response.body", "body": b""})
+            if path.startswith("/static/"):
+                return await reply(404, "Not Found")
+            if guest and _GUEST_SCOPED(path):
+                return await reply(403, "This link is for another reservation")
+            return await reply(401, "Login required")
 
         seen = {"n": 0}
 
@@ -194,7 +220,7 @@ async def announce_console() -> None:
         print(f"[security] ARBIO_STAFF_TOKEN not set: generated one for this run.\n"
               f"[security] Ops console: {base}/?token={security.STAFF_TOKEN}", flush=True)
     else:
-        print(f"[security] Ops console: {base}/?token=<ARBIO_STAFF_TOKEN from .env>", flush=True)
+        print(f"[security] Ops console: {base}/login (staff secret = ARBIO_STAFF_TOKEN from .env)", flush=True)
 
 
 @app.on_event("startup")
@@ -251,40 +277,111 @@ def _page(title: str, text: str, status: int = 401) -> HTMLResponse:
         f"padding:0 16px'><h1 style='font-weight:500'>{escape(title)}</h1><p>{escape(text)}</p></body>", status_code=status)
 
 
+def _cookie(request: Request, response: Response, name: str, value: str, seconds: int) -> None:
+    response.set_cookie(name, value, max_age=max(1, int(seconds)), httponly=True, samesite="strict",
+                        secure=request.url.scheme == "https", path="/")
+
+
+def _client(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
 @app.get("/")
 def index(request: Request, token: str | None = None):
     if token is not None:
-        if not security.is_staff_token(token):
-            return _page("Arbio Guest Line", "That console link is not valid.")
-        # Move the token into an HttpOnly, SameSite=Strict cookie and drop it from the address bar (and history).
+        # One-time bootstrap link: the secret becomes a server-side session cookie and leaves the address bar.
+        sid = security.staff_login(token, _client(request))
+        if not sid:
+            return _page("Arbio Guest Line", "That console link is not valid (or too many attempts: wait a minute).")
         r = RedirectResponse("/", status_code=303)
-        r.set_cookie(security.STAFF_COOKIE, security.STAFF_TOKEN, httponly=True, samesite="strict",
-                     secure=request.url.scheme == "https", max_age=12 * 3600, path="/")
+        _cookie(request, r, security.STAFF_COOKIE, sid, security.STAFF_SESSION_HOURS * 3600)
         return r
     if not staff_from(request.headers, request.cookies):
-        return _page("Arbio Guest Line", "Staff only. Open the console link printed by the server at startup (/?token=...).")
+        return RedirectResponse("/login?next=/", status_code=303)
     return FileResponse(STATIC / "index.html")
 
 
+@app.get("/login")
+def login_page() -> FileResponse:
+    return FileResponse(STATIC / "login.html")
+
+
+class Login(BaseModel):
+    password: str = Field(..., min_length=1, max_length=512)
+
+
+@app.post("/api/login")
+def api_login(body: Login, request: Request, response: Response) -> dict:
+    client = _client(request)
+    sid = security.staff_login(body.password, client)
+    if not sid:
+        if security.login_locked(client):
+            raise HTTPException(429, "Too many attempts. Try again in a minute.")
+        raise HTTPException(401, "Wrong password.")
+    _cookie(request, response, security.STAFF_COOKIE, sid, security.STAFF_SESSION_HOURS * 3600)
+    return {"ok": True}
+
+
+def _logout(request: Request, response: Response) -> None:
+    security.staff_logout(request.cookies.get(security.STAFF_COOKIE))
+    response.delete_cookie(security.STAFF_COOKIE, path="/")
+    response.delete_cookie(security.GUEST_COOKIE, path="/")
+
+
+@app.post("/api/logout")
+def api_logout(request: Request, response: Response) -> dict:
+    _logout(request, response)
+    return {"ok": True}
+
+
 @app.get("/logout")
-def logout() -> RedirectResponse:
-    r = RedirectResponse("/", status_code=303)
-    r.delete_cookie(security.STAFF_COOKIE, path="/")
+def logout(request: Request) -> RedirectResponse:
+    r = RedirectResponse("/login", status_code=303)
+    _logout(request, r)
     return r
+
+
+@app.get("/api/me")
+def me(a: Access = Depends(access)) -> dict:
+    return {"staff": a.staff, "guest": a.booking}
+
+
+class GuestSession(BaseModel):
+    token: str = Field(..., min_length=10, max_length=400)
+
+
+@app.post("/api/guest-session")
+def guest_session(body: GuestSession, request: Request, response: Response) -> dict:
+    """The guest page swaps the token from the link's #fragment for an HttpOnly cookie (expires with the token)."""
+    code = security.verify_guest_token(body.token)
+    if not code:
+        raise HTTPException(401, "This link is not valid any more.")
+    exp = security.guest_token_expiry(body.token) or 0
+    _cookie(request, response, security.GUEST_COOKIE, body.token.strip(), exp - time.time())
+    return {"booking_code": code, "expires_at": exp}
 
 
 @app.get("/analytics")
 def analytics_page(request: Request):
     if not staff_from(request.headers, request.cookies):
-        return _page("Mia analytics", "Staff only. Open the ops console link first.")
+        return RedirectResponse("/login?next=/analytics", status_code=303)
     return FileResponse(STATIC / "analytics.html")
 
 
 @app.get("/guest")
 def guest_page(request: Request, a: Access = Depends(access)):
-    if not a.booking and not a.staff:
-        return _page("Arbio", "This reservation link is not valid or has expired. Please use the latest link from your "
-                     "booking confirmation, or contact Arbio.")
+    """Open to everyone: the token of a /guest#t=... link is in the fragment, which only the page itself can read.
+    The page holds no data; every API call and websocket it makes checks the guest's own token. A legacy
+    /guest?t=... link is moved into the cookie and dropped from the address bar."""
+    t = request.query_params.get("t")
+    if t:
+        code = security.verify_guest_token(t)
+        if not code:
+            return _page("Arbio", "This reservation link is not valid or has expired. Please use the latest link from "
+                         "your booking confirmation, or contact Arbio.")
+        r = RedirectResponse("/guest", status_code=303)
+        _cookie(request, r, security.GUEST_COOKIE, t, (security.guest_token_expiry(t) or 0) - time.time())
+        return r
     return FileResponse(STATIC / "guest.html")
 
 
@@ -392,14 +489,20 @@ def guest_link(body: GuestLinkRequest, request: Request, _: str = Depends(requir
         raise HTTPException(404, "Reservation not found")
     tok = security.mint_guest_token(b["booking_code"], body.ttl_hours)
     base = str(request.base_url).rstrip("/")
-    return {"booking_code": b["booking_code"], "token": tok, "url": f"{base}/guest?t={tok}",
+    return {"booking_code": b["booking_code"], "token": tok, "url": f"{base}/guest#t={tok}", "path": f"/guest#t={tok}",
             "expires_at": security.guest_token_expiry(tok)}
 
 
+BOOKING_LIST_KEYS = ("booking_code", "guest_name", "flat_name", "guest_phone", "city", "check_in", "check_out", "guest_tier")
+
+
 @app.get("/api/bookings", dependencies=[Depends(require_staff)])
-def bookings() -> list[dict]:
-    """For the console's simulated caller ID. Door codes never leave the server."""
-    return [security.public_booking(b, staff=True) for b in tickets.list_bookings()]
+def bookings(full: int = 0) -> list[dict]:
+    """For the console's simulated caller ID: only what the caller list needs (no wifi, emails or codes).
+    full=1 (staff scripts such as the swarm checks) adds the rest of the staff view; door codes never leave the server."""
+    if full:
+        return [security.public_booking(b, staff=True) for b in tickets.list_bookings()]
+    return [{k: b.get(k) for k in BOOKING_LIST_KEYS} for b in tickets.list_bookings()]
 
 
 @app.get("/api/tickets", dependencies=[Depends(require_staff)])
@@ -440,7 +543,7 @@ async def analytics() -> dict:
         return {"enabled": False, "hint": "Set CLICKHOUSE_HOST (and the other CLICKHOUSE_* values) in .env"}
     if _analytics_cache["data"] is not None and time.monotonic() - _analytics_cache["at"] < 5:
         return _analytics_cache["data"]
-    data = await asyncio.to_thread(clickhouse.analytics)
+    data = await clickhouse.analytics()
     _analytics_cache.update(at=time.monotonic(), data=data)
     return data
 
@@ -456,6 +559,25 @@ async def analytics_reload() -> dict:
         return {"tables": await asyncio.to_thread(clickhouse.load_data_pack)}
     except Exception as exc:
         raise HTTPException(502, f"ClickHouse reload failed (ref {security.log_exception('analytics reload', exc)})")
+
+
+@app.on_event("startup")
+async def start_mcp() -> None:
+    """Connects Tavily's MCP server in the background (only when configured), so the first search in a call is fast.
+    ClickHouse's MCP servers are started by app.analytics once the database exists."""
+    if mcp_client.tavily_configured():
+        app.state.mcp_warm_up = asyncio.create_task(mcp_client.warm_up(mcp_client.tavily))
+
+
+@app.on_event("shutdown")
+async def stop_mcp() -> None:
+    await asyncio.gather(*(c.close() for c in mcp_client.CONNECTIONS), return_exceptions=True)
+
+
+@app.get("/api/mcp", dependencies=[Depends(require_staff)])
+def mcp_status() -> dict:
+    """Which MCP servers are connected, and the tools they offer (errors are scrubbed of secrets)."""
+    return {c.name: c.status() for c in mcp_client.CONNECTIONS}
 
 
 # ---------- Day replay + case worker ----------
@@ -604,9 +726,10 @@ async def ops_socket(ws: WebSocket) -> None:
 async def guest_socket(ws: WebSocket) -> None:
     """The guest page's own live feed, filtered on the server: only this booking's messages ever reach it."""
     q_params = dict(ws.query_params)
-    booking = guest_from(ws.headers, q_params)
-    if not booking and staff_from(ws.headers, ws.cookies, q_params) and q_params.get("booking"):
-        booking = q_params["booking"]
+    staff = bool(staff_from(ws.headers, ws.cookies, q_params))
+    booking = guest_from(ws.headers, q_params, ws.cookies, staff=staff)
+    if not booking and staff and q_params.get("booking"):
+        booking = q_params["booking"][:64]
     if not booking or not _ws_origin_ok(ws):
         await ws.close(code=4401)
         return
@@ -635,8 +758,9 @@ async def guest_socket(ws: WebSocket) -> None:
 async def call_socket(ws: WebSocket, booking: str | None = None, issue: str | None = None, mode: str = "voice",
                       opening: str | None = None, standby: int = 0) -> None:
     q_params = dict(ws.query_params)
-    guest_booking = guest_from(ws.headers, q_params)
-    staff = bool(staff_from(ws.headers, ws.cookies, q_params)) and not guest_booking
+    is_staff = bool(staff_from(ws.headers, ws.cookies, q_params))
+    guest_booking = guest_from(ws.headers, q_params, ws.cookies, staff=is_staff)
+    staff = is_staff and not guest_booking
     if not _ws_origin_ok(ws) or not (staff or guest_booking):
         await ws.close(code=4401)
         return

@@ -1,8 +1,18 @@
-google-genai>=3.5.0
-fastapi>=0.115.0
-uvicorn[standard]>=0.34.0
-pydantic>=2.10.0
-python-dotenv>=1.0.0
-pytest>=8.3.0
-httpx>=0.28.0
-clickhouse-connect>=0.8.0
+# Pinned to tested versions without known vulnerabilities (checked with pip-audit). Update deliberately, re-run the tests.
+google-genai==3.6.1
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn[standard]==0.54.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+httpx==0.29.0
+h11==0.16.0
+anyio==4.16.0
+websockets==17.4
+clickhouse-connect==1.13.0
+# MCP client. v2 has a different client API, so stay on the v1 line.
+mcp==1.30.0
+# Runs the ClickHouse MCP server in its own environment
+uv==0.13.10
+# tests
+pytest==9.2.0

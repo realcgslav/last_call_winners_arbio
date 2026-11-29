@@ -146,6 +146,95 @@ UNVERIFIED_CALLER: dict[str, Any] = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Other guests' details are removed from everything Mia reads, so she cannot repeat what she never saw.
+# ---------------------------------------------------------------------------
+
+_RSV_RE = re.compile(r"rsv-[0-9a-f]{12}")
+
+
+def _any_of(parts: set[str]) -> str:
+    return "|".join(sorted(parts, key=len, reverse=True)) or r"(?!)"
+
+
+def _name_pattern(words: list[str]) -> str:
+    return r"\s+".join(re.escape(w) for w in words)
+
+
+def _phone_pattern(phone: str) -> str:
+    return r"[\s\-/().]*".join(re.sub(r"\D", "", phone)[-8:])   # the end, so +49 176..., 0049 176... and 0176... all match
+
+
+@lru_cache(maxsize=1)
+def _guest_patterns() -> dict[str, re.Pattern[str]]:
+    pack = _pack()
+    team = {w for p in pack["people"] for w in re.findall(r"\w+", p["name"].lower())}
+    names, surnames, emails, phones = set(), set(), set(), set()
+    for r in pack["reservations"]:
+        g = r["guest"]
+        words = (g.get("fullName") or "").split()
+        if len(words) >= 2:
+            names.add(_name_pattern(words))
+            if words[-1].lower() not in team:   # a technician with the same surname must stay readable
+                surnames.add(re.escape(words[-1]))
+        if g.get("email"):
+            emails.add(re.escape(g["email"]))
+        if len(re.sub(r"\D", "", g.get("phone") or "")) >= 8:
+            phones.add(_phone_pattern(g["phone"]))
+    return {
+        "name": re.compile(rf"\b(?:{_any_of(names)})\b", re.I),
+        "surname": re.compile(rf"\b((?:Herrn?|Frau|Familie|Family|Mr\.?|Mrs\.?|Ms\.?|Gast|[Gg]uest)\s+)({_any_of(surnames)})\b"),
+        "email": re.compile(rf"(?:{_any_of(emails)})", re.I),
+        "phone": re.compile(rf"\+?(?:\d[\s\-/().]*){{0,7}}(?:{_any_of(phones)})(?!\d)"),
+    }
+
+
+def redact_other_guests(value: Any, booking_code: str) -> Any:
+    """Replaces other guests' names, contacts and reservation ids in text, also inside lists and dicts."""
+    r = _reservation(booking_code)
+    g = r["guest"] if r else {}
+    own_name = " ".join((g.get("fullName") or "").lower().split())
+    own_surname = own_name.split()[-1] if own_name else ""
+    own_email = (g.get("email") or "").lower()
+    own_phone = re.sub(r"\D", "", g.get("phone") or "")
+    p = _guest_patterns()
+
+    def clean(text: str) -> str:
+        text = _RSV_RE.sub(lambda m: m[0] if m[0] == booking_code else "[another booking]", text)
+        text = p["email"].sub(lambda m: m[0] if m[0].lower() == own_email else "[contact removed]", text)
+        text = p["phone"].sub(lambda m: m[0] if len(own_phone) >= 8 and re.sub(r"\D", "", m[0])[-8:] == own_phone[-8:] else "[contact removed]", text)
+        text = p["name"].sub(lambda m: m[0] if " ".join(m[0].lower().split()) == own_name else "another guest", text)
+        return p["surname"].sub(lambda m: m[0] if m[2].lower() == own_surname else "another guest", text)
+
+    def walk(v: Any) -> Any:
+        if isinstance(v, str):
+            return clean(v)
+        if isinstance(v, list):
+            return [walk(x) for x in v]
+        if isinstance(v, dict):
+            return {k: walk(x) for k, x in v.items()}
+        return v
+
+    return walk(value)
+
+
+ISSUE_TOPICS: dict[str, tuple[str, ...]] = {   # word beginnings, in the languages guests write
+    "heating": ("heat", "heiz", "radiator", "boiler", "therme", "cold", "kalt", "ogrzew", "grzejnik", "zimno", "chauff", "froid",
+                "calef", "riscald", "fredd"),
+    "water": ("water", "wasser", "warmwasser", "shower", "dusch", "leak", "woda", "wody", "eau", "douche", "agua", "acqua"),
+    "power": ("power", "strom", "electric", "elektri", "fuse", "sicherung", "prąd", "électr", "eléctr", "elettr"),
+    "internet": ("wifi", "wlan", "internet", "router"),
+    "access": ("door", "tür", "haustür", "lock", "schloss", "code", "keypad", "schlüssel", "intercom", "drzwi", "porte", "puerta", "porta"),
+    "lift": ("lift", "elevator", "aufzug", "winda", "ascenseur", "ascensor"),
+    "noise": ("noise", "noisy", "loud", "lärm", "laut", "party", "hałas", "bruit", "ruido", "rumore"),
+}
+
+
+def issue_topics(text: str) -> set[str]:
+    words = re.findall(r"\w+", (text or "").lower().replace("wi-fi", "wifi"))
+    return {topic for topic, stems in ISSUE_TOPICS.items() if any(w.startswith(stems) for w in words)}
+
+
 def _words(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-zäöüß0-9]{3,}", (text or "").lower())}
 
@@ -185,12 +274,13 @@ def flat_context(booking_code: str, issue: str = "") -> dict[str, Any]:
         scored.append((overlap, rev["createdAt"], rev))
     scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
     knowledge = [
-        {"title": rev["title"], "written": rev["createdAt"][:10], "body": rev["bodyMarkdown"][:700]}
+        {"title": rev["title"], "written": rev["createdAt"][:10],
+         "body": redact_other_guests(rev["bodyMarkdown"], booking_code)[:700]}   # before cutting, so no half name is left
         for overlap, _, rev in scored[:3] if overlap or not issue
     ]
     faqs = [f for n in chain for f in ((n.get("operationalInfo") or {}).get("faqs") or [])]
     faqs = [f for f in faqs if not q or q & _words(f.get("title", "") + " " + f.get("description", ""))][:4]
-    return {
+    return redact_other_guests({
         "ok": True,
         "flat": prof["name"],
         "technical": prof.get("technical"),
@@ -200,7 +290,7 @@ def flat_context(booking_code: str, issue: str = "") -> dict[str, Any]:
         "faqs": faqs,
         "knowledge_notes": knowledge,
         "caution": "Knowledge notes are written by colleagues and may be outdated. Prefer unit data when they disagree.",
-    }
+    }, booking_code)
 
 
 # ---------------------------------------------------------------------------
@@ -284,30 +374,6 @@ def flat_context_plus(booking_code: str, issue: str = "") -> dict[str, Any]:
     return ctx
 
 
-REPORT_TOPICS = {
-    "no heating": r"heiz|heating|heater|radiator|cold flat|kalt in der|chauffage|ogrzewan|kaloryfer|calefacci",
-    "no hot water": r"warm ?wasser|hot water|kein warmes|eau chaude|ciepłej wody|ciepla woda|agua caliente|boiler|therme",
-    "a water problem": r"\bwasser\b|\bwater\b|leak|undicht|tropf|flood|rohr|pipe",
-    "a power problem": r"strom|power|electric|sicherung|fuse|blackout|\blight",
-    "an internet problem": r"wifi|wi-fi|wlan|internet|router|online",
-    "a door or access problem": r"door|tür|tuer|schloss|lock|code|key|schlüssel|eingang|entrance",
-    "noise": r"noise|lärm|laerm|loud|laut|music|musik|party",
-    "a lift problem": r"lift|elevator|aufzug|fahrstuhl",
-    "a smell or gas concern": r"smell|geruch|gas\b|stinkt|riecht",
-    "a cleanliness problem": r"dirty|schmutz|dreck|clean|sauber|putz|insect|bug|ungeziefer|cockroach|mouse|maus",
-}
-_TOPIC_RES = {k: re.compile(v, re.I) for k, v in REPORT_TOPICS.items()}
-TOPIC_WORDS = {"heating", "heizung", "water", "wasser", "strom", "power", "wifi", "wlan", "internet", "door", "noise", "lift"}
-
-
-def report_topics(text: str) -> list[str]:
-    """What kind of problem a message is about, as fixed labels (so no guest text leaves the guest's own context)."""
-    found = [k for k, rx in _TOPIC_RES.items() if rx.search(text or "")]
-    if "no hot water" in found and "a water problem" in found:
-        found.remove("a water problem")
-    return found[:3]
-
-
 def wider_problem(booking_code: str, issue: str = "") -> dict[str, Any]:
     """Is it only this flat, the whole building, or something outside (provider, building management)?"""
     pack, extra = _pack(), _extra()
@@ -323,51 +389,48 @@ def wider_problem(booking_code: str, issue: str = "") -> dict[str, Any]:
     unit_ids = {u["resourceId"] for u in same_property}
     res_unit = {x["resourceId"]: x["unitResourceId"] for x in pack["reservations"]}
     since = SNAPSHOT - timedelta(hours=36)
-    q = _words(issue)
+    topics = issue_topics(issue)
+    building_ids = {u["resourceId"] for u in same_building}
 
-    # Other guests' messages are summarised in code: where, when and what kind of problem. Never names, flats or text.
-    neighbour_reports = []
+    # Only how many flats report the same thing: never what another guest wrote, or which flat it was.
+    reporting: set[str] = set()
     for c in extra["conversations"]:
         u_id = res_unit.get(c["reservationResourceId"])
-        if u_id not in unit_ids:
+        if u_id not in unit_ids or c["reservationResourceId"] == booking_code:
             continue
-        for m in c["messages"]:
-            if not m["isIncoming"]:
-                continue
-            t = datetime.fromisoformat(m["date"])
-            if since <= t <= SNAPSHOT:
-                same_b = any(u["resourceId"] == u_id for u in same_building)
-                topics = report_topics(m["body"])
-                where = "the same building" if same_b else "the same property"
-                when = ("today" if t.date() == SNAPSHOT.date() else "yesterday") + f" at {m['date'][11:16]}"
-                neighbour_reports.append({
-                    "report": f"another guest in {where} reported {' and '.join(topics) if topics else 'a different problem'} {when}",
-                    "same_building": same_b, "topics": topics, "at": m["date"][5:16],
-                    "matches_issue": bool(set(topics) & set(report_topics(issue))) or bool(q & _words(m["body"]) & TOPIC_WORDS),
-                })
+        if any(m["isIncoming"] and since <= datetime.fromisoformat(m["date"]) <= SNAPSHOT and topics & issue_topics(m["body"])
+               for m in c["messages"]):
+            reporting.add(u_id)
+    neighbour_reports = {
+        "topics": sorted(topics) or "not recognised: describe the issue as heating, water, power, internet, access, lift or noise",
+        "flats_same_building": len(reporting & building_ids),
+        "flats_elsewhere_on_the_property": len(reporting - building_ids),
+        "period": "last 36 hours",
+    }
     street = (addr.get("street") or "").lower()
     names = {prop["profile"].get("name", "").lower(), street}
     from app.security import scrub_text
     emails = [
-        {"from": scrub_text(e["from"]["name"]), "received": e["receivedAt"][:16], "subject": scrub_text(e["subject"]),
-         "body": scrub_text(e["body"][:500])}
+        {"from": scrub_text(redact_other_guests(e["from"]["name"], booking_code)), "received": e["receivedAt"][:16],
+         "subject": scrub_text(redact_other_guests(e["subject"], booking_code)),
+         "body": scrub_text(redact_other_guests(e["body"], booking_code))[:500]}   # redacted before cutting
         for e in extra["emails"]
         if any(n and n in (e["subject"] + " " + e["body"]).lower() for n in names)
     ]
     jobs = [
-        {"flat": pack["units_by_id"][j["unitResourceId"]]["profile"]["name"], "job": j["name"], "department": j["department"],
+        {"where": "same building" if j["unitResourceId"] in building_ids else "same property", "job": j["name"], "department": j["department"],
          "scheduled": j["scheduledDate"], "status": j["status"], "notes": j.get("notes")}
         for j in pack["cleaning_and_repairs"]
         if j["unitResourceId"] in unit_ids and j["department"] == "maintenance"
         and (j["status"] == "not_started" or j["scheduledDate"] >= (SNAPSHOT - timedelta(days=10)).date().isoformat())
     ]
     notes = [n["operationalInfo"]["notes"] for n in (building, prop) if n and (n.get("operationalInfo") or {}).get("notes")]
-    return {
+    return redact_other_guests({
         "ok": True,
         "address_area": f"{addr.get('zipCode', '')} {addr.get('city', '')}".strip(),
         "building_notes": notes,
-        "other_flats_same_building": [u["profile"]["name"] for u in same_building],
-        "reports_from_other_guests_nearby": neighbour_reports[:8],
+        "other_flats_same_building": len(same_building),
+        "other_flats_reporting_the_same": neighbour_reports,
         "ops_mailbox_mentions": emails,
         "recent_or_open_repairs_nearby": jobs[:8],
         "hint": (
@@ -375,7 +438,7 @@ def wider_problem(booking_code: str, issue: str = "") -> dict[str, Any]:
             "then the building management or provider must fix it and Arbio staff must not touch central systems. "
             "For outages outside the building use web_search (area, provider, 'Störung'). Never reveal other guests' details."
         ),
-    }
+    }, booking_code)
 
 
 def calendar(booking_code: str, days: int = 14) -> dict[str, Any]:
@@ -390,7 +453,9 @@ def calendar(booking_code: str, days: int = 14) -> dict[str, Any]:
         ({"arrival": f"{x['arrivalDate']} {x.get('checkInTime') or ''}".strip(),
           "departure": f"{x['departureDate']} {x.get('checkOutTime') or ''}".strip(),
           "who": "the caller" if x["resourceId"] == booking_code else "another guest",
-          "is_caller": x["resourceId"] == booking_code}
+          "is_caller": x["resourceId"] == booking_code,
+          **({"guests": x["guest"]["composition"]["numberOfGuests"], "state": x["lifecycleState"]}
+             if x["resourceId"] == booking_code else {})}
          for x in pack["reservations"]
          if x["unitResourceId"] == uid and x["lifecycleState"] in ACTIVE_STATES
          and x["departureDate"] >= start and x["arrivalDate"] <= end),
@@ -403,7 +468,8 @@ def calendar(booking_code: str, days: int = 14) -> dict[str, Any]:
         for j in pack["cleaning_and_repairs"]
         if j["unitResourceId"] == uid and start <= j["scheduledDate"] <= end
     ]
-    return {"ok": True, "flat": pack["units_by_id"][uid]["profile"]["name"], "stays": stays, "jobs": cleanings,
+    return {"ok": True, "flat": pack["units_by_id"][uid]["profile"]["name"], "stays": stays,
+            "jobs": redact_other_guests(cleanings, booking_code),
             "rule": "Never promise late check-out, early check-in or an extension before the next stay and the cleaning allow it; "
                     "the cleaning partner and Guest Communication confirm."}
 
@@ -560,10 +626,12 @@ PROMISE_RE = re.compile(
 
 def _same_guest(r: dict[str, Any]) -> list[dict[str, Any]]:
     g = r["guest"]
-    email, name = (g.get("email") or "").lower(), (g.get("fullName") or "").lower()
+    email, name, phone = (g.get("email") or "").lower(), (g.get("fullName") or "").lower(), g.get("phone")
+    # Same name without a phone number on both sides is not proof of the same person.
     return [x for x in _pack()["reservations"]
-            if (email and (x["guest"].get("email") or "").lower() == email)
-            or (x["guest"].get("fullName") or "").lower() == name and x["guest"].get("phone") == g.get("phone")]
+            if x["resourceId"] == r["resourceId"]
+            or (email and (x["guest"].get("email") or "").lower() == email)
+            or (name and phone and (x["guest"].get("fullName") or "").lower() == name and x["guest"].get("phone") == phone)]
 
 
 def guest_history(booking_code: str, limit: int = 40) -> dict[str, Any]:

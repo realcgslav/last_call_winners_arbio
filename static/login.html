@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbio · Staff login</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #eef1f0; color: #17201e; font: 15px/1.45 system-ui, sans-serif; }
+  form { background: #fff; border: 1px solid #d3dbd8; border-radius: 10px; padding: 24px; width: min(340px, 90vw); display: grid; gap: 12px; }
+  h1 { margin: 0; font-size: 19px; }
+  input, button { font: inherit; padding: 9px 11px; border-radius: 6px; border: 1px solid #d3dbd8; }
+  button { background: #0b6e69; color: #fff; border-color: #0b6e69; font-weight: 600; cursor: pointer; }
+  .err { color: #c53030; min-height: 20px; margin: 0; font-size: 13px; }
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Arbio staff login</h1>
+  <label for="p">Password</label>
+  <input id="p" type="password" autocomplete="current-password" required autofocus>
+  <button type="submit">Log in</button>
+  <p class="err" id="e" role="alert"></p>
+</form>
+<script>
+const next = new URLSearchParams(location.search).get("next");
+document.getElementById("f").onsubmit = async e => {
+  e.preventDefault();
+  const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: document.getElementById("p").value }) });
+  if (res.ok) location.href = ["/", "/analytics", "/guest"].includes(next) ? next : "/";
+  else document.getElementById("e").textContent = (await res.json()).detail || "Login failed";
+};
+</script>
+</body>
+</html>

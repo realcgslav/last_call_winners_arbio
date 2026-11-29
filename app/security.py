@@ -1,12 +1,19 @@
-"""Security plumbing: staff token, signed guest links, rate and session limits, redaction of codes and third-party data.
+"""Security plumbing: who may see what (staff sessions, signed guest links, default-deny path rules), rate and session
+limits, redaction of codes and third-party data. This is the ONLY auth module (the earlier app/auth.py was merged here).
 
 Authentication model
-  - Staff (ops console, every staff/ops endpoint, /ws/ops, replay, analytics, schedule, clear):
-    ARBIO_STAFF_TOKEN (random at startup when unset; the console URL with it is printed once).
-    Accepted as `Authorization: Bearer <token>`, as the HttpOnly SameSite=Strict cookie `arbio_staff` (set when the
-    console is opened with `/?token=<token>`), or as the `token` query parameter on websockets. Constant-time compare.
-  - Guests: an HMAC-SHA256 signed, expiring link token bound to ONE booking (secret ARBIO_LINK_SECRET, random at
-    startup when unset). The server derives the booking from the token; a guest can never pass another booking id.
+  - Staff (ops console, analytics, every staff/ops endpoint, /ws/ops, replay, schedule, clear, MCP status):
+    one secret, ARBIO_STAFF_TOKEN (ARBIO_STAFF_PASSWORD is accepted as an alias; random at startup when both are
+    unset, and the console URL with it is printed once). It is exchanged for a random, server-side, revocable
+    12 h session in the HttpOnly SameSite=Strict cookie `arbio_staff`, either on the login page (/login, POST
+    /api/login) or by opening /?token=<secret> once. The cookie never holds the secret itself. Wrong secrets are
+    locked out per client (5 per minute). Scripts send `Authorization: Bearer <secret>` (or `?token=` on websockets).
+  - Guests: an HMAC-SHA256 signed, expiring (72 h) link token bound to ONE booking (secret ARBIO_LINK_SECRET).
+    Links are /guest#t=<token>: the token sits in the fragment, so it never reaches server logs or a Referer. The
+    page swaps it for the HttpOnly cookie `arbio_guest` (POST /api/guest-session). Scripts may send it as the
+    `X-Guest-Token` header or `?t=`. The server derives the booking from the token; a guest can never pass another id.
+  - Everything is refused by default (may_access): only PUBLIC paths are open, a guest reaches only the paths of
+    their own booking, every other path needs staff. A new endpoint is therefore staff-only until opened here.
 
   python -m app.security guest-link rsv-3eeb36b503f1 [--token]   prints a guest link (needs ARBIO_LINK_SECRET in .env)
 """
@@ -83,9 +90,23 @@ def _secret(name: str) -> str:
     return v
 
 
-STAFF_TOKEN = _secret("ARBIO_STAFF_TOKEN")
+def _staff_secret() -> str:
+    for name in ("ARBIO_STAFF_TOKEN", "ARBIO_STAFF_PASSWORD"):   # the password name is an alias for the same secret
+        v = os.getenv(name, "").strip()
+        if v:
+            _generated["ARBIO_STAFF_TOKEN"] = False
+            if len(v) < 12:
+                log.warning("the staff secret is shorter than 12 characters: use a long random value")
+            return v
+    return _secret("ARBIO_STAFF_TOKEN")
+
+
+STAFF_TOKEN = _staff_secret()
 LINK_SECRET = _secret("ARBIO_LINK_SECRET")
 STAFF_COOKIE = "arbio_staff"
+GUEST_COOKIE = "arbio_guest"
+STAFF_SESSION_HOURS = 12
+LOGIN_MAX_FAILURES, LOGIN_LOCK_S = 5, 60
 
 
 def staff_token_generated() -> bool:
@@ -96,6 +117,82 @@ def is_staff_token(candidate: str | None) -> bool:
     if not candidate:
         return False
     return hmac.compare_digest(candidate.strip().encode(), STAFF_TOKEN.encode())
+
+
+# ---------------------------------------------------------------- staff sessions (login page or /?token=)
+
+_staff_sessions: dict[str, float] = {}          # sha256 of the session id -> expiry (the cookie never holds the secret)
+_login_failures: dict[str, list[float]] = {}    # client -> times of recent wrong secrets
+_session_lock = threading.Lock()
+
+
+def _sha(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def login_locked(client: str, now: float | None = None) -> bool:
+    t = now if now is not None else time.time()
+    with _session_lock:
+        recent = [x for x in _login_failures.get(client, []) if t - x < LOGIN_LOCK_S]
+        if recent:
+            _login_failures[client] = recent
+        else:
+            _login_failures.pop(client, None)
+        return len(recent) >= LOGIN_MAX_FAILURES
+
+
+def staff_login(secret: str | None, client: str) -> str | None:
+    """A new staff session id for the right secret, else None (wrong secret, or this client is locked out)."""
+    if login_locked(client):
+        return None
+    if not is_staff_token(secret):
+        with _session_lock:
+            if len(_login_failures) > 20_000:
+                _login_failures.clear()
+            _login_failures.setdefault(client, []).append(time.time())
+        return None
+    now = time.time()
+    with _session_lock:
+        _login_failures.pop(client, None)
+        for k in [k for k, exp in _staff_sessions.items() if exp < now]:
+            del _staff_sessions[k]
+        if len(_staff_sessions) > 1_000:                 # bounded: the oldest sessions go first
+            for k in sorted(_staff_sessions, key=_staff_sessions.get)[:500]:
+                del _staff_sessions[k]
+        sid = secrets.token_urlsafe(32)
+        _staff_sessions[_sha(sid)] = now + STAFF_SESSION_HOURS * 3600
+    return sid
+
+
+def staff_logout(sid: str | None) -> None:
+    with _session_lock:
+        _staff_sessions.pop(_sha(sid or ""), None)
+
+
+def is_staff_session(sid: str | None) -> bool:
+    if not sid or len(sid) > 200:
+        return False
+    return _staff_sessions.get(_sha(sid), 0) > time.time()
+
+
+# ---------------------------------------------------------------- default-deny path rules
+
+PUBLIC_PATHS = {"/guest", "/login", "/logout", "/favicon.ico", "/api/health", "/api/taxonomy", "/api/me",
+                "/api/login", "/api/logout", "/api/guest-session"}
+STAFF_PAGES = {"/", "/analytics"}                 # sent to the login page instead of a 401
+_GUEST_PATH = re.compile(r"/api/(?:guest|messages)/([^/]+)")
+
+
+def may_access(path: str, *, staff: bool, guest: str | None) -> bool:
+    """Default deny. Pages under /static/*.html are only served through their routes (which check access)."""
+    if path.startswith("/static/"):
+        return not path.lower().endswith((".html", ".htm"))
+    if staff or path in PUBLIC_PATHS:
+        return True
+    if path == "/api/guest":
+        return bool(guest)
+    m = _GUEST_PATH.fullmatch(path)
+    return bool(m and guest and m.group(1).lower() == guest.lower())
 
 
 # ---------------------------------------------------------------- signed guest links
@@ -248,7 +345,8 @@ def log_exception(where: str, exc: BaseException) -> str:
 
 def scrub_secrets(text: str) -> str:
     out = text or ""
-    for name in ("GEMINI_API_KEY", "TAVILY_API_KEY", "CLICKHOUSE_PASSWORD", "ARBIO_STAFF_TOKEN", "ARBIO_LINK_SECRET"):
+    for name in ("GEMINI_API_KEY", "TAVILY_API_KEY", "CLICKHOUSE_PASSWORD", "ARBIO_STAFF_TOKEN", "ARBIO_STAFF_PASSWORD",
+                 "ARBIO_LINK_SECRET"):
         v = os.getenv(name, "").strip()
         if v and len(v) >= 4:
             out = out.replace(v, "***")
@@ -305,6 +403,7 @@ _known_codes: set[str] = set()
 _CODE_WORDS = (r"code|codes|pin|pins|passcode|zugangscode|türcode|tuercode|haustürcode|haustuercode|torcode|"
                r"key ?box|keybox|lock ?box|schlüsselbox|schluesselbox|schlüsseltresor|kod|kodu|kodem|código|codice")
 CONTEXT_CODE_RE = re.compile(rf"(?i)\b({_CODE_WORDS})\b([^\d\n]{{0,25}}?)(?<![\d.,:/-])(\d[\d#*]{{2,9}})(?![\d.,:/]\d)")
+RSV_RE = re.compile(r"(?i)\brsv-[0-9a-f]{12}\b")
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 PHONE_RE = re.compile(r"(?<![\w+-])(?:(?:\+|00)[1-9]\d?|0\d)[\d \-/()]{6,}\d")   # +49 / 0049 / 030 ..., not dates
 _known_re: re.Pattern | None = None
@@ -387,6 +486,9 @@ def scrub_text(text: str, own: dict[str, Any] | None = None) -> str:
     pat = _other_names_re(own.get("guest_name") or "")
     if pat is not None:
         text = pat.sub("another guest", text)
+    own_code = (own.get("booking_code") or "").lower()
+    if own_code:   # tenant isolation: another reservation's id never reaches this guest's context
+        text = RSV_RE.sub(lambda m: m.group(0) if m.group(0).lower() == own_code else "[another booking]", text)
     return text
 
 
@@ -480,7 +582,7 @@ def _cli(argv: list[str]) -> int:
             print(tok)
             return 0
         base = os.getenv("ARBIO_PUBLIC_URL", "http://localhost:8000").rstrip("/")
-        print(json.dumps({"booking_code": argv[1], "token": tok, "url": f"{base}/guest?t={tok}",
+        print(json.dumps({"booking_code": argv[1], "token": tok, "url": f"{base}/guest#t={tok}",
                           "expires_at": guest_token_expiry(tok)}))
         return 0
     print("usage: python -m app.security guest-link <booking_code> [ttl_hours] [--token]", file=sys.stderr)

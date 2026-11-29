@@ -41,7 +41,11 @@ def test_whole_data_pack_matches_meta_counts():
         else:
             assert len(tables[f"pack_{stem}"]) == count
     assert "pack_conversations__messages" in tables
-    assert any(d["name"].endswith("README.md") for d in tables["pack_documents"])
+    # data/ is not in git and its README is optional: every document that is there must be loaded.
+    loaded = {d["name"] for d in tables["pack_documents"]}
+    on_disk = {str(p.relative_to(DATA_DIR.parent)) for p in DATA_DIR.rglob("*")
+               if p.is_file() and p.suffix.lower() in (".md", ".txt")}
+    assert on_disk | {"HOW_WE_WORK.md", "SITUATIONS.md"} == loaded
     res = infer_columns(tables["pack_reservations"])
     assert res["totalPrice"] == "Nullable(Float64)" and res["guest_country"] == "Nullable(String)"
 
