@@ -6,6 +6,7 @@ requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]   # `pytest` alone finds the app package, as `python -m pytest` does
 markers = [
     "pack: needs Arbio's real data pack in data/ (skipped when it is not installed)",
 ]
