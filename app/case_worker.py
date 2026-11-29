@@ -60,8 +60,15 @@ WEEKDAYS = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6
 
 
 def parse_due(due: str, created: datetime) -> datetime | None:
-    """'within 2 h', 'today 12:00', 'Mon 30.11. 09:00', '11:00' -> datetime on the simulated calendar."""
-    d = (due or "").lower()
+    """'within 2 h', 'today 12:00', 'Mon 30.11. 09:00', '11:00' -> datetime on the simulated calendar; None when
+    there is no valid time in it ('31.02.', '25:99', 'within 99999999999 h' are no due time)."""
+    try:
+        return _parse_due((due or "").lower(), created)
+    except (ValueError, OverflowError):
+        return None
+
+
+def _parse_due(d: str, created: datetime) -> datetime | None:
     m = re.search(r"(\d+(?:[.,]\d+)?)\s*(h|hour|hours|stunde|min|minutes)\b", d)
     if "within" in d or "in " in d:
         if m:
@@ -589,19 +596,26 @@ class CaseWorker:
             await asyncio.sleep(2)
             now = clock.now()
             for code in list(self.watched):
-                for t in self.tickets.open_cases(code):
-                    for e in t.get("events", []):
-                        if e["event_type"] != "task":
-                            continue
-                        m = e["metadata"]
-                        if m.get("done") or m.get("chased") or m.get("is_chase"):
-                            continue
-                        created = datetime.fromisoformat(m.get("created_sim") or now.isoformat())
-                        due = parse_due(m.get("due", ""), created)
-                        if due:
-                            due = max(due, created + timedelta(minutes=30))
-                        if due and now > due:
-                            await self.tickets.set_task_meta(e["id"], chased=True)
-                            await self.submit(code, {"kind": "task_overdue", "task_id": e["id"], "team": m.get("team"),
-                                                     "task": m.get("task"), "was_due": m.get("due"),
-                                                     "text": f"Overdue since {clock.label(due)}: {m.get('team')} - {m.get('task')}"})
+                try:
+                    await self._chase_booking(code, now)
+                except Exception as exc:   # one guest's odd task never stops the scan for everybody else
+                    security.log_exception(f"overdue scan {code}", exc)
+
+    async def _chase_booking(self, code: str, now: datetime) -> None:
+        """Hands this guest's overdue team tasks to the worker (each task once)."""
+        for t in self.tickets.open_cases(code):
+            for e in t.get("events", []):
+                if e["event_type"] != "task":
+                    continue
+                m = e["metadata"]
+                if m.get("done") or m.get("chased") or m.get("is_chase"):
+                    continue
+                created = datetime.fromisoformat(m.get("created_sim") or now.isoformat())
+                due = parse_due(m.get("due", ""), created)
+                if due:
+                    due = max(due, created + timedelta(minutes=30))
+                if due and now > due:
+                    await self.tickets.set_task_meta(e["id"], chased=True)
+                    await self.submit(code, {"kind": "task_overdue", "task_id": e["id"], "team": m.get("team"),
+                                             "task": m.get("task"), "was_due": m.get("due"),
+                                             "text": f"Overdue since {clock.label(due)}: {m.get('team')} - {m.get('task')}"})
