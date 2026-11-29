@@ -7,6 +7,14 @@ hands every remaining piece of work to the right team with a due time. Gemini 3.
 Decision 1 rates every guest turn, and the rules that matter (handoffs, strikes, priorities, bookings, privacy) are
 plain, tested code.
 
+**Mia hears how the guest feels, and acts on it.** Every turn is scored by Gemini Decision 1 from the words *and the
+guest's voice*: an emotion with probabilities and a frustration score, turn by turn. Tested code turns those numbers
+into behaviour: a tense guest gets a slower, more concrete Mia; a heated guest gets action and a plan with times in
+that same turn; anger that is still there after Mia really tried goes to a person as an urgent case, with the summary
+attached. One swear word never triggers a handoff, and shouting never buys a better slot or more money. Staff watch a
+live emotion meter on every call and can step in before the guest boils over.
+[How it works](#how-the-guests-emotion-steers-decisions).
+
 Built for the Arbio track of BIG BERLIN HACK 2026. Partner technology: **Gemini** (Live, Decision 1, 4 Hydrogen, 4 Neon), **Tavily** (web search over its MCP server),
 **ClickHouse** (analytics and an anonymous case-pattern tool over MCP), **Aikido** (security scanning of the repository:
 SAST, secrets, dependencies and AI code analysis; findings are fixed in code with tests).
