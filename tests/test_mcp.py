@@ -8,6 +8,7 @@ import pytest
 from app import mcp_client
 from app import web_search as ws
 from app.analytics import ClickHouseSettings, ClickHouseStore
+from app.security import RateLimiter
 
 
 def result(text, error=False):
@@ -39,7 +40,7 @@ def test_web_search_uses_mcp_and_strips_personal_data(monkeypatch):
 
     monkeypatch.setenv("TAVILY_API_KEY", "k")
     monkeypatch.setattr(mcp_client, "tavily_search", fake)
-    out = asyncio.run(ws.web_search("outage 10115 Berlin anna@example.com"))
+    out = asyncio.run(ws.web_search("outage 10115 Berlin anna@example.com", caller="test"))
     assert out["ok"] and out["via"] == "mcp" and out["results"][0]["snippet"] == "c"
     assert "@" not in seen["query"]
 
@@ -54,7 +55,19 @@ def test_web_search_falls_back_to_rest(monkeypatch):
     monkeypatch.setenv("TAVILY_API_KEY", "k")
     monkeypatch.setattr(mcp_client, "tavily_search", down)
     monkeypatch.setattr(ws, "_search_rest", rest)
-    assert asyncio.run(ws.web_search("cafe"))["via"] == "rest"
+    assert asyncio.run(ws.web_search("cafe", caller="test"))["via"] == "rest"
+
+
+def test_web_search_has_a_budget_per_caller(monkeypatch):
+    async def fake(query, max_results):
+        return {"results": []}
+
+    monkeypatch.setenv("TAVILY_API_KEY", "k")
+    monkeypatch.setattr(mcp_client, "tavily_search", fake)
+    monkeypatch.setattr(ws, "WEB_SEARCH_PER_CALLER", RateLimiter(2, 3600))
+    oks = [asyncio.run(ws.web_search(f"outage {i} berlin", caller="rsv-a"))["ok"] for i in range(3)]
+    assert oks == [True, True, False]
+    assert asyncio.run(ws.web_search("outage 9 berlin", caller="rsv-b"))["ok"]   # another guest: own budget
 
 
 def test_clickhouse_query_rows(monkeypatch):

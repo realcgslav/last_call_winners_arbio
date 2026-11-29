@@ -27,7 +27,7 @@ from app.sim_clock import clock
 from app.ticket_service import TicketSystem
 from app.web_search import web_search
 from app import security
-from app.security import RateLimiter, neutralise_markers, scrub
+from app.security import neutralise_markers, scrub
 
 QUEUE_MAX = 50              # pending events per guest; more is refused (the REST layer rate-limits guests first)
 QUEUE_IDLE_S = 300          # a guest's queue task ends after this long without events
@@ -39,7 +39,6 @@ MONOLOGUE_RE = re.compile(r"^\W*(wait|hmm+|test|let me (first |just )?(recall|ch
                           r"function call|dummy)\b|\\end\b|(?-i:^[^a-z]*[A-Z]{2}[^a-z]*$)", re.I)
 REPLY_BY_STEP = 4           # a guest message: at the latest the 5th model step is the reply to the guest ...
 REPLY_WITHIN_S = 45         # ... or the first step after 45 s of work
-WORKER_SEARCH = RateLimiter(6, 3600)   # web searches per guest per hour
 
 # Quick work (bookkeeping, chasing, calm routine messages) vs serious work (planning, decisions, upset guests).
 MODEL_QUICK = os.getenv("ARBIO_MODEL_QUICK", "gemini-4-hydrogen")
@@ -581,9 +580,7 @@ class CaseWorker:
         if name == "find_alternative_flats":
             return arbio_data.alternatives(booking_code, a["check_in"], a["check_out"], a.get("guests"))
         if name == "web_search":
-            if not WORKER_SEARCH.hit(booking_code):
-                return {"ok": False, "error": "Web search limit for this guest reached. Use what you already know."}
-            return await web_search(str(a.get("query", "")), sensitive=security.sensitive_values(booking))
+            return await web_search(str(a.get("query", "")), caller=booking_code, sensitive=security.sensitive_values(booking))
         return {"ok": False, "error": f"unknown tool {name}"}
 
     async def chase_overdue_tasks(self) -> None:

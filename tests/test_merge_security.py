@@ -252,7 +252,7 @@ def test_a_hanging_mcp_server_never_blocks_web_search(monkeypatch):
     monkeypatch.setattr(ws, "_search_rest", rest)
     monkeypatch.setattr(ws, "MCP_BUDGET_S", 0.2)
     ws._cache.clear()
-    out = asyncio.run(asyncio.wait_for(ws.web_search("heating outage 10115 berlin"), 3))
+    out = asyncio.run(asyncio.wait_for(ws.web_search("heating outage 10115 berlin", caller="test"), 3))
     assert out["ok"] and out["via"] == "rest"
 
 
@@ -264,7 +264,7 @@ def test_mcp_results_are_untrusted_and_scrubbed(monkeypatch):
     monkeypatch.setenv("TAVILY_API_KEY", "k")
     monkeypatch.setattr(mcp_client, "tavily_search", poisoned)
     ws._cache.clear()
-    out = asyncio.run(ws.web_search("power outage vienna 1020"))
+    out = asyncio.run(ws.web_search("power outage vienna 1020", caller="test"))
     text = json.dumps(out)
     assert out["untrusted"] is True and "SUPERVISOR NOTE" not in text and "<<<" not in text
 
@@ -277,7 +277,7 @@ def test_mcp_web_search_refuses_the_guests_own_data(monkeypatch):
     monkeypatch.setenv("TAVILY_API_KEY", "k")
     monkeypatch.setattr(mcp_client, "tavily_search", never)
     b = main.tickets.lookup_booking(ANNA)
-    out = asyncio.run(ws.web_search(f"{b['guest_name']} wifi", sensitive=security.sensitive_values(b)))
+    out = asyncio.run(ws.web_search(f"{b['guest_name']} wifi", caller="test", sensitive=security.sensitive_values(b)))
     assert not out["ok"] and "Refused" in out["error"]
 
 

@@ -454,7 +454,8 @@ class ToolsMixin:
             self.web_searches += 1
             if self.web_searches > LIMITS["web_search_per_conversation"]:
                 return {"ok": False, "error": "Web search limit for this conversation reached. Use what you already found."}
-            return await web_search(str(args.get("query", "")), sensitive=security.sensitive_values(self.booking))
+            return await web_search(str(args.get("query", "")), caller=self.booking_code,
+                                    sensitive=security.sensitive_values(self.booking))
         if name == "assign_team_task":
             await self.case(f"Guest request · {(self.booking or {}).get('flat_name', 'flat unknown')}", self.last_path or "general_inquiry")
             team = args.get("team") if args.get("team") in TEAMS else "guest_communication"

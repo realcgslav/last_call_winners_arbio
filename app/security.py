@@ -71,6 +71,7 @@ LIMITS = {
     "ops_subscribers": 32,
     "web_search_per_conversation": 8,
     "web_search_per_min_global": 30,
+    "web_search_per_caller_per_hour": 12,                               # per booking, all channels together
     "web_search_cache_s": 600,
     "flat_access_actions_per_hour": 3,                                  # reset code / remote unlock, per booking
     "guest_link_ttl_h": _int("ARBIO_GUEST_LINK_TTL_H", 72),
@@ -326,6 +327,7 @@ GUEST_MSG_MIN = RateLimiter(LIMITS["guest_messages_per_min"], 60)
 GUEST_MSG_HOUR = RateLimiter(LIMITS["guest_messages_per_hour"], 3600)
 FLAT_ACCESS = RateLimiter(LIMITS["flat_access_actions_per_hour"], 3600)
 WEB_SEARCH_GLOBAL = RateLimiter(LIMITS["web_search_per_min_global"], 60)
+WEB_SEARCH_PER_CALLER = RateLimiter(LIMITS["web_search_per_caller_per_hour"], 3600)
 REPLAY_START = RateLimiter(1, 3)
 ANALYTICS_RELOAD = RateLimiter(1, 60)
 RECALL_API = RateLimiter(20, 60)

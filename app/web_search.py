@@ -3,7 +3,8 @@ provider outages, local services, opening hours.
 
 The query is written by a model, so it is checked in code: queries containing this conversation's personal values
 (guest name, phone, email, wifi password, codes, booking id) are refused, other ids/phones/emails are stripped.
-Rate limited (per conversation by the caller, globally here), cached, with a timeout and capped result size.
+Rate limited here, per caller (the booking, whichever channel asks) and globally, on top of the live call's budget per
+conversation; cached, with a timeout and capped result size.
 Results are third-party text: they are marked untrusted and can never look like a supervisor note.
 If the MCP server cannot be reached, the same search goes to Tavily's REST API so a live call is not left without it.
 """
@@ -21,7 +22,8 @@ from typing import Any
 import httpx
 
 from app import mcp_client
-from app.security import LIMITS, WEB_SEARCH_GLOBAL, log_exception, neutralise_markers, redact_codes
+from app.security import (LIMITS, WEB_SEARCH_GLOBAL, WEB_SEARCH_PER_CALLER, log_exception, neutralise_markers,
+                          redact_codes)
 
 TAVILY_URL = "https://api.tavily.com/search"
 PII_RE = re.compile(r"rsv-[0-9a-f]{12}|ARB-\d{4}-\d+|\+?\d[\d \-]{7,}\d|[\w.+-]+@[\w-]+\.[\w.]+", re.I)
@@ -87,7 +89,9 @@ def _contains_sensitive(query: str, sensitive: list[str]) -> bool:
     return False
 
 
-async def web_search(query: str, *, max_results: int = MAX_RESULTS, sensitive: list[str] | None = None) -> dict[str, Any]:
+async def web_search(query: str, *, caller: str, max_results: int = MAX_RESULTS,
+                     sensitive: list[str] | None = None) -> dict[str, Any]:
+    """caller: who the search is for (the booking code); each caller has its own hourly budget."""
     key = os.getenv("TAVILY_API_KEY", "").strip()
     if not key:
         return {"ok": False, "error": "Web search is not configured (TAVILY_API_KEY missing)."}
@@ -104,6 +108,8 @@ async def web_search(query: str, *, max_results: int = MAX_RESULTS, sensitive: l
     if hit and time.monotonic() - hit[0] < LIMITS["web_search_cache_s"]:
         _cache.move_to_end(ck)
         return {**hit[1], "cached": True}
+    if not WEB_SEARCH_PER_CALLER.hit(caller or "unknown"):
+        return {"ok": False, "error": "Web search limit for this guest reached. Use what you already know."}
     if not WEB_SEARCH_GLOBAL.hit("tavily"):
         return {"ok": False, "error": "Web search is busy right now. Answer with what you know, or try once more later."}
     via = "mcp"

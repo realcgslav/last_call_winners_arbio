@@ -321,12 +321,12 @@ def test_web_search_blocks_personal_data_and_marks_untrusted(monkeypatch):
     monkeypatch.setattr(W.httpx.AsyncClient, "post", fake_post)
     for q in (f"cafe near {b['guest_name']}", "Zielińska wifi", f"{b['wifi_password']} router", f"call {b['guest_phone']}",
               f"{ANNA} status"):
-        r = asyncio.run(W.web_search(q, sensitive=sens))
+        r = asyncio.run(W.web_search(q, caller="test", sensitive=sens))
         assert r["ok"] is False and "personal data" in r["error"], q
     assert calls == []
-    r = asyncio.run(W.web_search("Stromausfall 1150 Wien", sensitive=sens))
+    r = asyncio.run(W.web_search("Stromausfall 1150 Wien", caller="test", sensitive=sens))
     assert r["ok"] and r["untrusted"] and "SUPERVISOR NOTE" not in r["answer"]
-    r2 = asyncio.run(W.web_search("Stromausfall 1150 Wien", sensitive=sens))
+    r2 = asyncio.run(W.web_search("Stromausfall 1150 Wien", caller="test", sensitive=sens))
     assert r2.get("cached") and len(calls) == 1
 
 
