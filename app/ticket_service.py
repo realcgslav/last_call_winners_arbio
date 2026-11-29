@@ -1043,6 +1043,55 @@ class TicketSystem:
                 out.append(d)
             return out
 
+    # ---------- Support console actions (a person on the dashboard) ----------
+
+    def booking_tickets(self, booking_code: str, limit: int = 20) -> list[dict[str, Any]]:
+        """Every case of one booking (open and resolved), newest first, with the full timeline."""
+        with self._conn() as conn:
+            ids = [r["id"] for r in conn.execute(
+                "SELECT id FROM tickets WHERE booking_code = ? ORDER BY updated_at DESC LIMIT ?", (booking_code, int(limit)))]
+        return [t for t in (self.get_ticket(i) for i in ids) if t]
+
+    async def set_priority(self, ticket_id: str, priority: str, *, actor: str, reason: str = "") -> dict[str, Any] | None:
+        """A person may raise or lower a case's priority (Decision 1 only ever raises it)."""
+        if priority not in VALID_PRIORITIES:
+            raise ValueError(f"priority must be one of {list(VALID_PRIORITIES)}")
+        ticket = self.get_ticket(ticket_id)
+        if not ticket:
+            return None
+        if ticket["priority"] == priority:
+            return ticket
+        with self._conn() as conn:
+            conn.execute("UPDATE tickets SET priority = ? WHERE id = ?", (priority, ticket_id))
+            conn.commit()
+        msg = f"Priority {ticket['priority']} -> {priority} (set by {actor})" + (f": {reason}" if reason else "")
+        return await self.add_event(ticket_id, actor=actor, event_type="priority_set", message=msg[:600],
+                                    metadata={"priority": priority, "from": ticket["priority"]})
+
+    async def assign(self, ticket_id: str, *, actor: str, team: str | None = None, agent: str | None = None) -> dict[str, Any] | None:
+        """Reassign a case to a team and/or a person."""
+        ticket = self.get_ticket(ticket_id)
+        if not ticket:
+            return None
+        team, agent = (team or "").strip()[:120] or None, (agent or "").strip()[:120] or None
+        if not team and not agent:
+            return ticket
+        with self._conn() as conn:
+            conn.execute("UPDATE tickets SET assigned_team = COALESCE(?, assigned_team), assigned_agent = COALESCE(?, assigned_agent) "
+                         "WHERE id = ?", (team, agent, ticket_id))
+            conn.commit()
+        parts = [f"team {team}" if team else "", agent or ""]
+        return await self.add_event(ticket_id, actor=actor, event_type="staff_assigned",
+                                    message=f"Reassigned to {' · '.join(p for p in parts if p)} by {actor}",
+                                    metadata={"team": team, "agent": agent})
+
+    async def add_staff_note(self, ticket_id: str, text: str, *, actor: str) -> dict[str, Any] | None:
+        """An internal note on the case (never shown to the guest)."""
+        if not self.get_ticket(ticket_id):
+            return None
+        from app.security import redact_codes
+        return await self.add_event(ticket_id, actor=actor, event_type="staff_note", message=redact_codes(text)[:1000])
+
 
 # ---------------------------------------------------------------- what the guest may see of the teams' work
 
@@ -1120,3 +1169,243 @@ def guest_title(title: str, language: str | None = "en") -> str:
     if not t or t.lower().startswith(("escalated", "guest case", "guest request")) or re.search(r"P\(|angry|frustrat|flag", t, re.I):
         return GUEST_TITLE_FALLBACK.get(code, GUEST_TITLE_FALLBACK["en"])
     return t.split(" · ")[0][:80]
+
+
+# ---------------------------------------------------------------- the guest's "My requests" timeline
+
+# What a guest may read about their case, in their language. Built from a whitelist of event types and a few
+# metadata fields (times, prices, dates). Never from event messages: those hold vendor and staff-schedule names,
+# other guests' cases, priorities, Decision 1 scores and supervisor notes.
+GUEST_TL = {
+    "en": {"opened": "Mia opened your request", "contact": "Mia contacted our team for you", "update": "Mia sent you an update",
+           "clean_booked": "Cleaning booked", "tech_booked": "Technician booked", "linen_booked": "Fresh linen and towels booked",
+           "free": "Free of charge", "requested": "Our team confirms the time with you",
+           "express_cleaning": "Express cleaning booked", "towel_change": "Towel change booked", "cancelled": "Booking cancelled",
+           "moved": "Moved to {to}", "moved_why": "An urgent job came first",
+           "extend": "Stay extended", "extend_until": "Until {d}", "late_checkout": "Late check-out", "early_checkin": "Early check-in",
+           "payment": "Payment link sent", "code": "New door code sent", "code_where": "By SMS · also on this page",
+           "access": "Check-in instructions sent", "unlock": "Door opened remotely", "unlock_detail": "Open for 15 seconds",
+           "credit": "Credit approved", "credit_detail": "Back on your card in 3–5 business days",
+           "handoff": "{name} from our support team took over", "handoff_detail": "They already know everything",
+           "colleague": "A colleague is working on it", "waiting": "Waiting for our team", "resolved": "Resolved",
+           "done": "Done", "noise": "We asked the neighbours for quiet"},
+    "de": {"opened": "Mia hat Ihr Anliegen aufgenommen", "contact": "Mia hat unser Team für Sie kontaktiert", "update": "Mia hat Ihnen geschrieben",
+           "clean_booked": "Reinigung gebucht", "tech_booked": "Techniker gebucht", "linen_booked": "Frische Wäsche und Handtücher gebucht",
+           "free": "Kostenlos", "requested": "Unser Team bestätigt Ihnen die Uhrzeit",
+           "express_cleaning": "Express-Reinigung gebucht", "towel_change": "Handtuchwechsel gebucht", "cancelled": "Buchung storniert",
+           "moved": "Verschoben auf {to}", "moved_why": "Ein dringender Einsatz ging vor",
+           "extend": "Aufenthalt verlängert", "extend_until": "Bis {d}", "late_checkout": "Später Check-out", "early_checkin": "Früher Check-in",
+           "payment": "Zahlungslink gesendet", "code": "Neuer Türcode gesendet", "code_where": "Per SMS · auch auf dieser Seite",
+           "access": "Check-in-Anleitung gesendet", "unlock": "Tür aus der Ferne geöffnet", "unlock_detail": "15 Sekunden offen",
+           "credit": "Gutschrift bestätigt", "credit_detail": "In 3–5 Werktagen auf Ihrer Karte",
+           "handoff": "{name} aus unserem Support-Team hat übernommen", "handoff_detail": "Weiß bereits alles",
+           "colleague": "Ein Kollege kümmert sich darum", "waiting": "Wartet auf unser Team", "resolved": "Erledigt",
+           "done": "Erledigt", "noise": "Wir haben die Nachbarn um Ruhe gebeten"},
+    "pl": {"opened": "Mia przyjęła Twoje zgłoszenie", "contact": "Mia skontaktowała się z naszym zespołem", "update": "Mia wysłała Ci wiadomość",
+           "clean_booked": "Sprzątanie zarezerwowane", "tech_booked": "Technik zarezerwowany", "linen_booked": "Świeża pościel i ręczniki zarezerwowane",
+           "free": "Bezpłatnie", "requested": "Nasz zespół potwierdzi godzinę",
+           "express_cleaning": "Ekspresowe sprzątanie zarezerwowane", "towel_change": "Wymiana ręczników zarezerwowana", "cancelled": "Rezerwacja anulowana",
+           "moved": "Przeniesione na {to}", "moved_why": "Najpierw pilne zgłoszenie",
+           "extend": "Pobyt przedłużony", "extend_until": "Do {d}", "late_checkout": "Późne wymeldowanie", "early_checkin": "Wcześniejsze zameldowanie",
+           "payment": "Link do płatności wysłany", "code": "Nowy kod do drzwi wysłany", "code_where": "SMS-em · także na tej stronie",
+           "access": "Instrukcje zameldowania wysłane", "unlock": "Drzwi otwarte zdalnie", "unlock_detail": "Otwarte przez 15 sekund",
+           "credit": "Rekompensata przyznana", "credit_detail": "Zwrot na kartę w 3–5 dni roboczych",
+           "handoff": "{name} z naszego zespołu wsparcia przejmuje sprawę", "handoff_detail": "Zna już wszystkie szczegóły",
+           "colleague": "Zajmuje się tym nasz pracownik", "waiting": "Czeka na nasz zespół", "resolved": "Rozwiązane",
+           "done": "Gotowe", "noise": "Poprosiliśmy sąsiadów o ciszę"},
+    "fr": {"opened": "Mia a pris en charge votre demande", "contact": "Mia a contacté notre équipe pour vous", "update": "Mia vous a écrit",
+           "clean_booked": "Ménage réservé", "tech_booked": "Technicien réservé", "linen_booked": "Linge et serviettes propres réservés",
+           "free": "Gratuit", "requested": "Notre équipe vous confirme l'heure",
+           "express_cleaning": "Ménage express réservé", "towel_change": "Changement de serviettes réservé", "cancelled": "Réservation annulée",
+           "moved": "Déplacé à {to}", "moved_why": "Une urgence est passée avant",
+           "extend": "Séjour prolongé", "extend_until": "Jusqu'au {d}", "late_checkout": "Départ tardif", "early_checkin": "Arrivée anticipée",
+           "payment": "Lien de paiement envoyé", "code": "Nouveau code de porte envoyé", "code_where": "Par SMS · aussi sur cette page",
+           "access": "Instructions d'arrivée envoyées", "unlock": "Porte ouverte à distance", "unlock_detail": "Ouverte 15 secondes",
+           "credit": "Geste commercial accordé", "credit_detail": "Sur votre carte sous 3 à 5 jours ouvrés",
+           "handoff": "{name} de notre équipe support a pris le relais", "handoff_detail": "Connaît déjà tout le dossier",
+           "colleague": "Un collègue s'en occupe", "waiting": "En attente de notre équipe", "resolved": "Résolu",
+           "done": "Terminé", "noise": "Nous avons demandé le calme aux voisins"},
+    "es": {"opened": "Mia ha registrado su solicitud", "contact": "Mia ha contactado a nuestro equipo", "update": "Mia le ha escrito",
+           "clean_booked": "Limpieza reservada", "tech_booked": "Técnico reservado", "linen_booked": "Ropa de cama y toallas limpias reservadas",
+           "free": "Sin coste", "requested": "Nuestro equipo le confirma la hora",
+           "express_cleaning": "Limpieza exprés reservada", "towel_change": "Cambio de toallas reservado", "cancelled": "Reserva cancelada",
+           "moved": "Cambiado a las {to}", "moved_why": "Primero hubo una urgencia",
+           "extend": "Estancia ampliada", "extend_until": "Hasta el {d}", "late_checkout": "Salida tardía", "early_checkin": "Entrada anticipada",
+           "payment": "Enlace de pago enviado", "code": "Nuevo código de puerta enviado", "code_where": "Por SMS · también en esta página",
+           "access": "Instrucciones de llegada enviadas", "unlock": "Puerta abierta a distancia", "unlock_detail": "Abierta 15 segundos",
+           "credit": "Compensación aprobada", "credit_detail": "En su tarjeta en 3–5 días hábiles",
+           "handoff": "{name}, de nuestro equipo de soporte, se ha hecho cargo", "handoff_detail": "Ya conoce todos los detalles",
+           "colleague": "Un compañero se está ocupando", "waiting": "Esperando a nuestro equipo", "resolved": "Resuelto",
+           "done": "Hecho", "noise": "Hemos pedido silencio a los vecinos"},
+    "it": {"opened": "Mia ha preso in carico la sua richiesta", "contact": "Mia ha contattato il nostro team", "update": "Mia le ha scritto",
+           "clean_booked": "Pulizia prenotata", "tech_booked": "Tecnico prenotato", "linen_booked": "Biancheria e asciugamani puliti prenotati",
+           "free": "Gratuito", "requested": "Il nostro team le conferma l'orario",
+           "express_cleaning": "Pulizia express prenotata", "towel_change": "Cambio asciugamani prenotato", "cancelled": "Prenotazione annullata",
+           "moved": "Spostato alle {to}", "moved_why": "Prima c'era un intervento urgente",
+           "extend": "Soggiorno prolungato", "extend_until": "Fino al {d}", "late_checkout": "Check-out posticipato", "early_checkin": "Check-in anticipato",
+           "payment": "Link di pagamento inviato", "code": "Nuovo codice della porta inviato", "code_where": "Via SMS · anche su questa pagina",
+           "access": "Istruzioni di arrivo inviate", "unlock": "Porta aperta da remoto", "unlock_detail": "Aperta per 15 secondi",
+           "credit": "Rimborso approvato", "credit_detail": "Sulla sua carta in 3–5 giorni lavorativi",
+           "handoff": "{name} del nostro team di assistenza ha preso in carico", "handoff_detail": "Conosce già tutti i dettagli",
+           "colleague": "Un collega se ne sta occupando", "waiting": "In attesa del nostro team", "resolved": "Risolto",
+           "done": "Fatto", "noise": "Abbiamo chiesto silenzio ai vicini"},
+}
+GUEST_LANGS = tuple(GUEST_TL)
+_SERVICE_KIND = {"express cleaning": "express_cleaning", "towel change": "towel_change"}
+
+
+def guest_lang(language: str | None) -> str:
+    """'German' / 'de' / None -> a supported two-letter code (English when unknown)."""
+    code = LANG_CODE.get(language or "", (language or "").lower()[:2])
+    return code if code in GUEST_TL else "en"
+
+
+def _when(value: str | None, code: str, today: datetime | None = None) -> tuple[str, str]:
+    """('13:45', 'today') from 'Sat 28.11. 13:45' or an ISO time, relative to the simulated calendar."""
+    from app.sim_clock import clock
+    v = str(value or "").strip()
+    w = GUEST_STEP.get(code, GUEST_STEP["en"])
+    try:
+        t = datetime.fromisoformat(v)
+        hm, day, month = t.strftime("%H:%M"), t.day, t.month
+    except ValueError:
+        m = re.search(r"(\d{1,2})\.(\d{1,2})\.\s*(\d{1,2}:\d{2})", v)
+        if not m:
+            m2 = re.search(r"\d{1,2}:\d{2}", v)
+            return (m2.group(0) if m2 else v[:16]), ""
+        day, month, hm = int(m.group(1)), int(m.group(2)), m.group(3)
+    now = today or clock.now()
+    if (day, month) == (now.day, now.month):
+        return hm, w["today"]
+    nxt = now.date().fromordinal(now.date().toordinal() + 1)
+    if (day, month) == (nxt.day, nxt.month):
+        return hm, w["tomorrow"]
+    return hm, f"{day:02d}.{month:02d}."
+
+
+def _first_name(agent: str | None) -> str:
+    name = re.sub(r"\s*\(.*$", "", str(agent or "")).strip()
+    return (name.split() or [""])[0][:40]
+
+
+def _step_text(step: dict[str, Any], code: str) -> str:
+    """guest_steps' line, with a staff-schedule time ('Sat 28.11. 10:30') said the way a guest says it ('today by 10:30')."""
+    due = str(step.get("due") or "")
+    w = GUEST_STEP[code]
+    if re.search(r"\d{1,2}\.\d{1,2}\.\s*\d{1,2}:\d{2}", due) and step.get("team") in w:
+        hm, day = _when(due, code)
+        return f"{w[step['team']]} · {day} {w['by']} {hm}".replace("  ", " ")
+    return step["task"]
+
+
+def guest_timeline(events: list[dict[str, Any]], language: str | None = "en") -> list[dict[str, Any]]:
+    """The case as the guest may follow it: one line per step, oldest first. A step that did something real (a
+    booking, a code, a credit, a colleague) carries a confirmation card {label, value, detail}."""
+    code = guest_lang(language)
+    w, steps = GUEST_TL[code], GUEST_STEP[code]
+    tasks = {e.get("id"): e for e in events if e.get("event_type") == "task"}
+    safe_tasks = {s["id"]: s for s in guest_steps(events, code)}
+    out: list[dict[str, Any]] = []
+
+    def add(e: dict[str, Any], kind: str, text: str, card: dict[str, Any] | None = None) -> None:
+        item = {"id": e.get("id"), "at": e.get("created_at"), "kind": kind, "text": text}
+        if card:
+            item["card"] = card
+        out.append(item)
+
+    seen_contact = False
+    for e in sorted(events, key=lambda e: e.get("id") or 0):
+        et, m = str(e.get("event_type") or ""), e.get("metadata") or {}
+        if et == "ticket_created":
+            add(e, "opened", w["opened"])
+        elif et == "task":
+            s = safe_tasks.get(e.get("id"))
+            if s:
+                add(e, "team", _step_text(s, code))
+        elif et == "task_done":
+            t = tasks.get(m.get("task_event_id"))
+            team = ((t or {}).get("metadata") or {}).get("team")
+            if team in steps:
+                add(e, "done", f"{w['done']} · {steps[team]}")
+        elif et == "contact" and not seen_contact:
+            seen_contact = True   # once: the guest needs to know Mia is on it, not every call she made
+            add(e, "working", w["contact"])
+        elif et == "guest_update":
+            add(e, "update", w["update"])
+        elif et == "service_booked":
+            kind = _SERVICE_KIND.get(str(m.get("service") or m.get("booked") or "").lower(), "express_cleaning")
+            hm, day = _when(m.get("slot_iso") or m.get("slot"), code)
+            price = m.get("price_eur")
+            detail = " · ".join(x for x in (day, f"€{price}" if isinstance(price, (int, float)) else "") if x)
+            add(e, "service", f"{w[kind]} · {day} {hm}".strip(), {"label": w[kind], "value": hm, "detail": detail})
+        elif et in ("action:dispatch_maintenance", "action:dispatch_housekeeping"):
+            tech = et.endswith("maintenance") or m.get("resource_kind") == "technician"
+            label = w["tech_booked"] if tech else w["clean_booked"]
+            if m.get("status") == "booked" and m.get("slot"):
+                hm, day = _when(m.get("slot"), code)
+                add(e, "visit", f"{label} · {day} {hm}".strip(),
+                    {"label": label, "value": hm, "detail": " · ".join(x for x in (day, w["free"]) if x)})
+            else:
+                add(e, "visit", f"{label} · {w['requested']}", {"label": label, "value": "", "detail": w["requested"]})
+        elif et == "schedule_bumped":
+            hm, day = _when(m.get("to"), code)
+            text = w["moved"].format(to=f"{day} {hm}".strip())
+            add(e, "moved", f"{text} · {w['moved_why']}", {"label": text, "value": hm, "detail": w["moved_why"]})
+        elif et == "service_cancelled":
+            add(e, "cancelled", w["cancelled"])
+        elif et == "stay_change":
+            kind = m.get("kind")
+            price = m.get("price_eur")
+            money = f"€{price}" if isinstance(price, (int, float)) and price else ""
+            if kind == "extend":
+                d = str(m.get("new_departure_day") or m.get("new_departure") or "")[:24]
+                d = re.sub(r"^(\d{4})-(\d{2})-(\d{2}).*$", r"\3.\2.", d)
+                add(e, "stay", f"{w['extend']} · {w['extend_until'].format(d=d)}",
+                    {"label": w["extend"], "value": d, "detail": " · ".join(x for x in (money, w["payment"] if money else "") if x)})
+            elif kind in ("late_checkout", "early_checkin"):
+                hm = str(m.get("requested") or "")[:5]
+                add(e, "stay", f"{w[kind]} · {hm}",
+                    {"label": w[kind], "value": hm, "detail": " · ".join(x for x in (money, w["payment"] if money else "") if x)})
+        elif et == "access_sent":
+            add(e, "access", w["access"], {"label": w["access"], "value": "", "detail": w["code_where"]})
+        elif et == "action:reset_smart_lock_pin":
+            add(e, "code", w["code"], {"label": w["code"], "value": "", "detail": w["code_where"]})
+        elif et == "action:remote_unlock_door":
+            add(e, "unlock", w["unlock"], {"label": w["unlock"], "value": "", "detail": w["unlock_detail"]})
+        elif et == "action:apply_goodwill_credit" and isinstance(m.get("credit_eur"), (int, float)):
+            add(e, "credit", f"{w['credit']} · €{m['credit_eur']}", {"label": w["credit"], "value": f"€{m['credit_eur']}",
+                                                                   "detail": w["credit_detail"]})
+        elif et == "action:send_noise_alert":
+            add(e, "noise", w["noise"])
+        elif et == "escalated_to_human":
+            name = _first_name(m.get("human_agent")) or "—"
+            text = w["handoff"].format(name=name)
+            add(e, "handoff", text, {"label": text, "value": "", "detail": w["handoff_detail"]})
+        elif et == "status_changed":
+            st = m.get("status")
+            if st == "resolved":
+                add(e, "resolved", w["resolved"])
+            elif st == "waiting_team":
+                add(e, "waiting", w["waiting"])
+            elif st in ("in_progress", "escalated_human") and not str(e.get("actor") or "").startswith(("Arbio", "Gemini")):
+                add(e, "colleague", w["colleague"])
+        elif et == "staff_assigned" and m.get("agent") and not str(m.get("agent")).startswith(("Queue", "Arbio")):
+            add(e, "colleague", w["colleague"])
+    return out
+
+
+def guest_case(ticket: dict[str, Any], language: str | None = "en") -> dict[str, Any]:
+    """One case as the guest's "My requests" view shows it: guest-safe title, status, open team steps, timeline."""
+    code = guest_lang(language)
+    events = ticket.get("events", [])
+    title = guest_title(ticket.get("title") or "", code)
+    title = title.split(">")[-1].strip() or title
+    timeline = guest_timeline(events, code)
+    if title.lower() in ("other", "miscellaneous requests", "general", "general inquiry", "guest issue"):
+        # A bare category says nothing to a guest: name the case after what was done for them.
+        title = next((i["card"]["label"] for i in timeline if i.get("card") and i["kind"] != "handoff"),
+                     GUEST_TITLE_FALLBACK.get(code, GUEST_TITLE_FALLBACK["en"]))
+    return {"id": ticket.get("id"), "title": title, "status": ticket.get("status"), "updated_at": ticket.get("updated_at"),
+            "created_at": ticket.get("created_at"), "human": bool(ticket.get("escalated_to_human")),
+            "steps": [{"team": s["team"], "task": _step_text(s, code), "due": s["due"]} for s in guest_steps(events, code)],
+            "timeline": timeline}

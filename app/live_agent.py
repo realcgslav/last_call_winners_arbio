@@ -653,6 +653,8 @@ class CallSession:
                 return
             if kind == "tool":
                 payload = {"name": payload.get("name")}
+            if kind == "transcript" and self.guest_language:
+                payload["lang"] = {v: k for k, v in LANG_NAMES.items()}.get(self.guest_language, "en")   # the guest page follows Mia's language
             if kind in ("status",) and "booking" in payload:
                 payload["booking"] = security.public_booking(payload["booking"])
             if kind == "handoff":

@@ -425,7 +425,7 @@ def health(request: Request) -> dict:
 
 # ---------------------------------------------------------------- guest (signed link) or staff
 
-def _guest_view(code: str) -> dict:
+def _guest_view(code: str, language: str | None = None) -> dict:
     from app import arbio_data
     b = tickets.lookup_booking(code)
     if not b or b["booking_code"] == "UNVERIFIED-CALLER":
@@ -441,23 +441,29 @@ def _guest_view(code: str) -> dict:
     cases = [{"id": t["id"], "title": guest_title(t["title"], lang), "status": t["status"], "priority": t["priority"],
               "tasks": [{k: s[k] for k in ("team", "task", "due", "done")} for s in guest_steps(t.get("events", []), lang)]}
              for t in (tickets.get_ticket(x["id"]) for x in b.get("open_tickets", [])) if t and t["status"] != "resolved"]
+    # "My requests": every case of this booking (resolved ones too), guest-safe timeline in the language asked for
+    # (the page follows the conversation's language) or the booking's.
+    from app.ticket_service import GUEST_LANGS, guest_case, guest_lang
+    ui = guest_lang(language if language in GUEST_LANGS else lang)
+    requests = [guest_case(t, ui) for t in tickets.booking_tickets(code, 12)]
     return {"booking_code": code, "guest_name": b["guest_name"], "flat_name": b["flat_name"],
             "address": b["flat_address"], "check_in": b["check_in"], "check_out": b["check_out"],
-            "wifi_ssid": b["wifi_ssid"], "wifi_password": b["wifi_password"], "stay": stay, "cases": cases}
+            "wifi_ssid": b["wifi_ssid"], "wifi_password": b["wifi_password"], "stay": stay, "cases": cases,
+            "language": guest_lang(lang), "ui_language": ui, "requests": requests}
 
 
 @app.get("/api/guest")
-def guest_me(a: Access = Depends(access)) -> dict:
+def guest_me(a: Access = Depends(access), lang: str | None = None) -> dict:
     """The reservation page of the booking the guest link is bound to."""
     if not a.booking:
         raise HTTPException(401, "Open your reservation link")
-    return security.redact_deep(_guest_view(a.booking))
+    return security.redact_deep(_guest_view(a.booking, (lang or "")[:5]))
 
 
 @app.get("/api/guest/{booking_code}")
-def guest_view(booking_code: str, a: Access = Depends(access)) -> dict:
+def guest_view(booking_code: str, a: Access = Depends(access), lang: str | None = None) -> dict:
     """What the guest's own reservation page shows (no codes)."""
-    return security.redact_deep(_guest_view(booking_access(booking_code, a)))
+    return security.redact_deep(_guest_view(booking_access(booking_code, a), (lang or "")[:5]))
 
 
 @app.get("/api/messages/{booking_code}")
@@ -668,6 +674,115 @@ async def change_status(ticket_id: str, body: StatusChange) -> dict:
     return t
 
 
+# ---------- Support console: what a person on the dashboard can do with a case or a live call ----------
+
+class PriorityChange(BaseModel):
+    priority: str = Field(..., max_length=16)
+    agent: str | None = Field(None, max_length=120)
+    reason: str | None = Field(None, max_length=300)
+
+
+@app.post("/api/tickets/{ticket_id}/priority", dependencies=[Depends(require_staff)])
+async def change_priority(ticket_id: str, body: PriorityChange) -> dict:
+    from app.ticket_service import VALID_PRIORITIES
+    if body.priority not in VALID_PRIORITIES:
+        raise HTTPException(422, f"priority must be one of {list(VALID_PRIORITIES)}")
+    t = await tickets.set_priority(ticket_id[:32], body.priority, actor=body.agent or "Human Support Agent",
+                                   reason=security.redact_codes(body.reason or ""))
+    if not t:
+        raise HTTPException(404, "Ticket not found")
+    return security.redact_deep(t)
+
+
+class Assign(BaseModel):
+    team: str | None = Field(None, max_length=120)
+    to: str | None = Field(None, max_length=120)
+    agent: str | None = Field(None, max_length=120)
+
+
+@app.post("/api/tickets/{ticket_id}/assign", dependencies=[Depends(require_staff)])
+async def assign_ticket(ticket_id: str, body: Assign) -> dict:
+    if not (body.team or body.to):
+        raise HTTPException(422, "Give a team or a person")
+    t = await tickets.assign(ticket_id[:32], actor=body.agent or "Human Support Agent", team=body.team, agent=body.to)
+    if not t:
+        raise HTTPException(404, "Ticket not found")
+    return security.redact_deep(t)
+
+
+class Note(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1000)
+    agent: str | None = Field(None, max_length=120)
+
+
+@app.post("/api/tickets/{ticket_id}/note", dependencies=[Depends(require_staff)])
+async def add_note(ticket_id: str, body: Note) -> dict:
+    """An internal note on the case: staff only, never in the guest's view."""
+    t = await tickets.add_staff_note(ticket_id[:32], body.text.strip(), actor=body.agent or "Human Support Agent")
+    if not t:
+        raise HTTPException(404, "Ticket not found")
+    return security.redact_deep(t)
+
+
+class TaskDone(BaseModel):
+    outcome: str | None = Field(None, max_length=300)
+    agent: str | None = Field(None, max_length=120)
+
+
+@app.post("/api/tickets/{ticket_id}/tasks/{task_id}/done", dependencies=[Depends(require_staff)])
+async def task_done(ticket_id: str, task_id: int, body: TaskDone) -> dict:
+    t = await tickets.set_task_done(ticket_id[:32], task_id, (body.outcome or "done").strip()[:300] or "done",
+                                    actor=body.agent or "Human Support Agent")
+    if not t:
+        raise HTTPException(404, "Task not found")
+    return security.redact_deep(t)
+
+
+def _live_calls() -> list:
+    from app.live_agent import ACTIVE_CALLS
+    return [c for c in list(ACTIVE_CALLS) if c.started.is_set() and not c.closed.is_set()]
+
+
+@app.get("/api/calls", dependencies=[Depends(require_staff)])
+def live_calls() -> list[dict]:
+    """The conversations live right now (voice and chat), for the support dashboard. Text is cut short and scrubbed."""
+    def short(text: str, booking: dict | None) -> str:
+        t = " ".join(security.redact_codes(security.scrub_text(str(text or ""), booking)).split())
+        t = security.PHONE_RE.sub("[phone]", security.EMAIL_RE.sub("[email]", t))
+        return t if len(t) <= 160 else t[:159].rstrip() + "…"
+    out = []
+    for c in _live_calls():
+        lines = [{"role": r, "text": short(t, c.booking)} for r, t in c.transcript[-6:]]
+        out.append({"call_id": c.call_id, "mode": c.mode, "started_at": c.started_at, "ticket_id": c.ticket_id,
+                    "escalated": bool(c.escalated), "booking": security.public_booking(c.booking, staff=True),
+                    "emotion": (c.emotion_trail[-1] if c.emotion_trail else None), "level": c.last_level,
+                    "path": getattr(c, "last_path", None), "lines": lines,
+                    "age_s": int(time.monotonic() - c.opened_at)})
+    return security.redact_deep(out)
+
+
+class TakeOver(BaseModel):
+    agent: str | None = Field(None, max_length=120)
+
+
+@app.post("/api/calls/{call_id}/takeover", dependencies=[Depends(require_staff)])
+async def take_over_call(call_id: str, body: TakeOver) -> dict:
+    """A person takes a live conversation over: Mia hands it on the way she does on her own (case escalated with the
+    summary, she tells the guest who takes over, then leaves the call)."""
+    call = next((c for c in _live_calls() if c.call_id == call_id[:64]), None)
+    if not call:
+        raise HTTPException(404, "This conversation is not live any more")
+    if call.escalated:
+        raise HTTPException(409, "Already handed to a colleague")
+    who = body.agent or "Support lead"
+    t = await call.handoff(reason=f"{who} took the conversation over from the support dashboard", queue="Senior Guest Relations",
+                           priority="P1_urgent", path=getattr(call, "last_path", None) or "general_inquiry")
+    if not t:
+        raise HTTPException(409, "Already handed to a colleague")
+    await tickets.add_event(t["id"], actor=who, event_type="staff_note", message=f"{who} took over the live conversation.")
+    return {"ok": True, "ticket_id": t["id"], "agent": t.get("assigned_agent")}
+
+
 class DecideRequest(BaseModel):
     transcript: str = Field(..., max_length=20_000)
     booking_code: str | None = Field(None, max_length=64)
@@ -763,10 +878,23 @@ async def guest_socket(ws: WebSocket) -> None:
     q = hub.subscribe(maxsize=100)
     code = booking.lower()
 
+    import re as _re
+    from app.ticket_service import GUEST_LANGS, guest_case, guest_lang
+    b = tickets.lookup_booking(code) or {}
+    m = _re.search(r"lang (\w+)", b.get("guest_tier") or "")
+    want = (q_params.get("lang") or "")[:5]
+    ui = guest_lang(want if want in GUEST_LANGS else (m.group(1) if m else "en"))
+
     def keep(e: dict) -> dict | None:
         p = e.get("payload") or {}
         if e.get("type") == "message.new" and str(p.get("booking_code", "")).lower() == code:
             return {"type": "message.new", "payload": {k: p.get(k) for k in ("id", "booking_code", "sim_at", "direction", "sender", "text")}}
+        if e.get("type") in ("ticket.created", "ticket.updated", "ticket.escalated") and \
+                str(p.get("booking_code", "")).lower() == code:
+            # The guest's own case as their "My requests" view shows it: whitelisted steps, never the raw timeline.
+            return {"type": "case", "payload": guest_case(p, ui)}
+        if e.get("type") == "tickets.cleared":
+            return {"type": "cases.cleared", "payload": {}}
         return None
 
     try:
