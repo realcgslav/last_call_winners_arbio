@@ -1,0 +1,17 @@
+Third-party material in this repository
+=======================================
+
+static/fonts/
+  Neue-Haas-Grotesk-Display-Pro-400.ttf, Neue-Haas-Grotesk-Display-Pro-500.ttf  (Neue Haas Grotesk Display Pro)
+  ABC-Monument-Grotesk-Mono-400.woff2                                          (ABC Monument Grotesk Mono)
+
+  Commercial typefaces of their respective foundries. They are Arbio's brand fonts and came with Arbio's design
+  mock-up for the BIG BERLIN HACK 2026 (Arbio track). They are included only so the hackathon demo looks like
+  Arbio's product. Whatever licence is granted for this repository's code does not extend to them: they may not
+  be reused or redistributed without a licence from their owners. Every page falls back to system fonts (system-ui / ui-monospace) when
+  they are absent, so the files can be deleted without breaking anything.
+
+HOW_WE_WORK.md, SITUATIONS.md
+  Written by Arbio for the hackathon brief (how Arbio's teams handle guest problems today, example situations).
+
+Arbio's data pack (data/) is not part of this repository.

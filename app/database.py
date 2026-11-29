@@ -1,4 +1,4 @@
-"""SQLite database initialization and realistic Arbio seed data."""
+"""SQLite schema (bookings, cases, events, tasks, messages, staff schedule) and the built-in sample bookings."""
 
 from __future__ import annotations
 
@@ -160,6 +160,7 @@ CREATE TABLE IF NOT EXISTS staff_bookings (
 CREATE INDEX IF NOT EXISTS idx_staff_bookings_resource ON staff_bookings (resource_id, start_at);
 """
 
+# Synthetic sample data (invented guests, flats, PINs and Wi-Fi passwords), used only when the data pack is absent.
 SEED_BOOKINGS: list[dict[str, Any]] = [
     {
         "booking_code": "ARB-2026-4812",
