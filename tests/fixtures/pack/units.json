@@ -24,7 +24,7 @@
       },
       "wifiDetails": {
         "ssid": "Testhof-1",
-        "password": "synthetic-wifi-1"
+        "password": "fixture wifi 1"
       }
     },
     "nearby": [],
@@ -83,7 +83,7 @@
       },
       "wifiDetails": {
         "ssid": "Testhof-2",
-        "password": "synthetic-wifi-2"
+        "password": "fixture wifi 2"
       }
     },
     "nearby": [],
