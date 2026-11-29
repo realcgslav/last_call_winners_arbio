@@ -110,12 +110,12 @@ FALLBACK = {
     "Polish": "Przepraszam, mam problem z połączeniem. Pani/Pana prośba jest zapisana, kolega odezwie się w ciągu 30 minut.",
 }
 
-TAG_RE = re.compile(r"<[^>]*>|\{[^}]*\}|\[[^\]]*\]")
+TAG_RE = re.compile(r"<[^>]*>|\{[^}]*\}|\[[^\]]*\]|\\(end|begin|n)\b")   # also model control text like "\end"
 NOISE_PHRASES = {"", "no speech", "noise", "silence", "pause", "inaudible"}
 
 
 def clean(text: str) -> str:
-    """Strip transcription markers like <no speech>, {pause}, [noise]."""
+    """Strip transcription markers like <no speech>, {pause}, [noise] and stray control text ("\\end")."""
     return re.sub(r"\s+", " ", TAG_RE.sub(" ", text or "")).strip()
 
 
