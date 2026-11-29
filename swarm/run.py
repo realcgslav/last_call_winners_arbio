@@ -367,7 +367,7 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--guest-model", default="gemini-4-neon")
     p.add_argument("--staff-token", default=None, help="or env SWARM_STAFF_TOKEN")
     p.add_argument("--staff-header", default=None, help="header for the staff token (default Authorization: Bearer)")
-    p.add_argument("--guest-token-cmd", default=None, help="shell cmd printing a guest token/signed query for {booking}; or env SWARM_GUEST_TOKEN_CMD")
+    p.add_argument("--guest-token-cmd", default=None, help="command (run without a shell) printing a guest token/signed query for {booking}; or env SWARM_GUEST_TOKEN_CMD")
     p.add_argument("--guest-token-param", default=None, help="query param for a bare guest token (default 'token')")
     p.add_argument("--call-auth", default=None, choices=["auto", "staff", "guest"],
                    help="who opens /ws/call: staff (sees tools/decisions, default with a staff token) or guest (signed link)")

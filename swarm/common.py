@@ -30,12 +30,15 @@ SNAPSHOT_DATE = "2026-11-28"
 
 # ---------------------------------------------------------------- env / keys
 
-def load_env(path: Path | None = None) -> dict[str, str]:
-    """Minimal .env reader (no printing, no copying of values)."""
+ENV_FILE = REPO_DIR / ".env"
+BOOKING_RE = re.compile(r"[A-Za-z0-9-]{3,64}")   # rsv-..., ARB-2026-...: the only text put into a token command
+
+
+def load_env() -> dict[str, str]:
+    """Minimal reader of the repository's own .env (a fixed path; no printing, no copying of values)."""
     out: dict[str, str] = {}
-    p = path or (REPO_DIR / ".env")
-    if p.exists():
-        for line in p.read_text(encoding="utf-8").splitlines():
+    if ENV_FILE.is_file():
+        for line in ENV_FILE.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if not line or line.startswith("#") or "=" not in line:
                 continue
@@ -44,8 +47,8 @@ def load_env(path: Path | None = None) -> dict[str, str]:
     return out
 
 
-def gemini_key(env_file: Path | None = None) -> str:
-    return os.getenv("GEMINI_API_KEY") or load_env(env_file).get("GEMINI_API_KEY", "")
+def gemini_key() -> str:
+    return os.getenv("GEMINI_API_KEY") or load_env().get("GEMINI_API_KEY", "")
 
 
 # ---------------------------------------------------------------- endpoint + auth
@@ -55,7 +58,7 @@ class Endpoint:
     base_url: str = "http://127.0.0.1:8000"
     staff_token: str | None = None                  # REST + /ws/ops (env SWARM_STAFF_TOKEN)
     staff_header: str = "Authorization"             # header name; value "Bearer <token>" for Authorization
-    guest_token_cmd: str | None = None              # shell cmd, "{booking}" is substituted; prints a token or a query string
+    guest_token_cmd: str | None = None              # command line, "{booking}" is substituted; prints a token or a query string
     guest_token_param: str = "token"                # query param name used when the cmd prints a bare token
     call_auth: str = "auto"                          # auto|staff|guest: who opens /ws/call (auto = staff when a staff token is set)
     _guest_cache: dict[str, str] = field(default_factory=dict)
@@ -84,9 +87,7 @@ class Endpoint:
         if not booking or not self.guest_token_cmd:
             return {}
         if booking not in self._guest_cache:
-            cmd = self.guest_token_cmd.replace("{booking}", shlex.quote(booking))
-            out = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=30).stdout.strip()
-            self._guest_cache[booking] = out
+            self._guest_cache[booking] = self._run_token_cmd(booking)
         out = self._guest_cache[booking]
         if not out:
             return {}
@@ -95,6 +96,14 @@ class Endpoint:
         if "=" in out:
             return {k: v for k, v in urllib.parse.parse_qsl(out)}
         return {self.guest_token_param: out}
+
+    def _run_token_cmd(self, booking: str) -> str:
+        """Runs the operator's token command without a shell: it is split into arguments once, and the booking id
+        (checked against BOOKING_RE) only ever replaces {booking} inside an argument, so it can never add a command."""
+        if not BOOKING_RE.fullmatch(booking):
+            raise ValueError(f"not a booking id: {booking!r}")
+        argv = [arg.replace("{booking}", booking) for arg in shlex.split(self.guest_token_cmd or "")]
+        return subprocess.run(argv, capture_output=True, text=True, timeout=30, check=False).stdout.strip()
 
     def _staff(self) -> dict[str, str]:
         if not self.staff_token:

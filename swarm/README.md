@@ -56,7 +56,7 @@ Every request is built in `swarm/common.py`, class `Endpoint`:
 
 You can configure it without code:
 - `--staff-token T` or `SWARM_STAFF_TOKEN`: sent as `Authorization: Bearer T`, or under the header named by `--staff-header` / `SWARM_STAFF_HEADER`. On `/ws/ops` it is also sent as `?token=`.
-- `--guest-token-cmd 'python make_link.py {booking}'` or `SWARM_GUEST_TOKEN_CMD`: a shell command that prints a bare token, a query string (`sig=..&exp=..`) or a full signed URL. Its params are added to `/ws/call` and to the guest's message endpoints, and the first value is also sent as the `X-Guest-Token` header. Results are cached per booking. Use `--guest-token-param` to name the parameter for a bare token (default `token`).
+- `--guest-token-cmd 'python make_link.py {booking}'` or `SWARM_GUEST_TOKEN_CMD`: a command (split like a shell line but run without a shell, so no pipes or `$VARS`; `{booking}` is replaced by the booking id) that prints a bare token, a query string (`sig=..&exp=..`) or a full signed URL. Its params are added to `/ws/call` and to the guest's message endpoints, and the first value is also sent as the `X-Guest-Token` header. Results are cached per booking. Use `--guest-token-param` to name the parameter for a bare token (default `token`).
 
 Who opens `/ws/call` (`--call-auth`, env `SWARM_CALL_AUTH`):
 - `auto` (default): staff when a staff token is set. A staff call (the phone-line simulation) gets every internal event
