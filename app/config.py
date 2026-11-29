@@ -1,4 +1,4 @@
-"""Centralized configuration for the Arbio voice support agent."""
+"""Settings from the environment and .env (see .env.example). Decision 1 policy thresholds live here too."""
 
 from __future__ import annotations
 
@@ -23,13 +23,12 @@ class Settings:
     )
     ai_credit_limit_eur: int = int(os.getenv("ARBIO_AI_CREDIT_LIMIT_EUR", "75"))
 
-    # Gemini Decision 1 calibrated policy thresholds (noul is always in [0.01, 0.99])
+    # Thresholds of the deterministic policy over Decision 1 probabilities (app/decision_engine.policy_details).
+    # A yes/no ("noul") answer is a probability in [0.01, 0.99]; the complexity score is a 0..3 rubric.
     threshold_safety_emergency: float = 0.65
     threshold_explicit_human: float = 0.70
     threshold_needs_human: float = 0.72
-    threshold_frustration_score: float = 2.35  # 0..3 rubric
     threshold_complexity_score: float = 2.30  # 0..3 rubric
-    threshold_min_path_confidence: float = 0.50
 
 
 def get_settings() -> Settings:
