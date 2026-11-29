@@ -32,11 +32,19 @@ def without_secrets(booking: dict[str, Any] | None) -> dict[str, Any] | None:
 
 
 
+# The booking facts Mia's models (the Live call, the case worker) are given: what helping this guest needs. The Wi-Fi
+# password stays (Mia may tell it to the verified guest). Never the door code, the lock's device id, the guest's phone
+# or email (the server itself uses them: verification, SMS), the price paid or the cleaning vendor.
+MODEL_BOOKING_FIELDS = ("booking_code", "guest_name", "guest_tier", "flat_name", "flat_address", "city", "floor",
+                        "check_in", "check_out", "smart_lock_model", "smart_lock_status", "wifi_ssid", "wifi_password",
+                        "heating_system", "notes")
+
+
 def model_booking(b: dict[str, Any] | None) -> dict[str, Any] | None:
-    """The booking as the models may see it: no codes, no case list, code-like text withheld."""
+    """The booking as the models may see it: MODEL_BOOKING_FIELDS only, code-like text withheld."""
     if not b:
         return None
-    return scrub({k: v for k, v in b.items() if k not in SENSITIVE}, b)
+    return scrub({k: b[k] for k in MODEL_BOOKING_FIELDS if k in b}, b)
 
 TEAMS = ["guest_communication", "property_management", "cleaning_partner", "guest_experience", "central_ops", "finops"]
 

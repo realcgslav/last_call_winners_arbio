@@ -191,3 +191,28 @@ def test_decision_one_gets_no_contact_details_or_secrets(ts):
     assert b["booking_code"] in context and b["flat_name"] in context
     for key in ("guest_name", "guest_phone", "guest_email", "flat_address", "wifi_password", "smart_lock_pin"):
         assert key not in context and str(b[key]) not in context, key
+
+
+def test_mias_models_get_only_the_booking_facts_they_need(ts):
+    """The Live prompt and the case worker's prompt: the Wi-Fi password (Mia tells it to the verified guest), never
+    the door code, the lock's device id, the guest's phone or email, the price or the cleaning vendor."""
+    from app.call.prompt import model_booking, system_prompt
+    from app.case_worker import CaseWorker
+    b = a_guest(ts)
+    prompts = []
+
+    async def generate(model, contents, config):
+        prompts.append(contents[0].parts[0].text)
+        return SimpleNamespace(candidates=[])
+
+    w = CaseWorker(get_settings(), ts, None)
+    w.generate = generate
+    asyncio.run(w.handle(b["booking_code"], {"kind": "partner_answer", "text": "the technician comes at 14:00"}))
+    shown = {"model_booking": json.dumps(model_booking(b), ensure_ascii=False),
+             "live prompt": system_prompt(b, 75), "case worker prompt": prompts[0]}
+    for where, text in shown.items():
+        assert b["wifi_password"] in text and b["flat_name"] in text, where
+        for key in ("guest_phone", "guest_email", "smart_lock_pin", "smart_lock_id", "total_eur", "cleaning_partner"):
+            assert f'"{key}"' not in text, (where, key)
+        for value in (b["guest_phone"], b["guest_email"], b["smart_lock_pin"]):
+            assert value not in text, (where, value)

@@ -21,6 +21,7 @@ from google import genai
 from google.genai import types
 
 from app import arbio_data
+from app.call.prompt import model_booking
 from app.config import Settings
 from app.decision_engine import CONDUCT_LABELS, ArbioDecisionEngine, conduct_action
 from app.sim_clock import clock
@@ -53,7 +54,6 @@ def pick_model(event: dict[str, Any], level: str | None, priority: str | None) -
         calm = (level or "ok") == "ok" and priority in ("P2_high", "P3_normal", None)
         return MODEL_QUICK if calm else MODEL_SERIOUS
     return MODEL_QUICK if kind in QUICK_KINDS else MODEL_SERIOUS
-SENSITIVE = {"smart_lock_pin", "open_tickets"}
 TEAMS = ["guest_communication", "property_management", "cleaning_partner", "guest_experience", "central_ops", "finops"]
 WEEKDAYS = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6,
             "mo": 0, "di": 1, "mi": 2, "do": 3, "fr": 4, "sa": 5, "so": 6}
@@ -311,7 +311,7 @@ class CaseWorker:
             try:
                 o = await self.engine.evaluate(
                     transcript=self._thread_text(booking_code),
-                    booking=scrub({k: v for k, v in booking.items() if k not in SENSITIVE}, booking),
+                    booking=model_booking(booking),
                     caller_turns=sum(1 for m in self.tickets.messages(booking_code) if m["direction"] == "in"),
                     previous_level=self.levels.get(booking_code, "ok"))
                 emo = o.emotion or {}
@@ -349,7 +349,7 @@ class CaseWorker:
 
         context = {
             "now": clock.label(),
-            "booking": {k: v for k, v in booking.items() if k not in SENSITIVE},
+            "booking": model_booking(booking),
             "event_code": nonce,
             "stay": arbio_data.stay_info(booking_code) if booking_code.startswith("rsv-") else {},
             "history": arbio_data.history_brief(booking_code) if booking_code.startswith("rsv-") else "",
