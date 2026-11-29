@@ -11,6 +11,7 @@ Security model (see app/security.py and README "Security"):
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import logging
 import os
@@ -216,7 +217,6 @@ async def unhandled(request: Request, exc: Exception) -> JSONResponse:
 
 # ---------------------------------------------------------------- startup
 
-@app.on_event("startup")
 async def announce_console() -> None:
     base = os.getenv("ARBIO_PUBLIC_URL", "http://localhost:8000").rstrip("/")
     if security.staff_token_generated():
@@ -241,7 +241,6 @@ async def announce_console() -> None:
               "(README, 'Data pack') and restart for the full demo.", flush=True)
 
 
-@app.on_event("startup")
 async def start_loop_watchdog() -> None:
     """Logs the blocking line if the event loop freezes > 2 s (a frozen loop drops every open call)."""
     import sys
@@ -277,7 +276,6 @@ clickhouse = None  # app.analytics.ClickHouseStore when CLICKHOUSE_HOST is set
 _analytics_cache: dict[str, Any] = {"at": 0.0, "data": None}
 
 
-@app.on_event("startup")
 async def start_clickhouse() -> None:
     """Creates the ClickHouse database if needed, loads data/ into it and mirrors every live event (off the loop)."""
     global clickhouse
@@ -596,7 +594,6 @@ async def analytics_reload() -> dict:
         raise HTTPException(502, f"ClickHouse reload failed (ref {security.log_exception('analytics reload', exc)})") from None
 
 
-@app.on_event("startup")
 async def start_mcp() -> None:
     """Connects Tavily's MCP server in the background (only when configured), so the first search in a call is fast.
     ClickHouse's MCP servers are started by app.analytics once the database exists."""
@@ -604,9 +601,22 @@ async def start_mcp() -> None:
         app.state.mcp_warm_up = asyncio.create_task(mcp_client.warm_up(mcp_client.tavily))
 
 
-@app.on_event("shutdown")
 async def stop_mcp() -> None:
     await asyncio.gather(*(c.close() for c in mcp_client.CONNECTIONS), return_exceptions=True)
+
+
+@contextlib.asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Startup in this order: console link and setup warnings, loop watchdog, ClickHouse, Tavily MCP warm-up."""
+    await announce_console()
+    await start_loop_watchdog()
+    await start_clickhouse()
+    await start_mcp()
+    yield
+    await stop_mcp()
+
+
+app.router.lifespan_context = lifespan
 
 
 @app.get("/api/mcp", dependencies=[Depends(require_staff)])
