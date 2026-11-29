@@ -7,12 +7,12 @@ hands every remaining piece of work to the right team with a due time. Gemini 3.
 Decision 1 rates every guest turn, and the rules that matter (handoffs, strikes, priorities, bookings, privacy) are
 plain, tested code.
 
-Technology: **Gemini** (Live, Decision 1, 4 Hydrogen, 4 Neon), **Tavily** (web search over its MCP server),
+Built for the Arbio track of BIG BERLIN HACK 2026. Partner technology: **Gemini** (Live, Decision 1, 4 Hydrogen, 4 Neon), **Tavily** (web search over its MCP server),
 **ClickHouse** (analytics and an anonymous case-pattern tool over MCP), **Aikido** (security scanning of the repository:
 SAST, secrets, dependencies and AI code analysis; findings are fixed in code with tests).
 
 **Contents:** [Architecture](#architecture) · [Key mechanisms](#key-mechanisms) · [Run it](#run-it) ·
-[Security](#security-model) · [Testing](#testing) · [Swarm](#swarm-testing-gemini-tests-gemini) · [Limitations](#known-limitations) · [Repository](#repository) ·
+[Security](#security-model) · [Testing](#testing) · [Swarm](#swarm-testing-gemini-tests-gemini) · [Monday readiness](#monday-readiness) · [Limitations](#known-limitations) · [Repository](#repository) ·
 deeper: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Architecture
@@ -208,12 +208,30 @@ open) and 63 medium ones, most from the judge (17 claims without a tool, 13 wron
 committed: to detect leaks the harness downloads every booking with its door code over the staff API. How to run it
 and how to read a report: [swarm/README.md](swarm/README.md).
 
+## Monday readiness
+
+What Arbio would plug in to run this for real:
+
+| Today (simulated) | To connect | Where |
+|---|---|---|
+| Data pack JSON files | the PMS / channel manager (reservations, units, guests) and the cleaning & repair planner | `app/arbio_data.py` is the only reader; it maps to flat booking rows |
+| Lock actions, dispatches, refunds, SMS / email | the smart-lock vendor APIs, the partner apps, payments, messaging | `TicketSystem.execute_flat_action`, `run_flat_action` |
+| Browser call | telephony (SIP / a voice gateway streaming 16 kHz PCM to `/ws/call`) and real caller ID | `app/main.py` `/ws/call`; caller verification already handles unknown numbers |
+| Handoff to "a colleague" | the real queue / phone transfer | `CallSession.handoff` |
+| Tavily, ClickHouse | production MCP endpoints and credentials | `TAVILY_MCP_URL`, `CLICKHOUSE_*`, `CLICKHOUSE_MCP_COMMAND` |
+| Simulated clock (28 Nov 2026) | wall-clock time | `app/sim_clock.py` |
+
+Also missing for production, and not built: individual staff accounts (SSO, roles, a per-person audit trail; today
+there is one shared staff secret and sessions live in memory), retention and deletion rules for conversations
+(GDPR), and a cost model (each guest turn costs at least one Live turn, one Decision 1 evaluation and one honesty check;
+`recall` adds two Decision 1 calls). What carries over unchanged: the policy, the guards, the scheduler logic, the
+case and task model, the telemetry and the test harnesses.
+
 ## Known limitations
 
 - **Single process.** One asyncio loop, SQLite, the scheduler's lock in memory: fine for a pilot with tens of
   simultaneous calls; a multi-instance deployment needs the lock and the event hub moved out of process.
-- **Simulated world**: lock actions, dispatches, refunds, SMS and email are simulated; the clock is fixed to the
-  data pack's day.
+- **Simulated world**, as listed above; the clock is fixed to the pack's day.
 - **Latency** depends on the Live model; Decision 1 runs in parallel, but typed turns wait for it up to 2 s.
 - **Redaction** of other guests works on names, contacts and ids; it does not catch a first name alone or a
   description of a person.
