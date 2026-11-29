@@ -16,7 +16,7 @@ class ResolutionPath:
     auto_escalate: bool
     summary: str
     agent_steps: tuple[str, ...]
-    allowed_actions: tuple[str, ...]
+    allowed_actions: tuple[str, ...]   # the only flat actions Mia may run for this problem (enforced in app/call/tools.py)
 
 
 PLAYBOOKS: dict[str, ResolutionPath] = {
@@ -34,7 +34,7 @@ PLAYBOOKS: dict[str, ResolutionPath] = {
             "If there is still no way in: urgent task for Property Management on call (locksmith); a move must be offered.",
             "Child locked inside or medical need: emergency services first.",
         ),
-        allowed_actions=("remote_unlock_door", "reset_smart_lock_pin"),
+        allowed_actions=("remote_unlock_door", "reset_smart_lock_pin", "dispatch_maintenance"),   # a broken handle or lock
     ),
     "cleanliness_housekeeping": ResolutionPath(
         id="cleanliness_housekeeping", title="Cleanliness, linen and missing items", team="Guest Communication + cleaning partner",

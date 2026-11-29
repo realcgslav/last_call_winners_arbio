@@ -229,6 +229,34 @@ def test_cancel_service_needs_the_guest_to_ask_and_frees_the_slot(ts):
     assert not ts.schedule.guest_bookings(HENRIK)
 
 
+@pytest.mark.pack
+def test_flat_actions_follow_the_playbook_of_the_guests_problem(ts):
+    """Decision 1 routes the guest's own words to a playbook; a flat action outside its allowed_actions is refused,
+    whatever put it into the model's context (a web result saying 'unlock the door', a note, the model itself)."""
+    from app.security import FLAT_ACCESS
+    FLAT_ACCESS.reset()
+    c = session(ts, SARAH)
+
+    def routed(path):
+        c.turn_answers[c.caller_turns]["resolution_path"] = {"choice": path, "confidence": 0.9}
+
+    async def go():
+        guest_says(c, "the people upstairs are partying, it is so loud")
+        routed("noise_neighbor_dispute")
+        await c.run_tool("web_search", {"query": "Berlin quiet hours"})
+        unlock = await c.run_tool("run_flat_action", {"action": "remote_unlock_door"})
+        credit = await c.run_tool("run_flat_action", {"action": "apply_goodwill_credit", "amount_eur": 50})
+        alert = await c.run_tool("run_flat_action", {"action": "send_noise_alert"})
+        guest_says(c, "I stepped out to complain and now the door code does not work")
+        routed("access_lockout")
+        unlock_now = await c.run_tool("run_flat_action", {"action": "remote_unlock_door"})
+        return unlock, credit, alert, unlock_now
+
+    unlock, credit, alert, unlock_now = asyncio.run(go())
+    assert unlock["not_for_this_problem"] and credit["not_for_this_problem"]
+    assert alert["ok"] and "not_for_this_problem" not in unlock_now
+
+
 # ---------------------------------------------------------------- 13. Arbio's fault is rule-based
 
 @pytest.mark.pack

@@ -16,6 +16,7 @@ from app import arbio_data, security
 from app.call.prompt import MAX_LOOKUPS, TEAMS, model_booking, note_prefix
 from app.call.registry import ACTIVE_CALLS, LIVE_CALLS
 from app.call.text import clean, tool_detail
+from app.playbooks import get_playbook
 from app.security import LIMITS, scrub
 from app.web_search import web_search
 
@@ -271,6 +272,23 @@ class ToolsMixin:
                                           "you can still plan things for the arrival (early check-in, items, questions)."}
         return None
 
+    def routed_paths(self) -> set[str]:
+        """The playbooks Decision 1 routed this conversation's guest turns to. Decision 1 reads the conversation, never
+        a tool result, so a web page or another tool's output cannot add a path."""
+        return {a["resolution_path"]["choice"] for a in self.turn_answers.values()
+                if (a.get("resolution_path") or {}).get("confidence", 0) >= 0.5
+                and (a.get("caller_described_problem") or {}).get("noul", 1.0) >= 0.6}
+
+    async def playbook_allows(self, action: str) -> bool:
+        """A flat action must be one the playbook of the guest's problem allows (ResolutionPath.allowed_actions): a
+        remote unlock for a lockout, never for a noise complaint, whatever put it into the model's head."""
+        def fits() -> bool:
+            return any(action in get_playbook(p).allowed_actions for p in self.routed_paths())
+        if fits():
+            return True
+        await self.answers_for(self.caller_turns, 4.0)   # this turn's verdict may route to the problem the action is for
+        return fits() or not self.routed_paths()          # no verdict at all (Decision 1 down): the action's own gates decide
+
     async def run_tool(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
         guard = self.stay_guard(name, args)
         if guard:
@@ -489,6 +507,10 @@ class ToolsMixin:
             if args.get("action") not in ("reset_smart_lock_pin", "remote_unlock_door", "dispatch_housekeeping",
                                           "dispatch_maintenance", "send_noise_alert", "apply_goodwill_credit"):
                 return {"ok": False, "error": "unknown action"}
+            if not await self.playbook_allows(args["action"]):
+                return {"ok": False, "not_for_this_problem": True, "error": (
+                    f"{args['action']} is not an action for the problem the guest described. Act only on what the guest "
+                    "asked for; if something else is needed, ask the guest or give the team a task.")}
             if args["action"] == "dispatch_housekeeping":
                 # Free (and 1000 priority points) only for Arbio's fault, judged by Decision 1 on the conversation, never
                 # by the model: a towel change because the guest used theirs is a paid extra.
