@@ -113,3 +113,17 @@ def test_a_guest_cannot_open_the_staff_event_stream(client, two_bookings):
     with pytest.raises(WebSocketDisconnect):
         with client.websocket_connect(f"/ws/ops?t={mint_guest_token(own)}") as ws:
             ws.receive_text()
+
+
+def test_every_staff_route_checks_the_session_itself():
+    """Not only the middleware: each API route that is neither public nor a guest's own carries require_staff."""
+    for r in main.app.routes:
+        if (isinstance(r, APIRoute) and r.endpoint.__module__ == "app.main"   # not routes other tests add
+                and r.path.startswith("/api/") and r.path not in PUBLIC | GUEST_OWN):
+            assert main.require_staff in {d.call for d in r.dependant.dependencies}, r.path
+
+
+def test_list_sizes_are_bounded(client):
+    h = {"Authorization": f"Bearer {security.STAFF_TOKEN}"}
+    assert client.get("/api/decisions?limit=100000", headers=h).status_code == 422
+    assert client.get("/api/decisions?limit=5", headers=h).status_code == 200

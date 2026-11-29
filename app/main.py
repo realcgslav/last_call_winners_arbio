@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -135,6 +135,8 @@ class SecurityMiddleware:
         self.inner = inner
 
     async def __call__(self, scope, receive, send):
+        if scope["type"] == "websocket":
+            return await self.websocket(scope, receive, send)
         if scope["type"] != "http":
             return await self.inner(scope, receive, send)
         headers = {k.decode().lower(): v.decode(errors="replace") for k, v in scope.get("headers", [])}
@@ -155,17 +157,7 @@ class SecurityMiddleware:
         method = scope.get("method", "GET")
         if method not in ("GET", "HEAD", "OPTIONS") and not security.same_origin(headers.get("origin"), headers.get("host")):
             return await reply(403, "Cross-site request refused")   # another site open in the same browser
-        from http.cookies import SimpleCookie
-        from urllib.parse import parse_qsl
-        ck = SimpleCookie()
-        try:
-            ck.load(headers.get("cookie", ""))
-        except Exception:
-            pass   # a malformed Cookie header counts as no cookies (the request is then anonymous)
-        cookies = {k: m.value for k, m in ck.items()}
-        query = dict(parse_qsl(scope.get("query_string", b"").decode(errors="replace")))
-        is_staff = bool(staff_from(headers, cookies))
-        guest = guest_from(headers, query, cookies, staff=is_staff)
+        is_staff, guest, query = self.credentials(scope, headers)
         if path.startswith("/api/"):
             ip = (scope.get("client") or ("?", 0))[0]
             if not is_staff and not security.REST_LIMIT.hit(ip):
@@ -204,6 +196,31 @@ class SecurityMiddleware:
             await send(msg)
 
         return await self.inner(scope, limited_receive, send_with_headers)
+
+    @staticmethod
+    def credentials(scope, headers: dict[str, str], *, query_token: bool = False) -> tuple[bool, str | None, dict[str, str]]:
+        """(staff?, the guest link's booking, query params) of a request. query_token: a staff secret in ?token=
+        counts (websockets, where scripts cannot set a header)."""
+        from http.cookies import SimpleCookie
+        from urllib.parse import parse_qsl
+        ck = SimpleCookie()
+        try:
+            ck.load(headers.get("cookie", ""))
+        except Exception:
+            pass   # a malformed Cookie header counts as no cookies (the request is then anonymous)
+        cookies = {k: m.value for k, m in ck.items()}
+        query = dict(parse_qsl(scope.get("query_string", b"").decode(errors="replace")))
+        is_staff = bool(staff_from(headers, cookies, query if query_token else None))
+        return is_staff, guest_from(headers, query, cookies, staff=is_staff), query
+
+    async def websocket(self, scope, receive, send):
+        """Default deny for websockets too: no staff session and no valid guest link, no socket (each route then
+        checks what this caller may see)."""
+        headers = {k.decode().lower(): v.decode(errors="replace") for k, v in scope.get("headers", [])}
+        is_staff, guest, _ = self.credentials(scope, headers, query_token=True)
+        if not (is_staff or guest):
+            return await send({"type": "websocket.close", "code": 4401})
+        return await self.inner(scope, receive, send)
 
 
 app.add_middleware(SecurityMiddleware)
@@ -417,7 +434,7 @@ def taxonomy() -> list[dict]:
     return CATEGORIES
 
 
-@app.get("/api/playbooks")
+@app.get("/api/playbooks", dependencies=[Depends(require_staff)])
 def playbooks() -> list[dict]:
     return serialize_playbooks()
 
@@ -509,8 +526,8 @@ class GuestLinkRequest(BaseModel):
     ttl_hours: float | None = Field(None, gt=0, le=24 * 30)
 
 
-@app.post("/api/guest-link")
-def guest_link(body: GuestLinkRequest, request: Request, _: str = Depends(require_staff)) -> dict:
+@app.post("/api/guest-link", dependencies=[Depends(require_staff)])
+def guest_link(body: GuestLinkRequest, request: Request) -> dict:
     """Staff mint a signed reservation link for one booking (console's guest page, demo picker, test scripts)."""
     if not security.GUEST_LINKS.hit("mint"):
         raise HTTPException(429, "Too many links")
@@ -541,7 +558,7 @@ def list_tickets() -> list[dict]:
 
 
 @app.get("/api/decisions", dependencies=[Depends(require_staff)])
-def decisions(limit: int = 20) -> list[dict]:
+def decisions(limit: int = Query(20, ge=1, le=500)) -> list[dict]:
     return security.redact_deep(tickets.list_decisions(limit))
 
 
