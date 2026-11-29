@@ -129,9 +129,9 @@ def test_priority_rule():
     assert S.priority(HENRIK, "P1_urgent", True, T0)[0] == S.priority(HENRIK, "P3_normal", True, T0)[0]
     assert S.priority(HENRIK, "P1_urgent", False, T0)[0] > S.priority(HENRIK, "P3_normal", False, T0)[0]
     s_kids, why_kids = S.priority(ANNA, "P3_normal", True, T0)
-    assert s_kids == s_paid + 30 and "children" in why_kids
+    assert s_kids == s_paid + S.VULNERABLE_POINTS and "children" in why_kids
     s_today, why_today = S.priority(EMMA, "P3_normal", True, T0)           # arrives on the snapshot day, 1 child
-    assert "checked in today" in why_today and s_today == s_paid + 50
+    assert "checked in today" in why_today and s_today == s_paid + S.VULNERABLE_POINTS + 20
     # A fault fix at P3 outranks any paid extra, even P0.
     assert S.priority(HENRIK, "P3_normal", False, T0)[0] > S.priority(HENRIK, "P0_critical", True, T0)[0]
     # Order: P0/P1 safety fix > fault fix with children > fault fix > paid extra
@@ -188,7 +188,7 @@ def test_no_bump_for_equal_priority_soon_or_twice(ts, monkeypatch):
     async def go():
         await paid(ts, SARAH)
         h = await paid(ts, HENRIK)
-        same = await paid(ts, ANNA)   # P3 paid with children: +30 is below the bump margin
+        same = await paid(ts, ANNA)   # paid with children: a paid extra never bumps another one
         return h, same
 
     h, same = run(go())

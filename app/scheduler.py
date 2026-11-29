@@ -12,7 +12,8 @@ at overlapping times.
 Priority (computed in code, never by the LLM), see priority():
     1000  Arbio's fault fix (free: dirty on arrival, missing towels, a repair)   vs 0 for a paid extra
   + 300 / 200 / 100 / 0  case priority P0 / P1 / P2 / P3 (Decision 1; already includes health and safety)
-  +  30  vulnerable guests: children or infants in the booking
+  +  50  vulnerable guests: children or infants in the booking (= BUMP_MARGIN: a family with a small child takes
+          the slot of the same fix for adults, e.g. the one heating technician on a weekend)
   +  20  checked in today            +  20  another guest arrives in this flat today
 A request may take ("bump") the slot of a booking whose score is at least BUMP_MARGIN lower, if that brings it at
 least BUMP_MIN_GAIN earlier, the bumped job starts more than BUMP_FREEZE from now, has never been bumped before and
@@ -39,6 +40,7 @@ STEP = timedelta(minutes=15)            # slots start on the quarter hour
 TRAVEL_BUFFER = timedelta(minutes=15)   # after every job, before the same person can start the next one
 HORIZON = timedelta(days=7)
 BUMP_MARGIN = 50                        # score points a request must be above a booking to take its slot
+VULNERABLE_POINTS = BUMP_MARGIN         # children or infants: enough on their own to go first at the same urgency
 BUMP_MIN_GAIN = timedelta(minutes=30)   # bumping must bring the request at least this much earlier
 BUMP_FREEZE = timedelta(minutes=30)     # never move a job that starts within 30 min
 GOODWILL_SHIFT = timedelta(hours=2)     # a paid service moved by more than this: goodwill task for Guest Experience
@@ -275,7 +277,7 @@ def priority(booking_code: str, case_priority: str | None, paid: bool, now: date
     if r:
         comp = r["guest"]["composition"]
         if (comp.get("children") or 0) + (comp.get("infants") or 0) > 0:
-            score += 30
+            score += VULNERABLE_POINTS
             parts.append("children" if comp.get("children") else "infant")
         today = now.date().isoformat()
         if r["arrivalDate"] == today:
@@ -599,9 +601,11 @@ class StaffScheduler:
             conn = self._conn()
             try:
                 conn.execute("BEGIN IMMEDIATE")
+                skill = detect_skill(req.details) if JOBS[req.job]["pool"] == "repair" else "cleaning"
+                # One booking per job and guest; for repairs per skill (the plumber's visit is not the electrician's).
                 existing = conn.execute(
-                    "SELECT * FROM staff_bookings WHERE status = 'booked' AND booking_code = ? AND job = ? AND start_at >= ?",
-                    (req.booking_code, req.job, now.isoformat())).fetchone()
+                    "SELECT * FROM staff_bookings WHERE status = 'booked' AND booking_code = ? AND job = ? AND start_at >= ? "
+                    "AND (? = 'cleaning' OR skill = ?)", (req.booking_code, req.job, now.isoformat(), skill, skill)).fetchone()
                 existing = dict(existing) if existing else None
                 if existing and (not req.want_start or _dt(existing["start_at"]) == req.want_start) and (
                         not req.not_before or _dt(existing["start_at"]) >= req.not_before):
@@ -622,7 +626,6 @@ class StaffScheduler:
                                     f"'{label(p.start)}').")}
                 b = arbio_data._reservation(req.booking_code) or {}
                 unit = arbio_data._pack()["units_by_id"].get(b.get("unitResourceId"), {})
-                skill = detect_skill(req.details) if JOBS[req.job]["pool"] == "repair" else "cleaning"
                 ts = utc_now_iso()
                 if existing:
                     conn.execute("UPDATE staff_bookings SET resource_id = ?, start_at = ?, end_at = ?, priority_score = ?, "
