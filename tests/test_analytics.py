@@ -80,3 +80,19 @@ def test_event_row_for_decision():
 def test_disabled_without_host(monkeypatch):
     monkeypatch.setenv("CLICKHOUSE_HOST", "")
     assert not ClickHouseSettings.from_env().enabled
+
+
+@pytest.mark.parametrize("host,secure,opt_out,enabled", [
+    ("localhost", "0", "0", True), ("127.0.0.1", "0", "0", True), ("::1", "0", "0", True),
+    ("ch.example.com", "1", "0", True), ("ch.example.com", "0", "0", False), ("10.0.0.5", "0", "0", False),
+    ("ch.example.com", "0", "1", True),
+])
+def test_a_remote_clickhouse_needs_tls_unless_explicitly_allowed(monkeypatch, host, secure, opt_out, enabled):
+    from app import mcp_client
+    monkeypatch.setenv("CLICKHOUSE_HOST", host)
+    monkeypatch.setenv("CLICKHOUSE_SECURE", secure)
+    monkeypatch.setenv("CLICKHOUSE_ALLOW_PLAINTEXT", opt_out)
+    monkeypatch.setenv("CLICKHOUSE_MCP", "1")
+    s = ClickHouseSettings.from_env()
+    assert s.enabled is enabled and s.plaintext_refused is not enabled
+    assert mcp_client.clickhouse_configured() is enabled

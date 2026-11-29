@@ -11,7 +11,8 @@ SQLite (app/ticket_service.py) stays the store for live operations. ClickHouse i
 Reads go through the ClickHouse MCP server (app/mcp_client.py), which is read-only. Creating tables, loading the
 data pack and inserting events need writes and bulk inserts, so they use clickhouse-connect.
 
-Turned off when CLICKHOUSE_HOST is empty, so tests and offline demos run without it.
+Turned off when CLICKHOUSE_HOST is empty, so tests and offline demos run without it, and when a remote host would be
+reached over plain HTTP (CLICKHOUSE_SECURE=0 is for this machine only, unless CLICKHOUSE_ALLOW_PLAINTEXT=1).
   python -m app.analytics          loads the data pack once from the command line
 """
 
@@ -20,6 +21,7 @@ from __future__ import annotations
 import asyncio
 import time
 import csv
+import ipaddress
 import json
 import os
 import re
@@ -49,13 +51,20 @@ class ClickHouseSettings:
     secure: bool
     load_data_on_start: bool
     load_pii: bool = False      # guest names/emails/phones are pseudonymised unless CLICKHOUSE_LOAD_PII=1
+    allow_plaintext: bool = False   # CLICKHOUSE_ALLOW_PLAINTEXT=1: plain HTTP to a remote host anyway
 
     def __repr__(self) -> str:  # never print the password
         return f"ClickHouseSettings(host={self.host!r}, port={self.port}, user={self.user!r}, database={self.database!r})"
 
     @property
+    def plaintext_refused(self) -> bool:
+        """Plain HTTP to another machine would carry the password and guest data unencrypted: refused unless
+        CLICKHOUSE_SECURE=1 (TLS) or the explicit CLICKHOUSE_ALLOW_PLAINTEXT=1. This machine may use plain HTTP."""
+        return bool(self.host) and not self.secure and not self.allow_plaintext and not _is_loopback(self.host)
+
+    @property
     def enabled(self) -> bool:
-        return bool(self.host)
+        return bool(self.host) and not self.plaintext_refused
 
     @classmethod
     def from_env(cls) -> ClickHouseSettings:
@@ -69,7 +78,18 @@ class ClickHouseSettings:
             secure=secure,
             load_data_on_start=os.getenv("CLICKHOUSE_LOAD_DATA_ON_START", "1").strip() not in ("0", "false", "no"),
             load_pii=os.getenv("CLICKHOUSE_LOAD_PII", "0").strip().lower() in ("1", "true", "yes"),
+            allow_plaintext=os.getenv("CLICKHOUSE_ALLOW_PLAINTEXT", "0").strip().lower() in ("1", "true", "yes"),
         )
+
+
+def _is_loopback(host: str) -> bool:
+    host = host.strip().strip("[]").lower()
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 # ---------- masking: what may go into the (cloud) analytics copy ----------
@@ -530,6 +550,10 @@ class ClickHouseEventSink:
 async def start_clickhouse(hub) -> ClickHouseStore | None:
     """Called at app startup. Subscribes first so no event is missed while the data pack loads."""
     settings = ClickHouseSettings.from_env()
+    if settings.plaintext_refused:
+        print(f"[clickhouse] {settings.host} is not this machine and CLICKHOUSE_SECURE is off: plain HTTP refused, "
+              "analytics off. Set CLICKHOUSE_SECURE=1 (or CLICKHOUSE_ALLOW_PLAINTEXT=1 on a trusted network).", flush=True)
+        return None
     if not settings.enabled:
         print("[clickhouse] CLICKHOUSE_HOST not set: analytics off", flush=True)
         return None
@@ -564,6 +588,6 @@ async def start_clickhouse(hub) -> ClickHouseStore | None:
 if __name__ == "__main__":
     st = ClickHouseStore(ClickHouseSettings.from_env())
     if not st.settings.enabled:
-        raise SystemExit("Set CLICKHOUSE_HOST in .env first.")
+        raise SystemExit("Set CLICKHOUSE_HOST in .env first (a remote host needs CLICKHOUSE_SECURE=1).")
     for table, n in st.load_data_pack().items():
         print(f"{table:45s} {n:6d} rows")

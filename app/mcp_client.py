@@ -56,7 +56,8 @@ def tavily_configured() -> bool:
 
 
 def clickhouse_configured() -> bool:
-    return bool(os.getenv("CLICKHOUSE_HOST", "").strip()) and not _off("CLICKHOUSE_MCP")
+    from app.analytics import ClickHouseSettings
+    return ClickHouseSettings.from_env().enabled and not _off("CLICKHOUSE_MCP")   # same TLS rule as the app's own client
 
 
 def _scrub(text: str | None) -> str | None:

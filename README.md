@@ -132,7 +132,7 @@ Arbio's pack.
 | `ARBIO_MODEL_QUICK`, `ARBIO_MODEL_SERIOUS` | `gemini-4-hydrogen`, `gemini-4-neon` | case worker models |
 | `ARBIO_AI_CREDIT_LIMIT_EUR` | `75` | Mia's goodwill cap per booking |
 | `TAVILY_API_KEY` | off | web search (MCP first, REST fallback) |
-| `CLICKHOUSE_HOST` (+ `_PORT`, `_USER`, `_PASSWORD`, `_DATABASE`, `_SECURE`) | off | analytics and case patterns |
+| `CLICKHOUSE_HOST` (+ `_PORT`, `_USER`, `_PASSWORD`, `_DATABASE`, `_SECURE`, `_ALLOW_PLAINTEXT`; a remote host needs `_SECURE=1`) | off | analytics and case patterns |
 
 Every other setting (session limits, timeouts, MCP timeouts, PII in ClickHouse, demo knobs) is listed with its
 default in [.env.example](.env.example).
