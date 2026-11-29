@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import random
 import re
 import sqlite3
 from datetime import datetime
@@ -276,15 +275,12 @@ class TicketSystem:
                                (ticket_id, booking_code or "")).fetchone()
         return row["id"] if row else None
 
-    def _next_ticket_id(self, conn: sqlite3.Connection) -> str:
-        row = conn.execute("SELECT id FROM tickets ORDER BY id DESC LIMIT 1").fetchone()
-        if not row:
-            return "TKT-1050"
-        try:
-            num = int(str(row["id"]).split("-")[1])
-            return f"TKT-{num + 1}"
-        except (IndexError, ValueError):
-            return f"TKT-{random.randint(2000, 9999)}"
+    @staticmethod
+    def _next_ticket_id(conn: sqlite3.Connection) -> str:
+        """The next case number. Call inside a write transaction (BEGIN IMMEDIATE): then no other process (a second
+        worker on the same database) can read the same highest number before this insert commits."""
+        row = conn.execute("SELECT MAX(CAST(substr(id, 5) AS INTEGER)) FROM tickets WHERE id LIKE 'TKT-%'").fetchone()
+        return f"TKT-{max(row[0] or 0, 1049) + 1}"
 
     async def create_or_update_ticket(
         self,
@@ -373,6 +369,7 @@ class TicketSystem:
                 event_name = "ticket.updated"
             else:
                 status = status or "open"
+                conn.execute("BEGIN IMMEDIATE")   # number and insert in one write transaction (several workers)
                 final_id = self._next_ticket_id(conn)
                 conn.execute(
                     """

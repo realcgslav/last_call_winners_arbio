@@ -42,3 +42,31 @@ def test_escalation_with_another_bookings_case_escalates_only_ones_own(two):
     t = asyncio.run(ts.escalate_ticket_to_human(booking_code=b, ticket_id=tid, reason="angry", handoff_summary="s"))
     assert t["id"] != tid and t["booking_code"] == b
     assert not ts.get_ticket(tid)["escalated_to_human"]
+
+
+def test_two_workers_on_one_database_never_lose_a_case(tmp_path):
+    """Case numbers are taken inside the insert's write transaction: two processes (here two systems in two threads)
+    creating cases at the same time each get their own number, and numbers keep counting past TKT-9999."""
+    import threading
+
+    db = tmp_path / "shared.db"
+    workers = [TicketSystem(db, OpsEventHub()) for _ in range(2)]
+    code = next(x["booking_code"] for x in workers[0].list_bookings() if x["booking_code"] != "UNVERIFIED-CALLER")
+    made: list[str] = []
+
+    def create(ts):
+        for i in range(15):
+            made.append(asyncio.run(ts.create_or_update_ticket(booking_code=code, title=f"c{i}", description="x"))["id"])
+
+    threads = [threading.Thread(target=create, args=(ts,)) for ts in workers]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert len(made) == len(set(made)) == 30 == len(workers[0].booking_tickets(code, 100))
+
+    with workers[0]._conn() as conn:
+        conn.execute("UPDATE tickets SET id = 'TKT-9999' WHERE id = ?", (made[0],))
+        conn.commit()
+    ids = [asyncio.run(workers[1].create_or_update_ticket(booking_code=code, title="n", description="x"))["id"] for _ in range(2)]
+    assert ids == ["TKT-10000", "TKT-10001"]
