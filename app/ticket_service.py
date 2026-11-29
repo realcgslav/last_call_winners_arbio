@@ -388,7 +388,8 @@ class TicketSystem:
             conn.commit()
 
         ticket = self.get_ticket(final_id)
-        assert ticket is not None
+        if ticket is None:
+            raise RuntimeError(f"ticket {final_id} was written but cannot be read back")
         await self.event_hub.publish(event_name, ticket)
         return ticket
 
@@ -768,7 +769,8 @@ class TicketSystem:
             conn.commit()
 
         ticket = self.get_ticket(ticket_id)
-        assert ticket is not None
+        if ticket is None:
+            raise RuntimeError(f"ticket {ticket_id} was escalated but cannot be read back")
         await self.event_hub.publish("ticket.escalated", ticket)
         return ticket
 
