@@ -47,7 +47,9 @@ def without_vendor_names(obj: Any) -> Any:
     """obj (text, dict, list) with contractor company names replaced by the guest wording."""
     if isinstance(obj, str):
         for rx, role in vendor_aliases():
-            obj = rx.sub(role, obj)
+            # "Our technician comes" at the start of a sentence, "our technician" inside one.
+            obj = rx.sub(lambda m, r=role: r.capitalize() if not m.string[:m.start()].strip()
+                         or m.string[:m.start()].rstrip()[-1] in ".!?:" else r, obj)
         return obj
     if isinstance(obj, dict):
         return {k: without_vendor_names(v) for k, v in obj.items()}

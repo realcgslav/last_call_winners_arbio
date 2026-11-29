@@ -577,6 +577,7 @@ class CallSession:
         self.note_queue: dict[str, str] = {}      # guidance for Mia's next reply (see note())
         self.continuations: dict[str, str] = {}   # what Mia adds once her current reply has ended
         self.last_heard = 0.0                      # voice: when the guest's words last arrived
+        self.last_tool_call_at = 0.0
         self.resume_handle: str | None = None   # Live session resumption: survive network drops
         self.live_error: Exception | None = None
         self.live_ok = False
@@ -1239,6 +1240,7 @@ class CallSession:
                         self.resume_handle = upd.new_handle
                     if msg.tool_call:
                         self.seg_break = True
+                        self.last_tool_call_at = time.monotonic()
                         if self.mode == "text" and not self.suppress:
                             await self.emit("flush", None)   # "One moment..." shows before the tools run
                         asyncio.create_task(self.handle_tool_calls(msg.tool_call.function_calls or []))
@@ -1389,6 +1391,10 @@ class CallSession:
                 self.turn_out = getattr(self, "turn_out", "") + out
                 await self.send("transcript", role="agent", text=out, final=False)
 
+    # A short sentence that is only an empathy formula says nothing: dropped from written replies.
+    FORMULA_RE = re.compile(r"^\W*(i (completely |totally |really |fully )?understand|i'?m (so |really |very )?sorry to hear|"
+                            r"that must be (so |really )?(frustrating|annoying|stressful)|ich verstehe|das tut mir (sehr )?leid|"
+                            r"je comprends|je suis désolée?|entiendo|lo siento|capisco|mi dispiace|rozumiem|przykro mi)\b", re.I)
     # Guests cannot send photos or files to Mia on any channel: a request for one is never shown.
     CHANNEL_CANNOT_RE = re.compile(r"\b(send|upload|share|attach|schick|wyślij|prześlij|envoy|mand|invia)\w*\b.{0,40}"
                                    r"\b(photo|picture|image|video|foto|bild|zdjęci|zdjec|imag|vidéo)", re.I)
@@ -1409,6 +1415,9 @@ class CallSession:
             return False
         if self.META_RE.search(sent):
             log.info("dropped internal sentence on %s: %s", self.call_id, sent[:120])
+            return False
+        if len(words) <= 12 and self.FORMULA_RE.search(sent):
+            log.info("dropped an empathy formula on %s: %s", self.call_id, sent[:120])
             return False
         if self.CHANNEL_CANNOT_RE.search(sent):
             log.info("dropped a request the channel cannot do on %s: %s", self.call_id, sent[:120])
@@ -1849,9 +1858,9 @@ class CallSession:
             await self.tickets.add_task(self.ticket_id, team=team, task="Review needed: " + "; ".join(new_reasons),
                                         due="within 2 h", actor="Gemini Decision 1")
             await self.note(
-                kind="review", text="Parts of this case may need a team (" + "; ".join(new_reasons) + "). First decide everything "
-                f"within YOUR authority yourself, now (a meal, a taxi, a heater, goodwill up to EUR {self.settings.ai_credit_limit_eur}): "
-                "say yes and how it works. Only what is above your authority goes to a team with a time."
+                kind="review", text="Parts of this case may need a team (" + "; ".join(new_reasons) + "). What the guest asks "
+                f"for within YOUR authority (a meal, a taxi, a heater, goodwill up to EUR {self.settings.ai_credit_limit_eur}) you "
+                "decide yourself, with the tool; only what is above it goes to a team with a time."
             )
 
         if has_problem and o.recommended_path != self.last_path and o.answers.get("resolution_path", {}).get("confidence", 0) >= 0.5:
@@ -2155,10 +2164,15 @@ class CallSession:
             security.log_exception("check_reply", exc)
 
     TIME_RE = re.compile(r"\b([01]?\d|2[0-3])[:.]([0-5]\d)\b")
+    ANNOUNCE_ONLY_RE = re.compile(
+        r"^\W*(\w+\W+){0,3}(one moment|just a moment|a moment|let me (just )?(check|see|look|find|contact|ask)|"
+        r"i('ll| will) (now |just )?(check|contact|ask|look|find|get|call)|einen moment|chwileczk|un (petit )?(instant|moment)|"
+        r"un momento|un attimo)", re.I)
     CLAIM_HINT_RE = re.compile(
         r"\b(booked|scheduled|reserved|arranged|noted|informed|notified|passed|sent|called|contacted|refunded|credited|applied|approved|"
         r"cancel+ed|closed|dispatched|on (his|her|their|the) way|will (call|contact|come|be there|get back|hear|update)|you'll hear|"
         r"by \d|until \d|within \d|gebucht|reserviert|notiert|informiert|geschickt|gesendet|storniert|angerufen|melde|"
+        r"beauftragt|gutgeschrieben|erstattet|organisiert|veranlasst|bestellt|"
         r"geschlossen|erledigt|zamkn|réserv|envoy|annul|prévenu|fermé|clôtur|reservad|enviad|cancelad|cerrad|prenotat|inviat|"
         r"annullat|chius|zarezerw|wysła|anulow)\w*", re.I)
 
@@ -2168,6 +2182,14 @@ class CallSession:
         if not self.booking or self.handoff_at:
             return
         turn = self.caller_turns
+        # 0) Only announced, nothing done ("One moment while I contact the team") and no tool follows: do it now.
+        if len(text.split()) <= 20 and self.ANNOUNCE_ONLY_RE.search(text) and not re.search(r"\d", text):
+            await asyncio.sleep(1.5)
+            if not self.tools_running and time.monotonic() - self.last_tool_call_at > 3 and self.caller_turns == turn:
+                await self.note(speak_now=True, kind="correction", text=(
+                    "You only said what you would do. Do it now with your tools, then tell the guest the result and the time "
+                    "in one short sentence."))
+                return
         # 1) A time from before a schedule change (the guest was moved): correct it at once, in code.
         mine = self.tickets.schedule.guest_bookings(self.booking_code) if self.booking_code.startswith("rsv-") else []
         said = {f"{int(h):02d}:{m}" for h, m in self.TIME_RE.findall(text)}

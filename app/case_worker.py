@@ -33,7 +33,11 @@ QUEUE_MAX = 50              # pending events per guest; more is refused (the RES
 QUEUE_IDLE_S = 300          # a guest's queue task ends after this long without events
 MAX_CALLS_PER_STEP = 6
 MAX_CALLS_PER_EVENT = 24
-REPLY_BY_STEP = 3           # a guest message: at the latest the 4th model step is the reply to the guest ...
+# Thinking aloud is never a message to the guest ("wait, let me recall first", "I should check the case").
+MONOLOGUE_RE = re.compile(r"^\W*(wait|hmm+|let me (first |just )?(recall|check|look|think|see)|first,? (i|let)|"
+                          r"i (should|need to|will now|'ll now) (call|check|recall|use|look|reply))\b|\b(the guest|tool call|"
+                          r"function call)\b", re.I)
+REPLY_BY_STEP = 4           # a guest message: at the latest the 5th model step is the reply to the guest ...
 REPLY_WITHIN_S = 45         # ... or the first step after 45 s of work
 WORKER_SEARCH = RateLimiter(6, 3600)   # web searches per guest per hour
 
@@ -460,6 +464,9 @@ class CaseWorker:
             a["text"] = arbio_data.without_vendor_names(security.redact_codes(str(a.get("text") or "")))[:1500]
             if not a["text"].strip():
                 return {"ok": False, "error": "empty message"}
+            if MONOLOGUE_RE.search(a["text"]):
+                return {"ok": False, "error": "That is your own thinking, not a message to the guest. Use the tool you "
+                                              "meant, then write the guest a real answer."}
             ev_kind = (self._events.get(booking_code) or {}).get("kind")
             outs = [m for m in self.tickets.messages(booking_code, 30) if m["direction"] == "out"]
             if ev_kind != "guest_message" and outs:

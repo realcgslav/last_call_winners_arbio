@@ -619,9 +619,9 @@ def test_vendor_names_never_reach_the_model_and_photo_requests_never_reach_the_g
         return json.dumps(r.response, ensure_ascii=False)
 
     model_view = asyncio.run(go())
-    assert "Kowalczyk" not in model_view and "our technician" in model_view
+    assert "Kowalczyk" not in model_view and "our technician" in model_view.lower()
     shown = texts(c)
-    assert "our technician comes at 14:00" in shown and "photo" not in shown
+    assert "Our technician comes at 14:00" in shown and "photo" not in shown
 
 
 def test_short_english_insult_on_a_german_booking_is_answered_in_english(ts):
@@ -649,3 +649,31 @@ def test_short_english_insult_on_a_german_booking_is_answered_in_english(ts):
     assert c.guest_language == "English"
     note = c.session.client[0][0]["parts"][0]["text"]
     assert "set a boundary" in note and "Reply in English" in note
+
+
+def test_case_worker_never_sends_its_own_thinking_or_vendor_names_to_the_guest(ts):
+    from app.case_worker import CaseWorker
+    w = CaseWorker(get_settings(), ts, FakeEngine())
+    b = ts.lookup_booking(ANNA)
+
+    async def go():
+        w._events[ANNA] = {"kind": "guest_message", "text": "any news?"}
+        thinking = await w.run_tool(ANNA, b, "reply_to_guest", {"text": "wait, no, let me recall first!"})
+        real = await w.run_tool(ANNA, b, "reply_to_guest", {"text": "Haustechnik Kowalczyk comes at 14:00."})
+        return thinking, real
+
+    thinking, real = asyncio.run(go())
+    assert thinking["ok"] is False and real["ok"]
+    assert [m["text"] for m in ts.messages(ANNA) if m["direction"] == "out"] == ["Our technician comes at 14:00."]
+
+
+def test_a_bare_empathy_formula_is_dropped_from_written_replies(ts):
+    c = session(ts)
+
+    async def go():
+        guest_says(c, "my call is in an hour and the wifi is down")
+        await c.emit("text", "I completely understand the urgency for your call. Our technician comes at 10:30. ")
+        await c.emit("final", "")
+
+    asyncio.run(go())
+    assert texts(c).strip() == "Our technician comes at 10:30."

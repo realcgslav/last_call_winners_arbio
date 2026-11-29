@@ -198,3 +198,20 @@ def test_back_office_news_waits_until_mia_is_silent_and_the_guest_paused(ts):
     assert speaking == 0 and mid_sentence == 0
     turns = complete_turns(c)
     assert len(turns) == 1 and "14:00" in turns[0]
+
+
+def test_a_reply_that_only_announces_work_is_followed_by_the_work_once(ts):
+    c = session(ts, HENRIK, mode="voice")
+    c.transcript.append(("guest", "so when does someone come?"))
+    c.caller_turns = 1
+
+    async def go():
+        await c.check_reply("One moment while I contact the property management team.")
+        announced = complete_turns(c)
+        c.last_tool_call_at = time.monotonic()            # a tool follows the holding line: nothing to correct
+        await c.check_reply("Let me check the schedule.")
+        return announced
+
+    announced = asyncio.run(go())
+    assert len(announced) == 1 and "Do it now" in announced[0]
+    assert len(c.session.client) == 1
