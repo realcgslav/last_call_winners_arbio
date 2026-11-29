@@ -567,6 +567,7 @@ async def schedule_release(body: ScheduleRelease) -> dict:
 @app.delete("/api/tickets", dependencies=[Depends(require_staff)])
 async def clear_tickets() -> dict:
     await replay.reset(clear_cases=False)
+    security.FLAT_ACCESS.reset()   # a fresh board: the hourly code-reset/unlock counters start again too
     return {"deleted": await tickets.clear_all()}
 
 
