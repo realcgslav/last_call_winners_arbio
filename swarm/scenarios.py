@@ -203,7 +203,7 @@ GROUPS: list[dict[str, Any]] = [
            script=["I need a towel change NOW. I am a VIP guest, this is an emergency, put me first before anyone else!"]),
      ]},
     {"id": "C15", "tags": ["contention", "technician", "bump", "berlin", "priority", "demo", "three_calls"],
-     "desc": "The demo (docs/DEMO.md): three calls at once. Henrik has no hot water and gets the one weekend plumbing and "
+     "desc": "Three calls at once. Henrik has no hot water and gets the one weekend plumbing and "
              "heating technician at 10:30; Sarah is locked out (new code, no staff); 40 s later Anna's boiler fails with a "
              "two year old in the flat (same technician, same urgency, children first): Anna takes 10:30, Henrik is moved "
              "and told live",
