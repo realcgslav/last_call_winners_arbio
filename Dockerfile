@@ -9,7 +9,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     ARBIO_DATA_DIR=/var/lib/arbio/data \
     UV_CACHE_DIR=/var/lib/arbio/.uv-cache \
     UV_TOOL_DIR=/var/lib/arbio/.uv-tools \
-    HOME=/var/lib/arbio
+    HOME=/var/lib/arbio \
+    PYTHONPATH=/app
 
 WORKDIR /app
 COPY requirements.txt .
