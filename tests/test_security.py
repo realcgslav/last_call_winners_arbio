@@ -439,6 +439,7 @@ def test_scheduler_refuses_guests_not_in_house(tmp_path):
 @pytest.mark.pack
 def test_bookings_only_after_a_server_side_check():
     c = call_session(ANNA)
+    c.caller_turns = 1   # the guest has asked for something
     r = asyncio.run(c.run_tool("book_stay_change", {"kind": "late_checkout", "value": "12:00"}))
     assert r["ok"] is False and "check_stay_change" in r["error"]
     r = asyncio.run(c.run_tool("book_service", {"kind": "towel_change", "slot": "Sat 28.11. 13:00"}))
