@@ -51,7 +51,9 @@ worker = CaseWorker(settings, tickets, engine)
 replay = Replay(tickets, worker, engine)
 app = FastAPI(title="Arbio Voice Support", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
-CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+# No inline script anywhere (each page loads its own /static/<page>.js), so a string that slipped into the DOM
+# unescaped can never run as code.
+CSP = ("default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' ws: wss:; media-src 'self' blob:; "
        "worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 SECURITY_HEADERS = [

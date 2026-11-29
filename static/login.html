@@ -21,15 +21,6 @@
   <button type="submit">Log in</button>
   <p class="err" id="e" role="alert"></p>
 </form>
-<script>
-const next = new URLSearchParams(location.search).get("next");
-document.getElementById("f").onsubmit = async e => {
-  e.preventDefault();
-  const res = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password: document.getElementById("p").value }) });
-  if (res.ok) location.href = ["/", "/analytics", "/tech", "/guest"].includes(next) ? next : "/";
-  else document.getElementById("e").textContent = (await res.json()).detail || "Login failed";
-};
-</script>
+<script src="/static/login.js"></script>
 </body>
 </html>

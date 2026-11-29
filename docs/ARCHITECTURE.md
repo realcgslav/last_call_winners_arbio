@@ -37,7 +37,7 @@ way. File and function names are given so every statement can be checked in the 
 | MCP client | `app/mcp_client.py` | | Tavily (HTTP) and ClickHouse (stdio) MCP sessions with an allow-list |
 | Analytics | `app/analytics.py`, `app/agent_insights.py` | | ClickHouse loader and event sink; Mia's one anonymous analytics tool |
 | Replay | `app/replay.py`, `app/sim_clock.py` | Decision 1 for "If ..." conditions | Plays the pack's situations on a simulated clock |
-| Pages | `static/guest.html`, `static/index.html`, `static/tech.html`, `static/analytics.html`, `static/login.html`, `static/aec.js` | | Guest phone page, support dashboard, live technical graph, analytics, staff login, echo-cancelled playback |
+| Pages | `static/guest.html`, `static/index.html`, `static/tech.html`, `static/analytics.html`, `static/login.html` (each with its script in `static/<page>.js`), `static/aec.js` | | Guest phone page, support dashboard, live technical graph, analytics, staff login, echo-cancelled playback |
 
 Everything runs in one Python process on one asyncio loop. SQLite (WAL mode) is the system of record; ClickHouse is an
 optional analytical copy.
@@ -275,7 +275,8 @@ All rules are in `app/security.py`; `app/main.py` enforces them.
   token in the URL fragment (never in a server log or `Referer`) and swaps it for an HttpOnly cookie; scripts and
   websockets may send it as `X-Guest-Token` or `?t=` (masked in access logs). The server takes the booking from the
   token, so another booking id gets 403.
-- **Cross-site**: every state-changing request and every websocket must come from the same origin; CSP,
+- **Cross-site**: every state-changing request and every websocket must come from the same origin; a CSP without
+  inline script (page code is in `static/*.js`),
   `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`, COOP, a Permissions-Policy; API responses are
   `no-store`; no CORS; `/docs` and `/openapi.json` are off; access logs mask `token=` and `t=`.
 - **Tenant isolation for an agent with tools.** One booking per call: once a call belongs to a booking, no other can

@@ -706,6 +706,16 @@ def test_security_headers(client):
     assert client.get("/api/guest", headers=guest(ANNA)).headers["cache-control"] == "no-store"
 
 
+def test_no_inline_script_can_run():
+    """Every page loads its code from /static/*.js, so the CSP can refuse inline script (an XSS backstop)."""
+    script_src = next(d for d in main.CSP.split(";") if d.strip().startswith("script-src"))
+    assert "'unsafe-inline'" not in script_src
+    for page in (Path(main.STATIC)).glob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html), page.name
+        assert not re.search(r"\son[a-z]+\s*=", html), page.name   # no inline event handlers either
+
+
 def test_access_log_redacts_tokens_and_guest_text():
     import logging
     f = security.RedactQueryFilter()

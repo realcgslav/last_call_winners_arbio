@@ -163,7 +163,7 @@ docker run -d --name arbio-clickhouse -p 127.0.0.1:8123:8123 -e CLICKHOUSE_PASSW
   lockout after 5 wrong secrets. **Guests**: HMAC-signed, expiring links bound to one booking. The page link keeps the
   token in the URL fragment and swaps it for an HttpOnly cookie; scripts and websockets may pass it as `?t=`, which
   the access log masks.
-- **Same origin** for every write and websocket; CSP and the usual headers; no CORS; no OpenAPI pages; tokens masked
+- **Same origin** for every write and websocket; a CSP that runs no inline script, and the usual headers; no CORS; no OpenAPI pages; tokens masked
   in access logs.
 - **Mia cannot repeat what she never sees**: other guests' names, contacts and booking ids are removed from every tool
   result (a first name on its own or a description of a person is not caught, see Limitations); door codes are
