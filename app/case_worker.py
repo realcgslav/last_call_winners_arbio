@@ -581,7 +581,7 @@ class CaseWorker:
             return arbio_data.alternatives(booking_code, a["check_in"], a["check_out"], a.get("guests"))
         if name == "web_search":
             return await web_search(str(a.get("query", "")), caller=booking_code, sensitive=security.sensitive_values(booking))
-        return {"ok": False, "error": f"unknown tool {name}"}
+        return {"ok": False, "error": "Unknown tool: use only the tools you were given."}
 
     async def chase_overdue_tasks(self) -> None:
         """Wake up the worker for tasks that passed their due time on the simulated clock."""
