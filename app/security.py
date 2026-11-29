@@ -61,6 +61,7 @@ LIMITS = {
     "max_ws_audio_bytes": 64_000,                                       # one PCM chunk (~2 s at 16 kHz)
     "max_audio_frames_per_s": 60,
     "max_text_chars": 2_000,                                            # typed message / opening / guest message
+    "text_turns_per_min": 20,                                           # typed turns per live chat (each runs Decision 1)
     "max_body_bytes": 64_000,                                           # any REST request body
     "tool_calls_per_conversation": _int("ARBIO_TOOL_BUDGET", 80),
     "tool_calls_per_turn": 12,

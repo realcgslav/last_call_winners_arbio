@@ -16,6 +16,7 @@ import re
 import sqlite3
 from datetime import datetime
 import unicodedata
+import weakref
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,13 @@ def _norm_name(name: str) -> str:
 
 def _digits(phone: str) -> str:
     return re.sub(r"\D", "", phone or "")
+
+
+MAX_LIST = 500   # most rows any list query returns (board, decision log, message thread)
+
+
+def _clamp(limit: Any, most: int) -> int:
+    return max(1, min(int(limit), most))
 
 
 def _norm_id(code: str) -> str:
@@ -134,6 +142,7 @@ class TicketSystem:
         self.db_path = db_path
         self.event_hub = event_hub
         self.ai_credit_limit_eur = ai_credit_limit_eur
+        self._locks: dict[str, weakref.WeakValueDictionary[str, asyncio.Lock]] = {}
         init_db(db_path)
         from app.security import register_codes
         with self._conn() as conn:
@@ -143,6 +152,15 @@ class TicketSystem:
 
     def _conn(self) -> sqlite3.Connection:
         return get_connection(self.db_path)
+
+    def _lock(self, kind: str, key: str) -> asyncio.Lock:
+        """One asyncio lock per (kind, key). Held weakly: it goes away once nobody holds or waits for it, so the
+        number of locks stays bounded however many bookings and cases pass through."""
+        locks = self._locks.setdefault(kind, weakref.WeakValueDictionary())
+        lock = locks.get(key)
+        if lock is None:
+            lock = locks[key] = asyncio.Lock()
+        return lock
 
     # ---------- Bookings ----------
 
@@ -204,16 +222,18 @@ class TicketSystem:
 
     # ---------- Tickets ----------
 
-    def list_tickets(self, status: str | None = None) -> list[dict[str, Any]]:
+    def list_tickets(self, status: str | None = None, limit: int = MAX_LIST) -> list[dict[str, Any]]:
+        """The board: newest first (people's cases on top), at most `limit` cases with their last 12 steps each."""
+        limit = _clamp(limit, MAX_LIST)
         with self._conn() as conn:
             if status:
                 rows = conn.execute(
-                    "SELECT * FROM tickets WHERE status = ? ORDER BY updated_at DESC",
-                    (status,),
+                    "SELECT * FROM tickets WHERE status = ? ORDER BY updated_at DESC LIMIT ?",
+                    (status, limit),
                 ).fetchall()
             else:
                 rows = conn.execute(
-                    "SELECT * FROM tickets ORDER BY escalated_to_human DESC, updated_at DESC"
+                    "SELECT * FROM tickets ORDER BY escalated_to_human DESC, updated_at DESC LIMIT ?", (limit,)
                 ).fetchall()
             tickets = [dict(r) for r in rows]
             for t in tickets:
@@ -634,8 +654,7 @@ class TicketSystem:
             if requested <= 0:
                 return {"ok": False, "error": "Specify a positive amount_eur for goodwill credit."}
             # The cap is cumulative per booking (all its cases), checked and booked under one per-booking lock.
-            locks = self.__dict__.setdefault("_credit_locks", {})
-            async with locks.setdefault(booking_code, asyncio.Lock()):
+            async with self._lock("credit", booking_code):
                 if not ticket_id:
                     ticket_id = await self.ensure_case(
                         booking_code, title=f"Goodwill · {booking['flat_name']}", description="Goodwill credit.",
@@ -849,8 +868,7 @@ class TicketSystem:
                           staff_booking_id: int | None = None) -> tuple[dict[str, Any] | None, int | None, bool]:
         """(ticket, task_event_id, merged). merged=True when an open task of the same team and topic was updated."""
         from app.sim_clock import clock
-        locks = self.__dict__.setdefault("_task_locks", {})
-        async with locks.setdefault(ticket_id, asyncio.Lock()):
+        async with self._lock("task", ticket_id):
             dup = self.find_duplicate_task(ticket_id, team, task, staff_booking_id)
             if dup:
                 meta = dict(dup["metadata"] or {})
@@ -938,7 +956,7 @@ class TicketSystem:
         return msg
 
     def messages(self, booking_code: str, limit: int = 50) -> list[dict[str, Any]]:
-        limit = max(1, min(int(limit), 500))
+        limit = _clamp(limit, MAX_LIST)
         with self._conn() as conn:
             rows = conn.execute("SELECT * FROM guest_messages WHERE booking_code = ? ORDER BY id DESC LIMIT ?",
                                 (booking_code, limit)).fetchall()
@@ -947,9 +965,7 @@ class TicketSystem:
     async def ensure_case(self, booking_code: str, **create: Any) -> str:
         """The guest's open case, created once. Everything (call, chat, back office, replay) goes through here,
         under a per-guest lock, so one problem never ends up in two cases."""
-        locks = self.__dict__.setdefault("_case_locks", {})
-        lock = locks.setdefault(booking_code, asyncio.Lock())
-        async with lock:
+        async with self._lock("case", booking_code):
             cases = self.open_cases(booking_code)
             if cases:
                 return cases[0]["id"]
@@ -994,7 +1010,7 @@ class TicketSystem:
         with self._conn() as conn:
             rows = conn.execute(
                 "SELECT call_id, mode, started_at, ticket_id, escalated, summary FROM mia_conversations "
-                "WHERE booking_code = ? ORDER BY started_at DESC LIMIT ?", (booking_code, limit)).fetchall()
+                "WHERE booking_code = ? ORDER BY started_at DESC LIMIT ?", (booking_code, _clamp(limit, 50))).fetchall()
         return [dict(r) for r in rows]
 
     # ---------- Decision Logs ----------
@@ -1066,7 +1082,7 @@ class TicketSystem:
         return payload
 
     def list_decisions(self, limit: int = 20) -> list[dict[str, Any]]:
-        limit = max(1, min(int(limit), 500))
+        limit = _clamp(limit, MAX_LIST)
         with self._conn() as conn:
             rows = conn.execute(
                 "SELECT * FROM decision_logs ORDER BY id DESC LIMIT ?", (limit,)
@@ -1086,7 +1102,7 @@ class TicketSystem:
         """Every case of one booking (open and resolved), newest first, with the full timeline."""
         with self._conn() as conn:
             ids = [r["id"] for r in conn.execute(
-                "SELECT id FROM tickets WHERE booking_code = ? ORDER BY updated_at DESC LIMIT ?", (booking_code, int(limit)))]
+                "SELECT id FROM tickets WHERE booking_code = ? ORDER BY updated_at DESC LIMIT ?", (booking_code, _clamp(limit, 50)))]
         return [t for t in (self.get_ticket(i) for i in ids) if t]
 
     async def set_priority(self, ticket_id: str, priority: str, *, actor: str, reason: str = "") -> dict[str, Any] | None:

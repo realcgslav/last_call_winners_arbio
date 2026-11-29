@@ -54,7 +54,7 @@ from app.call.tools import ToolsMixin
 from app.config import Settings
 from app.decision_engine import ArbioDecisionEngine, DecisionOutcome, conduct_action
 from app.playbooks import get_playbook
-from app.security import LIMITS, clean_guest_text, neutralise_markers
+from app.security import LIMITS, RateLimiter, clean_guest_text, neutralise_markers
 from app.ticket_service import TicketSystem
 
 # Public names, also re-exported from app/call/ so existing imports keep working.
@@ -206,6 +206,7 @@ class CallSession(ToolsMixin, ConfirmationMixin, HonestyMixin, LanguageMixin, Co
         self.opened_at = time.monotonic()
         self.last_activity = time.monotonic()      # last guest turn (idle timeout)
         self.audio_window = [time.monotonic(), 0]
+        self.text_turns = RateLimiter(LIMITS["text_turns_per_min"], 60)   # typed turns: each one is a Decision 1 call
 
     # ---------- plumbing ----------
 
@@ -775,6 +776,9 @@ class CallSession(ToolsMixin, ConfirmationMixin, HonestyMixin, LanguageMixin, Co
                         continue
                     text = clean_guest_text(data.get("text") if isinstance(data.get("text"), str) else "")
                     if data.get("type") == "text" and text and not self.handoff_at and self.started.is_set():
+                        if not self.text_turns.hit("turn"):
+                            await self.send("error", message="Too many messages at once: please wait a moment.")
+                            continue
                         for _ in range(40):  # a typed message waits up to 20 s for a reconnect
                             if self.live_ok or self.closed.is_set():
                                 break

@@ -15,6 +15,7 @@ from app import live_agent
 from app.config import get_settings
 from app.decision_engine import DecisionOutcome
 from app.live_agent import CallSession
+from app.security import RateLimiter
 from app.ticket_service import OpsEventHub, TicketSystem
 
 HENRIK, SARAH, ANNA, ARJUN = "rsv-c3c3c18f9dec", "rsv-03585cf0370c", "rsv-3eeb36b503f1", "rsv-42e3c5922f83"
@@ -407,6 +408,26 @@ def test_offered_credit_turn(ts):
     c = session(ts)
     c.transcript = [("guest", "cold"), ("agent", "I can give EUR 30."), ("guest", "yes")]
     assert c.offered_credit_turn(30) == 1 and c.offered_credit_turn(300) is None
+
+
+def test_a_flood_of_typed_turns_is_cut_off(ts):
+    """Every typed turn costs a Decision 1 call: past the per-minute limit a turn is refused, not queued."""
+    c = session(ts)
+    c.started.set()
+    c.text_turns = RateLimiter(2, 60)
+    frames = [{"type": "websocket.receive", "text": json.dumps({"type": "text", "text": f"question number {i}"})}
+              for i in range(4)] + [{"type": "websocket.disconnect"}]
+
+    async def receive():
+        return frames.pop(0)
+
+    async def no_decision(clip):
+        c.turn_applied.setdefault(c.caller_turns, asyncio.Event()).set()
+
+    c.ws.receive, c.decide = receive, no_decision
+    asyncio.run(c.pump_browser())
+    assert c.caller_turns == 2
+    assert [e["message"] for e in c.ws.sent if e["type"] == "error"] == ["Too many messages at once: please wait a moment."] * 2
 
 
 def test_typed_off_topic_turn_goes_to_the_model_with_the_redirect(ts):

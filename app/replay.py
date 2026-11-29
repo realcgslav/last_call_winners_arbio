@@ -186,8 +186,8 @@ class Replay:
         are labelled as claims, so a guest cannot make "If someone called X" true by writing "Arbio already called X"."""
         from app.security import neutralise_markers
         log = []
-        cases = self.tickets.open_cases(booking) + [t for t in self.tickets.list_tickets()
-                                                    if t["booking_code"] == booking and t["status"] == "resolved"]
+        cases = self.tickets.open_cases(booking) + [t for t in self.tickets.booking_tickets(booking)
+                                                    if t["status"] == "resolved"]
         for t in cases:
             log += [f"{e['actor']}: {neutralise_markers(e['message'])}" for e in sorted(t.get("events", []), key=lambda e: e["id"])
                     if e["event_type"] not in self.GUEST_TEXT_EVENTS]

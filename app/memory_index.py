@@ -86,7 +86,7 @@ def build_tree(booking_code: str, tickets: TicketSystem) -> list[dict[str, Any]]
     if calls:
         branches.append({"title": "Earlier calls and chats with Mia", "items": [
             {"source": f"Mia > {c['started_at'][:16]} ({c['mode']})", "text": c["summary"]} for c in calls]})
-    for t in [x for x in tickets.list_tickets() if x["booking_code"] == booking_code][:20]:
+    for t in tickets.booking_tickets(booking_code, 20):
         branches.append({"title": f"Case {t['id']} [{t['status']}]: {t['title']}", "items": [
             {"source": f"Case {t['id']} > {e['created_at'][11:16]} {e['actor']}", "text": e["message"]}
             for e in sorted(t.get("events", []), key=lambda e: e["id"])] + (
