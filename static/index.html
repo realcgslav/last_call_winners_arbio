@@ -255,6 +255,21 @@ details.tl[open] summary { margin-bottom: 6px; }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 10px); } }
 .call { animation-name: callin; } @keyframes callin { from { opacity: 0; transform: translateY(10px); } }
 @media (max-width: 1360px) { .stats { gap: 18px; } .links .lk.opt { display: none; } .g-head, .g-row { grid-template-columns: 100px 1fr; } }
+/* Phone: the console is a desktop tool; a phone gets one stacked column and, on top, the way to the guest page. */
+.mbar { display: none; }
+@media (max-width: 820px) {
+  html, body { height: auto; }
+  body { overflow: auto; }
+  .top { height: auto; flex-wrap: wrap; gap: 10px; padding: 10px 16px; }
+  .stats, .links .lk:not(.solid), .clock { display: none; }
+  .mbar { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; background: var(--bg); }
+  .mbar select { flex: 1 1 0; min-width: 0; height: 44px; border-radius: 10px; border: 1px solid var(--line2); background: var(--bg); color: var(--text); padding: 0 10px; font-size: 15px; }
+  .mbar .btn { height: 44px; flex: none; }
+  .grid { height: auto; display: block; }
+  .col { border-right: 0; border-bottom: 1px solid var(--line); }
+  .scroll { overflow: visible; }
+  .calls { max-height: none; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -278,6 +293,8 @@ details.tl[open] summary { margin-bottom: 6px; }
     <span class="conn" id="conn" title="Live connection"></span><span class="clock" id="clock"></span>
   </nav>
 </header>
+
+<div class="mbar"><select id="m-pick" aria-label="Guest"></select><a class="btn dark" id="m-open" href="/guest">Open as guest</a></div>
 
 <div class="grid">
   <section class="col" aria-labelledby="h-live">

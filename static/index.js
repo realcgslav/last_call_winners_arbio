@@ -17,6 +17,7 @@ fetch('/api/bookings').then(r => r.json()).then(bs => {
   $('caller').innerHTML = real.map(b => `<option value="${esc(b.booking_code)}">${esc(b.guest_name)} · ${esc(b.flat_name)} · ${esc(b.guest_phone)}</option>`).join('') + '<option value="">Unknown number (Mia must identify the guest)</option>';
   const anna = real.find(b => b.guest_name.startsWith('Anna Zieli')); if (anna) $('caller').value = anna.booking_code;
   const henrik = real.find(b => b.guest_name.startsWith('Henrik')); if (henrik) $('gl-pick').value = henrik.booking_code;
+  $('m-pick').replaceChildren(...[...$('gl-pick').options].map(o => o.cloneNode(true))); $('m-pick').value = $('gl-pick').value;
   syncGuestLink(); renderCases(); renderCalls();
 });
 const guestName = code => (BOOK[code] || {}).guest_name || '';
@@ -389,8 +390,9 @@ $('open-tools').onclick = () => { $('tools').hidden = false; $('scrim').hidden =
 $('logout').onclick = () => post('/api/logout').then(() => location.href = '/login');
 
 // guest page: the server mints a signed guest link (the page opened from here behaves exactly like that guest)
-function syncGuestLink() { const v = $('gl-pick').value; $('gl-open').href = '/guest' + (v ? '?booking=' + encodeURIComponent(v) : ''); }
+function syncGuestLink() { const v = $('gl-pick').value; $('m-pick').value = v; $('gl-open').href = $('m-open').href = '/guest' + (v ? '?booking=' + encodeURIComponent(v) : ''); }
 $('gl-pick').onchange = syncGuestLink;
+$('m-pick').onchange = () => { $('gl-pick').value = $('m-pick').value; syncGuestLink(); };   // phone bar, same choice
 $('gl-copy').onclick = async () => {
   const r = await post('/api/guest-link', { booking_code: $('gl-pick').value }); if (!r.ok) return toast('Could not create a link');
   const { url } = await r.json();
