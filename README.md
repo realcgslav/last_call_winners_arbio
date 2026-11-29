@@ -19,7 +19,7 @@ Built for the Arbio track of BIG BERLIN HACK 2026. Partner technology: **Gemini*
 **ClickHouse** (analytics and an anonymous case-pattern tool over MCP), **Aikido** (security scanning of the repository:
 SAST, secrets, dependencies and AI code analysis; findings are fixed in code with tests).
 
-**Contents:** [Architecture](#architecture) · [Key mechanisms](#key-mechanisms) · [Emotion](#how-the-guests-emotion-steers-decisions) · [APIs and tools](#apis-frameworks-and-tools) · [Run it](#run-it) ·
+**Contents:** [Architecture](#architecture) · [Key mechanisms](#key-mechanisms) · [Emotion](#how-the-guests-emotion-steers-decisions) · [APIs and tools](#apis-frameworks-and-tools) · [Run it](#run-it) · [Deploy](#deploy-docker-eg-coolify) ·
 [Security](#security-model) · [Testing](#testing) · [Swarm](#swarm-testing-gemini-tests-gemini) · [Monday readiness](#monday-readiness) · [Limitations](#known-limitations) · [Repository](#repository) ·
 deeper: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
@@ -191,6 +191,22 @@ docker run -d --name arbio-clickhouse -p 127.0.0.1:8123:8123 -e CLICKHOUSE_PASSW
 | `/` | staff | support dashboard: cases, tasks, live calls, schedule, priority decisions, day replay |
 | `/tech` | staff | live technical graph of the event stream |
 | `/analytics` | staff | ClickHouse analytics |
+
+## Deploy (Docker, e.g. Coolify)
+
+The repository has a `Dockerfile`: one container, port 8000, health check on `/api/health`, state on one volume.
+
+1. Build from the `Dockerfile` (in Coolify: new resource → public repository → build pack **Dockerfile**, port `8000`,
+   health check path `/api/health`). Run **one** container: the scheduler's lock and the staff sessions live in the
+   process.
+2. Mount persistent storage at `/var/lib/arbio`. It holds the SQLite database and, in `/var/lib/arbio/data`, Arbio's
+   data pack (copy the pack's JSON files there; without it the app starts on the built-in sample bookings).
+3. Set the environment: `GEMINI_API_KEY`, `ARBIO_STAFF_TOKEN` (the staff password), `ARBIO_LINK_SECRET` (signs guest
+   links; keep it stable across deployments), `ARBIO_PUBLIC_URL=https://<your domain>` (used in guest links), and the
+   optional `TAVILY_*` / `CLICKHOUSE_*` values from `.env.example`. A remote ClickHouse needs `CLICKHOUSE_SECURE=1`.
+4. Give it a domain with HTTPS (browsers only allow the microphone over HTTPS). The proxy must pass websockets
+   (`/ws/call`, `/ws/ops`, `/ws/guest`); the container trusts the proxy's `X-Forwarded-*` headers, so do not publish
+   its port directly.
 
 ## Security model
 
