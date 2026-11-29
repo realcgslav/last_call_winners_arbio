@@ -161,6 +161,7 @@ CREATE INDEX IF NOT EXISTS idx_staff_bookings_resource ON staff_bookings (resour
 """
 
 # Synthetic sample data (invented guests, flats, PINs and Wi-Fi passwords), used only when the data pack is absent.
+# The Wi-Fi passwords look like credentials to secret scanners: they are not, hence the gitleaks:allow markers.
 SEED_BOOKINGS: list[dict[str, Any]] = [
     {
         "booking_code": "ARB-2026-4812",
@@ -180,7 +181,7 @@ SEED_BOOKINGS: list[dict[str, Any]] = [
         "smart_lock_pin": "648219",
         "smart_lock_status": "online (battery 84%)",
         "wifi_ssid": "Arbio-Kreuzberg-4B",
-        "wifi_password": "StayArbio2026!",
+        "wifi_password": "StayArbio2026!",  # gitleaks:allow (invented sample value)
         "heating_system": "Tado Smart Radiators (Central Gas Boiler)",
         "cleaning_partner": "BerlinShine Crew #3",
         "notes": "Requested quiet workspace for remote calls.",
@@ -203,7 +204,7 @@ SEED_BOOKINGS: list[dict[str, Any]] = [
         "smart_lock_pin": "482910",
         "smart_lock_status": "online (battery 62%)",
         "wifi_ssid": "Arbio-Mitte-2A",
-        "wifi_password": "TorStrasse2A!",
+        "wifi_password": "TorStrasse2A!",  # gitleaks:allow (invented sample value)
         "heating_system": "District Heating + Smart Thermostat",
         "cleaning_partner": "BerlinShine Crew #1",
         "notes": "Late evening arrival confirmed.",
@@ -226,7 +227,7 @@ SEED_BOOKINGS: list[dict[str, Any]] = [
         "smart_lock_pin": "903114",
         "smart_lock_status": "offline_warning (battery 9%)",
         "wifi_ssid": "Arbio-Neubau-6C",
-        "wifi_password": "ViennaPenthouse6C",
+        "wifi_password": "ViennaPenthouse6C",  # gitleaks:allow (invented sample value)
         "heating_system": "Underfloor Heating + Split AC",
         "cleaning_partner": "WienClean Team B",
         "notes": "Corporate travel account — priority SLA.",
